@@ -1,0 +1,25 @@
+{
+  "name": "Class",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name of the class/subject"
+    },
+    "teacher": {
+      "type": "string",
+      "description": "Teacher's name"
+    },
+    "color": {
+      "type": "string",
+      "description": "Color code for the class"
+    },
+    "room": {
+      "type": "string",
+      "description": "Classroom number or location"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "name": "Test",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Test or quiz name"
+    },
+    "class_name": {
+      "type": "string",
+      "description": "Associated class"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Test date"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "test",
+        "quiz",
+        "exam",
+        "midterm",
+        "final"
+      ],
+      "description": "Type of assessment"
+    },
+    "topics": {
+      "type": "string",
+      "description": "Topics covered"
+    },
+    "grade": {
+      "type": "number",
+      "description": "Grade received (optional)"
+    },
+    "total_points": {
+      "type": "number",
+      "description": "Maximum points possible"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "upcoming",
+        "completed"
+      ],
+      "default": "upcoming",
+      "description": "Test status"
+    }
+  },
+  "required": [
+    "title",
+    "class_name",
+    "date",
+    "type"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "name": "Activity",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Activity/game title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Activity description"
+    },
+    "subject": {
+      "type": "string",
+      "description": "Subject area"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "easy",
+        "medium",
+        "hard"
+      ],
+      "description": "Difficulty level"
+    },
+    "questions": {
+      "type": "array",
+      "description": "Quiz questions",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correct_answer": {
+            "type": "number",
+            "description": "Index of correct option"
+          },
+          "points": {
+            "type": "number",
+            "description": "Points for correct answer"
+          }
+        }
+      }
+    },
+    "time_limit": {
+      "type": "number",
+      "description": "Time limit in seconds"
+    }
+  },
+  "required": [
+    "title",
+    "subject",
+    "difficulty"
+  ]
+}

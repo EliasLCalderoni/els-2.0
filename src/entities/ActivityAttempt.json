@@ -1,0 +1,46 @@
+{
+  "name": "ActivityAttempt",
+  "type": "object",
+  "properties": {
+    "activity_id": {
+      "type": "string",
+      "description": "Reference to activity"
+    },
+    "activity_title": {
+      "type": "string",
+      "description": "Activity name"
+    },
+    "student_name": {
+      "type": "string",
+      "description": "Student's name"
+    },
+    "school": {
+      "type": "string",
+      "description": "School name"
+    },
+    "score": {
+      "type": "number",
+      "description": "Points scored"
+    },
+    "max_score": {
+      "type": "number",
+      "description": "Maximum possible score"
+    },
+    "time_taken": {
+      "type": "number",
+      "description": "Time taken in seconds"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Completion timestamp"
+    }
+  },
+  "required": [
+    "activity_id",
+    "activity_title",
+    "student_name",
+    "score",
+    "max_score"
+  ]
+}

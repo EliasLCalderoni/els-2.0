@@ -1,0 +1,48 @@
+{
+  "name": "Homework",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Homework title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description"
+    },
+    "class_name": {
+      "type": "string",
+      "description": "Associated class"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Due date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "in_progress",
+        "completed"
+      ],
+      "default": "pending",
+      "description": "Completion status"
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "medium",
+      "description": "Priority level"
+    }
+  },
+  "required": [
+    "title",
+    "class_name",
+    "due_date"
+  ]
+}
