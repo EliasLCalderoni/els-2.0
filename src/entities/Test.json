@@ -46,6 +46,10 @@
       ],
       "default": "upcoming",
       "description": "Test status"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Student email (leave empty for all students)"
     }
   },
   "required": [

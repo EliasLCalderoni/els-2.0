@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Settings as SettingsIcon, Palette, Shield, Save } from "lucide-react";
+import { Settings as SettingsIcon, Palette, Shield, Save, Users, LogOut } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Settings() {
@@ -21,6 +21,7 @@ export default function Settings() {
   const [accentColor, setAccentColor] = useState(user?.accent_color || '#FF6B6B');
   const [anonymousLeaderboard, setAnonymousLeaderboard] = useState(user?.anonymous_leaderboard || false);
   const [schoolName, setSchoolName] = useState(user?.school_name || '');
+  const [teacherMode, setTeacherMode] = useState(user?.teacher_mode || false);
 
   const updateMutation = useMutation({
     mutationFn: (data) => base44.auth.updateMe(data),
@@ -37,6 +38,7 @@ export default function Settings() {
       accent_color: accentColor,
       anonymous_leaderboard: anonymousLeaderboard,
       school_name: schoolName,
+      teacher_mode: teacherMode,
     });
   };
 
@@ -60,6 +62,34 @@ export default function Settings() {
         </div>
 
         <div className="space-y-6">
+          <Card className="border-none shadow-lg">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="w-5 h-5" />
+                Account Mode
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center justify-between p-4 rounded-lg bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-100">
+                <div>
+                  <Label htmlFor="teacher-mode" className="font-semibold text-lg">Teacher Mode</Label>
+                  <p className="text-sm text-[var(--text-secondary)] mt-1">
+                    Enable to access homework management, test creation, and student progress tracking
+                  </p>
+                </div>
+                <Switch
+                  id="teacher-mode"
+                  checked={teacherMode}
+                  onCheckedChange={setTeacherMode}
+                  className="data-[state=checked]:bg-[var(--primary)]"
+                />
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] bg-yellow-50 p-3 rounded-lg border border-yellow-200">
+                <strong>Note:</strong> You'll need to save settings and the page will reload to switch modes
+              </p>
+            </CardContent>
+          </Card>
+
           <Card className="border-none shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -154,7 +184,7 @@ export default function Settings() {
                 <div>
                   <Label htmlFor="anonymous" className="font-semibold">Anonymous on Leaderboard</Label>
                   <p className="text-sm text-[var(--text-secondary)] mt-1">
-                    Show as "Anonymous" on public leaderboards (teachers can still see your name)
+                    Show as "Anonymous" on public leaderboards
                   </p>
                 </div>
                 <Switch
@@ -166,15 +196,26 @@ export default function Settings() {
             </CardContent>
           </Card>
 
-          <Button
-            onClick={handleSave}
-            disabled={updateMutation.isPending}
-            className="w-full bg-[var(--success)] hover:bg-[var(--success)]/90"
-            size="lg"
-          >
-            <Save className="w-4 h-4 mr-2" />
-            Save Settings
-          </Button>
+          <div className="flex gap-4">
+            <Button
+              onClick={handleSave}
+              disabled={updateMutation.isPending}
+              className="flex-1 bg-[var(--success)] hover:bg-[var(--success)]/90"
+              size="lg"
+            >
+              <Save className="w-4 h-4 mr-2" />
+              {updateMutation.isPending ? 'Saving...' : 'Save Settings'}
+            </Button>
+
+            <Button
+              onClick={() => base44.auth.logout()}
+              variant="outline"
+              size="lg"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              Logout
+            </Button>
+          </div>
         </div>
       </div>
     </div>

@@ -8,6 +8,10 @@ import AIAssistant from './pages/AIAssistant';
 import Settings from './pages/Settings';
 import TeacherDashboard from './pages/TeacherDashboard';
 import ManageHomework from './pages/ManageHomework';
+import ManageTests from './pages/ManageTests';
+import ManageActivities from './pages/ManageActivities';
+import ManageSchedule from './pages/ManageSchedule';
+import StudentProgress from './pages/StudentProgress';
 import Layout from './Layout.jsx';
 
 
@@ -22,6 +26,10 @@ export const PAGES = {
     "Settings": Settings,
     "TeacherDashboard": TeacherDashboard,
     "ManageHomework": ManageHomework,
+    "ManageTests": ManageTests,
+    "ManageActivities": ManageActivities,
+    "ManageSchedule": ManageSchedule,
+    "StudentProgress": StudentProgress,
 }
 
 export const pagesConfig = {

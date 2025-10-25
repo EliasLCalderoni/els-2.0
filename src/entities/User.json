@@ -20,6 +20,11 @@
     "school_name": {
       "type": "string",
       "description": "Name of the student's school"
+    },
+    "teacher_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable teacher mode to manage homework and tests"
     }
   }
 }

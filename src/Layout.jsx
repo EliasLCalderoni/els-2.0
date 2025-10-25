@@ -24,6 +24,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  SidebarFooter,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
@@ -36,7 +37,7 @@ export default function Layout({ children }) {
     queryFn: () => base44.auth.me(),
   });
 
-  const isTeacher = user?.role === 'admin';
+  const isTeacherMode = user?.teacher_mode || false;
 
   const studentNav = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
@@ -46,7 +47,6 @@ export default function Layout({ children }) {
     { title: "Activities", url: createPageUrl("Activities"), icon: Gamepad2 },
     { title: "Leaderboard", url: createPageUrl("Leaderboard"), icon: Trophy },
     { title: "AI Assistant", url: createPageUrl("AIAssistant"), icon: Sparkles },
-    { title: "Settings", url: createPageUrl("Settings"), icon: Settings },
   ];
 
   const teacherNav = [
@@ -55,10 +55,10 @@ export default function Layout({ children }) {
     { title: "Manage Tests", url: createPageUrl("ManageTests"), icon: FileText },
     { title: "Manage Activities", url: createPageUrl("ManageActivities"), icon: Gamepad2 },
     { title: "Student Progress", url: createPageUrl("StudentProgress"), icon: Users },
-    { title: "Schedule", url: createPageUrl("ManageSchedule"), icon: Calendar },
+    { title: "Manage Schedule", url: createPageUrl("ManageSchedule"), icon: Calendar },
   ];
 
-  const navigationItems = isTeacher ? teacherNav : studentNav;
+  const navigationItems = isTeacherMode ? teacherNav : studentNav;
   const primaryColor = user?.primary_color || '#4F46E5';
   const accentColor = user?.accent_color || '#FF6B6B';
 
@@ -88,7 +88,7 @@ export default function Layout({ children }) {
               <div>
                 <h2 className="font-bold text-[var(--text-primary)] text-lg">EduFlow</h2>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  {isTeacher ? 'Teacher Portal' : 'Smart Learning'}
+                  {isTeacherMode ? 'Teacher Mode' : 'Student Mode'}
                 </p>
               </div>
             </div>
@@ -119,6 +119,26 @@ export default function Layout({ children }) {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
+
+          <SidebarFooter className="border-t border-[var(--border)] p-3">
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  asChild 
+                  className={`
+                    hover:bg-[var(--primary)]/10 hover:text-[var(--primary)] 
+                    transition-all duration-200 rounded-xl
+                    ${location.pathname === createPageUrl("Settings") ? 'bg-[var(--primary)]/10 text-[var(--primary)] font-medium' : ''}
+                  `}
+                >
+                  <Link to={createPageUrl("Settings")} className="flex items-center gap-3 px-4 py-3">
+                    <Settings className="w-5 h-5" />
+                    <span>Settings</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
         </Sidebar>
 
         <main className="flex-1 flex flex-col">
