@@ -1,0 +1,25 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "primary_color": {
+      "type": "string",
+      "default": "#4F46E5",
+      "description": "User's preferred primary color"
+    },
+    "accent_color": {
+      "type": "string",
+      "default": "#FF6B6B",
+      "description": "User's preferred accent color"
+    },
+    "anonymous_leaderboard": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show as anonymous on public leaderboards"
+    },
+    "school_name": {
+      "type": "string",
+      "description": "Name of the student's school"
+    }
+  }
+}

@@ -10,6 +10,10 @@
       "type": "string",
       "description": "Detailed description"
     },
+    "content_text": {
+      "type": "string",
+      "description": "Full homework content/reading material"
+    },
     "class_name": {
       "type": "string",
       "description": "Associated class"
@@ -38,6 +42,10 @@
       ],
       "default": "medium",
       "description": "Priority level"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "Student email (leave empty for all students)"
     }
   },
   "required": [

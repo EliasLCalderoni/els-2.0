@@ -1,6 +1,5 @@
 import React from "react";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { FileText, Calendar } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 
@@ -18,48 +17,40 @@ export default function UpcomingTests({ tests }) {
     }
   };
 
+  if (upcoming.length === 0) {
+    return (
+      <p className="text-[var(--text-secondary)] text-center py-8">
+        No upcoming tests
+      </p>
+    );
+  }
+
   return (
-    <Card className="border-none shadow-md">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="w-5 h-5 text-[var(--primary)]" />
-          Upcoming Tests
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {upcoming.length === 0 ? (
-          <p className="text-[var(--text-secondary)] text-center py-8">
-            No upcoming tests
-          </p>
-        ) : (
-          <div className="space-y-4">
-            {upcoming.map((test) => (
-              <div
-                key={test.id}
-                className="p-4 rounded-xl border border-[var(--border)] hover:shadow-md transition-all duration-200"
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="font-semibold text-[var(--text-primary)] flex-1">
-                    {test.title}
-                  </h3>
-                  <Badge className={getTypeColor(test.type)}>
-                    {test.type}
-                  </Badge>
-                </div>
-                
-                <p className="text-sm text-[var(--text-secondary)] mb-2">
-                  {test.class_name}
-                </p>
-                
-                <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-                  <Calendar className="w-4 h-4" />
-                  {format(new Date(test.date), 'MMM d, yyyy')}
-                </div>
-              </div>
-            ))}
+    <div className="space-y-2">
+      {upcoming.map((test) => (
+        <div
+          key={test.id}
+          className="p-3 rounded-lg border border-[var(--border)] hover:shadow-sm transition-all duration-200"
+        >
+          <div className="flex items-start justify-between mb-1">
+            <h3 className="font-semibold text-[var(--text-primary)] flex-1">
+              {test.title}
+            </h3>
+            <Badge className={getTypeColor(test.type)}>
+              {test.type}
+            </Badge>
           </div>
-        )}
-      </CardContent>
-    </Card>
+          
+          <p className="text-sm text-[var(--text-secondary)] mb-2">
+            {test.class_name}
+          </p>
+          
+          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <Calendar className="w-3 h-3" />
+            {format(new Date(test.date), 'MMM d, yyyy')}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

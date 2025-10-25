@@ -5,6 +5,9 @@ import Tests from './pages/Tests';
 import Activities from './pages/Activities';
 import Leaderboard from './pages/Leaderboard';
 import AIAssistant from './pages/AIAssistant';
+import Settings from './pages/Settings';
+import TeacherDashboard from './pages/TeacherDashboard';
+import ManageHomework from './pages/ManageHomework';
 import Layout from './Layout.jsx';
 
 
@@ -16,6 +19,9 @@ export const PAGES = {
     "Activities": Activities,
     "Leaderboard": Leaderboard,
     "AIAssistant": AIAssistant,
+    "Settings": Settings,
+    "TeacherDashboard": TeacherDashboard,
+    "ManageHomework": ManageHomework,
 }
 
 export const pagesConfig = {

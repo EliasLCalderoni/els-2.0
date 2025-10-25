@@ -1,6 +1,8 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import { base44 } from "@/api/base44Client";
+import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard,
   Calendar,
@@ -9,7 +11,9 @@ import {
   Gamepad2,
   Trophy,
   Sparkles,
-  GraduationCap
+  GraduationCap,
+  Settings,
+  Users
 } from "lucide-react";
 import {
   Sidebar,
@@ -24,54 +28,47 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
-const navigationItems = [
-  {
-    title: "Dashboard",
-    url: createPageUrl("Dashboard"),
-    icon: LayoutDashboard,
-  },
-  {
-    title: "Schedule",
-    url: createPageUrl("Schedule"),
-    icon: Calendar,
-  },
-  {
-    title: "Homework",
-    url: createPageUrl("Homework"),
-    icon: BookOpen,
-  },
-  {
-    title: "Tests",
-    url: createPageUrl("Tests"),
-    icon: FileText,
-  },
-  {
-    title: "Activities",
-    url: createPageUrl("Activities"),
-    icon: Gamepad2,
-  },
-  {
-    title: "Leaderboard",
-    url: createPageUrl("Leaderboard"),
-    icon: Trophy,
-  },
-  {
-    title: "AI Assistant",
-    url: createPageUrl("AIAssistant"),
-    icon: Sparkles,
-  },
-];
-
 export default function Layout({ children }) {
   const location = useLocation();
+
+  const { data: user } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+  });
+
+  const isTeacher = user?.role === 'admin';
+
+  const studentNav = [
+    { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
+    { title: "Schedule", url: createPageUrl("Schedule"), icon: Calendar },
+    { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
+    { title: "Tests", url: createPageUrl("Tests"), icon: FileText },
+    { title: "Activities", url: createPageUrl("Activities"), icon: Gamepad2 },
+    { title: "Leaderboard", url: createPageUrl("Leaderboard"), icon: Trophy },
+    { title: "AI Assistant", url: createPageUrl("AIAssistant"), icon: Sparkles },
+    { title: "Settings", url: createPageUrl("Settings"), icon: Settings },
+  ];
+
+  const teacherNav = [
+    { title: "Teacher Dashboard", url: createPageUrl("TeacherDashboard"), icon: LayoutDashboard },
+    { title: "Manage Homework", url: createPageUrl("ManageHomework"), icon: BookOpen },
+    { title: "Manage Tests", url: createPageUrl("ManageTests"), icon: FileText },
+    { title: "Manage Activities", url: createPageUrl("ManageActivities"), icon: Gamepad2 },
+    { title: "Student Progress", url: createPageUrl("StudentProgress"), icon: Users },
+    { title: "Schedule", url: createPageUrl("ManageSchedule"), icon: Calendar },
+  ];
+
+  const navigationItems = isTeacher ? teacherNav : studentNav;
+  const primaryColor = user?.primary_color || '#4F46E5';
+  const accentColor = user?.accent_color || '#FF6B6B';
 
   return (
     <SidebarProvider>
       <style>{`
         :root {
-          --primary: #4F46E5;
-          --primary-light: #6366F1;
-          --accent: #FF6B6B;
+          --primary: ${primaryColor};
+          --primary-light: ${primaryColor}dd;
+          --accent: ${accentColor};
           --success: #10B981;
           --warning: #F59E0B;
           --background: #FAFAFA;
@@ -90,7 +87,9 @@ export default function Layout({ children }) {
               </div>
               <div>
                 <h2 className="font-bold text-[var(--text-primary)] text-lg">EduFlow</h2>
-                <p className="text-xs text-[var(--text-secondary)]">Smart Learning</p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {isTeacher ? 'Teacher Portal' : 'Smart Learning'}
+                </p>
               </div>
             </div>
           </SidebarHeader>

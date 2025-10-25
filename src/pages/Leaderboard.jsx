@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -15,14 +16,31 @@ export default function Leaderboard() {
     initialData: [],
   });
 
+  const { data: users } = useQuery({
+    queryKey: ['users'],
+    queryFn: () => base44.entities.User.list(),
+    initialData: [],
+  });
+
+  const getDisplayName = (email, fullName) => {
+    const user = users.find(u => u.email === email);
+    if (user?.anonymous_leaderboard) {
+      return "Anonymous";
+    }
+    return fullName || "Student";
+  };
+
   const getIndividualLeaderboard = () => {
     const studentScores = {};
     
     attempts.forEach(attempt => {
-      const key = attempt.student_name;
+      const key = attempt.created_by; // Use created_by (email) as the key
+      const displayName = getDisplayName(attempt.created_by, attempt.student_name);
+      
       if (!studentScores[key]) {
         studentScores[key] = {
-          name: attempt.student_name,
+          name: displayName,
+          email: attempt.created_by, // Store email for potential later use if needed
           school: attempt.school,
           totalScore: 0,
           activities: 0,
@@ -58,7 +76,7 @@ export default function Leaderboard() {
       }
       
       schoolScores[key].totalScore += attempt.score;
-      schoolScores[key].participants.add(attempt.student_name);
+      schoolScores[key].participants.add(attempt.created_by); // Use created_by for unique participant count
       schoolScores[key].activities += 1;
     });
 
@@ -133,7 +151,7 @@ export default function Leaderboard() {
                     const rank = index + 1;
                     return (
                       <div
-                        key={student.name}
+                        key={student.email} // Use email as key for individual students
                         className={`flex items-center gap-4 p-4 rounded-xl transition-all duration-200 ${
                           rank <= 3 ? 'bg-gradient-to-r from-gray-50 to-white shadow-md' : 'hover:bg-gray-50'
                         }`}

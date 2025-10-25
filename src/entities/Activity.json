@@ -23,6 +23,14 @@
       ],
       "description": "Difficulty level"
     },
+    "homework_id": {
+      "type": "string",
+      "description": "Related homework ID for content generation"
+    },
+    "source_text": {
+      "type": "string",
+      "description": "Text content for question generation"
+    },
     "questions": {
       "type": "array",
       "description": "Quiz questions",

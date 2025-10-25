@@ -6,63 +6,68 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Send, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import ReactMarkdown from 'react-markdown';
 
 export default function AIAssistant() {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      content: "Hi! I'm your AI learning assistant. I can help you:\n\n• Plan your study schedule\n• Create study strategies\n• Organize your homework and tests\n• Suggest learning techniques\n• Answer questions about your courses\n\nWhat would you like help with today?"
+      content: "Hi! I'm your study assistant. I can help you plan your schedule, create study strategies, and answer questions about your coursework. What would you like help with?"
     }
   ]);
   const [input, setInput] = useState("");
 
+  const { data: user } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+  });
+
   const { data: homework } = useQuery({
     queryKey: ['homework'],
-    queryFn: () => base44.entities.Homework.list('-due_date'),
+    queryFn: async () => {
+      const allHomework = await base44.entities.Homework.list('-due_date');
+      return allHomework.filter(h => !h.assigned_to || h.assigned_to === user?.email);
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const { data: tests } = useQuery({
     queryKey: ['tests'],
-    queryFn: () => base44.entities.Test.list('-date'),
+    queryFn: async () => {
+      const allTests = await base44.entities.Test.list('-date');
+      return allTests.filter(t => !t.assigned_to || t.assigned_to === user?.email);
+    },
     initialData: [],
-  });
-
-  const { data: schedules } = useQuery({
-    queryKey: ['schedules'],
-    queryFn: () => base44.entities.Schedule.list(),
-    initialData: [],
+    enabled: !!user,
   });
 
   const sendMessageMutation = useMutation({
     mutationFn: async (userMessage) => {
       const context = `
-Current date: ${format(new Date(), 'MMMM d, yyyy')}
+Student: ${user?.full_name}
+Date: ${format(new Date(), 'MMMM d, yyyy')}
 
-Student's upcoming homework (${homework.filter(h => h.status !== 'completed').length}):
-${homework.filter(h => h.status !== 'completed').slice(0, 5).map(h => 
-  `- ${h.title} (${h.class_name}) - Due: ${format(new Date(h.due_date), 'MMM d')}`
+Pending Homework (${homework.filter(h => h.status !== 'completed').length}):
+${homework.filter(h => h.status !== 'completed').slice(0, 3).map(h => 
+  `• ${h.title} - ${h.class_name} (Due: ${format(new Date(h.due_date), 'MMM d')})`
 ).join('\n')}
 
-Upcoming tests (${tests.filter(t => t.status === 'upcoming').length}):
-${tests.filter(t => t.status === 'upcoming').slice(0, 5).map(t => 
-  `- ${t.title} (${t.class_name}) - ${format(new Date(t.date), 'MMM d')}`
-).join('\n')}
-
-Weekly schedule (${schedules.length} classes):
-${schedules.slice(0, 10).map(s => 
-  `- ${s.class_name}: ${s.day_of_week} ${s.start_time}-${s.end_time}`
+Upcoming Tests (${tests.filter(t => t.status === 'upcoming').length}):
+${tests.filter(t => t.status === 'upcoming').slice(0, 3).map(t => 
+  `• ${t.title} - ${t.class_name} (${format(new Date(t.date), 'MMM d')})`
 ).join('\n')}
       `;
 
       const response = await base44.integrations.Core.InvokeLLM({
-        prompt: `You are a helpful AI study assistant for students. Use the following context about the student's schedule and assignments to provide personalized advice.
+        prompt: `You are a helpful study assistant for high school students. Keep responses clear, concise, and actionable. Use bullet points when listing multiple items.
 
+Context:
 ${context}
 
 Student's question: ${userMessage}
 
-Provide helpful, encouraging, and actionable advice. Be concise but thorough. If relevant, reference specific homework, tests, or schedule items.`,
+Provide a focused, helpful response (3-5 sentences max unless more detail is specifically requested).`,
       });
 
       return response;
@@ -114,20 +119,35 @@ Provide helpful, encouraging, and actionable advice. Be concise but thorough. If
                 className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[80%] p-4 rounded-2xl ${
+                  className={`max-w-[85%] p-4 rounded-2xl ${
                     message.role === 'user'
                       ? 'bg-[var(--primary)] text-white'
-                      : 'bg-gray-100 text-[var(--text-primary)]'
+                      : 'bg-white border border-[var(--border)] text-[var(--text-primary)]'
                   }`}
                 >
-                  <p className="whitespace-pre-wrap">{message.content}</p>
+                  {message.role === 'user' ? (
+                    <p className="whitespace-pre-wrap">{message.content}</p>
+                  ) : (
+                    <ReactMarkdown
+                      className="prose prose-sm max-w-none [&>p]:my-1 [&>ul]:my-2 [&>ul]:ml-4"
+                      components={{
+                        p: ({ children }) => <p className="leading-relaxed">{children}</p>,
+                        ul: ({ children }) => <ul className="list-disc space-y-1">{children}</ul>,
+                        ol: ({ children }) => <ol className="list-decimal space-y-1 ml-4">{children}</ol>,
+                        li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+                        strong: ({ children }) => <strong className="font-semibold text-[var(--text-primary)]">{children}</strong>,
+                      }}
+                    >
+                      {message.content}
+                    </ReactMarkdown>
+                  )}
                 </div>
               </div>
             ))}
 
             {sendMessageMutation.isPending && (
               <div className="flex justify-start">
-                <div className="bg-gray-100 p-4 rounded-2xl">
+                <div className="bg-white border border-[var(--border)] p-4 rounded-2xl">
                   <Loader2 className="w-5 h-5 animate-spin text-[var(--primary)]" />
                 </div>
               </div>
@@ -140,7 +160,7 @@ Provide helpful, encouraging, and actionable advice. Be concise but thorough. If
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder="Ask me anything about your studies..."
+                placeholder="Ask me anything..."
                 disabled={sendMessageMutation.isPending}
                 className="flex-1"
               />

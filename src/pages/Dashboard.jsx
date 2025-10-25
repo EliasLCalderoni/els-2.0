@@ -1,8 +1,13 @@
 import React from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { format, isToday, isTomorrow, isPast, startOfDay } from "date-fns";
-import { Calendar, BookOpen, FileText, Trophy, Clock, AlertCircle } from "lucide-react";
+import { format } from "date-fns";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import TodaySchedule from "../components/dashboard/TodaySchedule";
@@ -24,20 +29,29 @@ export default function Dashboard() {
 
   const { data: homework } = useQuery({
     queryKey: ['homework'],
-    queryFn: () => base44.entities.Homework.list('-due_date'),
+    queryFn: async () => {
+      const allHomework = await base44.entities.Homework.list('-due_date');
+      return allHomework.filter(h => !h.assigned_to || h.assigned_to === user?.email);
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const { data: tests } = useQuery({
     queryKey: ['tests'],
-    queryFn: () => base44.entities.Test.list('-date'),
+    queryFn: async () => {
+      const allTests = await base44.entities.Test.list('-date');
+      return allTests.filter(t => !t.assigned_to || t.assigned_to === user?.email);
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const { data: attempts } = useQuery({
     queryKey: ['attempts'],
     queryFn: () => base44.entities.ActivityAttempt.filter({ created_by: user?.email }),
     initialData: [],
+    enabled: !!user,
   });
 
   const today = format(new Date(), 'EEEE');
@@ -57,16 +71,44 @@ export default function Dashboard() {
           attempts={attempts}
         />
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <TodaySchedule schedules={todaySchedule} />
-            <UpcomingHomework homework={pendingHomework} />
-          </div>
-          
-          <div>
-            <UpcomingTests tests={upcomingTests} />
-          </div>
-        </div>
+        <Accordion type="multiple" defaultValue={["schedule", "homework", "tests"]} className="space-y-4">
+          <AccordionItem value="schedule" className="border-none">
+            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md">
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">Today's Schedule</h2>
+            </AccordionTrigger>
+            <AccordionContent className="bg-white rounded-b-xl shadow-md">
+              <div className="px-6 pb-6">
+                <TodaySchedule schedules={todaySchedule} />
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="homework" className="border-none">
+            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md">
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">
+                Pending Homework ({pendingHomework.length})
+              </h2>
+            </AccordionTrigger>
+            <AccordionContent className="bg-white rounded-b-xl shadow-md">
+              <div className="px-6 pb-6">
+                <UpcomingHomework homework={pendingHomework} />
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="tests" className="border-none">
+            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md">
+              <h2 className="text-xl font-bold text-[var(--text-primary)]">
+                Upcoming Tests ({upcomingTests.length})
+              </h2>
+            </AccordionTrigger>
+            <AccordionContent className="bg-white rounded-b-xl shadow-md">
+              <div className="px-6 pb-6">
+                <UpcomingTests tests={upcomingTests} />
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </div>
     </div>
   );
