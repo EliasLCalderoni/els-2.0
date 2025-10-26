@@ -29,6 +29,17 @@
     "banner_image": {
       "type": "string",
       "description": "URL to custom dashboard banner image"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "en",
+        "de",
+        "es",
+        "fr"
+      ],
+      "default": "en",
+      "description": "Preferred language"
     }
   },
   "required": [
