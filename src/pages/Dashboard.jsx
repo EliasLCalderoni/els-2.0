@@ -1,19 +1,12 @@
 import React from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import TodaySchedule from "../components/dashboard/TodaySchedule";
-import UpcomingHomework from "../components/dashboard/UpcomingHomework";
-import UpcomingTests from "../components/dashboard/UpcomingTests";
 import QuickStats from "../components/dashboard/QuickStats";
+import { format } from "date-fns";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function Dashboard() {
   const { data: user } = useQuery({
@@ -64,51 +57,21 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         <WelcomeCard user={user} />
+
+        {todaySchedule.length > 0 && (
+          <Card className="border-0 shadow-xl bg-white/80 backdrop-blur">
+            <CardContent className="p-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-4">Today's Schedule</h2>
+              <TodaySchedule schedules={todaySchedule} />
+            </CardContent>
+          </Card>
+        )}
         
         <QuickStats 
           homework={pendingHomework}
           tests={upcomingTests}
           attempts={attempts}
         />
-
-        <Accordion type="multiple" defaultValue={["schedule", "homework", "tests"]} className="space-y-4">
-          <AccordionItem value="schedule" className="border-none">
-            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md transition-all hover:shadow-lg [&[data-state=open]]:rounded-b-none">
-              <h2 className="text-xl font-bold text-gray-900">Today's Schedule</h2>
-            </AccordionTrigger>
-            <AccordionContent className="bg-white rounded-b-xl shadow-md data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
-              <div className="px-6 pb-6">
-                <TodaySchedule schedules={todaySchedule} />
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-
-          <AccordionItem value="homework" className="border-none">
-            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md transition-all hover:shadow-lg [&[data-state=open]]:rounded-b-none">
-              <h2 className="text-xl font-bold text-gray-900">
-                Pending Homework ({pendingHomework.length})
-              </h2>
-            </AccordionTrigger>
-            <AccordionContent className="bg-white rounded-b-xl shadow-md data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
-              <div className="px-6 pb-6">
-                <UpcomingHomework homework={pendingHomework} />
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-
-          <AccordionItem value="tests" className="border-none">
-            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md transition-all hover:shadow-lg [&[data-state=open]]:rounded-b-none">
-              <h2 className="text-xl font-bold text-gray-900">
-                Upcoming Tests ({upcomingTests.length})
-              </h2>
-            </AccordionTrigger>
-            <AccordionContent className="bg-white rounded-b-xl shadow-md data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
-              <div className="px-6 pb-6">
-                <UpcomingTests tests={upcomingTests} />
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
       </div>
     </div>
   );
