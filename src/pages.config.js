@@ -12,6 +12,7 @@ import ManageTests from './pages/ManageTests';
 import ManageActivities from './pages/ManageActivities';
 import ManageSchedule from './pages/ManageSchedule';
 import StudentProgress from './pages/StudentProgress';
+import Grades from './pages/Grades';
 import Layout from './Layout.jsx';
 
 
@@ -30,6 +31,7 @@ export const PAGES = {
     "ManageActivities": ManageActivities,
     "ManageSchedule": ManageSchedule,
     "StudentProgress": StudentProgress,
+    "Grades": Grades,
 }
 
 export const pagesConfig = {

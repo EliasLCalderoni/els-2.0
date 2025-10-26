@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -25,6 +26,8 @@ export default function Settings() {
   const [schoolName, setSchoolName] = useState(user?.school_name || '');
   const [teacherMode, setTeacherMode] = useState(user?.teacher_mode || false);
   const [teacherCode, setTeacherCode] = useState("");
+  const [bannerImage, setBannerImage] = useState(user?.banner_image || '');
+  const [uploadingBanner, setUploadingBanner] = useState(false);
 
   const updateMutation = useMutation({
     mutationFn: (data) => base44.auth.updateMe(data),
@@ -42,6 +45,7 @@ export default function Settings() {
       anonymous_leaderboard: anonymousLeaderboard,
       school_name: schoolName,
       teacher_mode: teacherMode,
+      banner_image: bannerImage,
     });
   };
 
@@ -58,6 +62,24 @@ export default function Settings() {
     } else {
       // Disabling teacher mode - no code needed
       setTeacherMode(false);
+    }
+  };
+
+  const handleBannerUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingBanner(true);
+    try {
+      // Ensure base44.integrations.Core.UploadFile is available and correctly configured
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      setBannerImage(file_url);
+      toast.success('Banner uploaded successfully!');
+    } catch (error) {
+      console.error("Banner upload error:", error);
+      toast.error('Failed to upload banner');
+    } finally {
+      setUploadingBanner(false);
     }
   };
 
@@ -151,6 +173,53 @@ export default function Settings() {
               <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
                 <p className="text-xs text-amber-800">
                   <strong>Note:</strong> You'll need to save settings and the page will reload to apply changes
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-xl bg-white/80 backdrop-blur">
+            <CardHeader className="border-b border-gray-100">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Palette className="w-5 h-5 text-[var(--primary)]" />
+                Dashboard Banner
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="space-y-3">
+                <Label htmlFor="banner" className="text-sm font-medium text-gray-700">
+                  Custom Banner Image
+                </Label>
+                {bannerImage && (
+                  <div className="relative rounded-lg overflow-hidden border-2 border-[var(--border)] mb-3">
+                    <img 
+                      src={bannerImage} 
+                      alt="Banner preview" 
+                      className="w-full h-32 object-cover"
+                    />
+                    <Button
+                      variant="destructive"
+                      size="sm"
+                      className="absolute top-2 right-2"
+                      onClick={() => setBannerImage('')}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                )}
+                <Input
+                  id="banner"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleBannerUpload}
+                  disabled={uploadingBanner}
+                  className="cursor-pointer"
+                />
+                {uploadingBanner && (
+                  <p className="text-sm text-[var(--primary)]">Uploading...</p>
+                )}
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Upload an image to personalize your dashboard. Recommended size: 1200x300px
                 </p>
               </div>
             </CardContent>

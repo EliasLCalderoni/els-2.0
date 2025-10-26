@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -45,6 +46,7 @@ export default function Layout({ children }) {
     { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
     { title: "Tests", url: createPageUrl("Tests"), icon: FileText },
     { title: "Activities", url: createPageUrl("Activities"), icon: Gamepad2 },
+    { title: "Grades", url: createPageUrl("Grades"), icon: Trophy },
     { title: "Leaderboard", url: createPageUrl("Leaderboard"), icon: Trophy },
     { title: "AI Assistant", url: createPageUrl("AIAssistant"), icon: Sparkles },
   ];

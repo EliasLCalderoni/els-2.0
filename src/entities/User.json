@@ -25,6 +25,13 @@
       "type": "boolean",
       "default": false,
       "description": "Enable teacher mode to manage homework and tests"
+    },
+    "banner_image": {
+      "type": "string",
+      "description": "URL to custom dashboard banner image"
     }
-  }
+  },
+  "required": [
+    "school_name"
+  ]
 }
