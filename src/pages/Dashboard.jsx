@@ -61,7 +61,7 @@ export default function Dashboard() {
   const upcomingTests = tests.filter(t => t.status === 'upcoming');
 
   return (
-    <div className="min-h-screen bg-[var(--background)] p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         <WelcomeCard user={user} />
         
@@ -73,10 +73,10 @@ export default function Dashboard() {
 
         <Accordion type="multiple" defaultValue={["schedule", "homework", "tests"]} className="space-y-4">
           <AccordionItem value="schedule" className="border-none">
-            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md">
-              <h2 className="text-xl font-bold text-[var(--text-primary)]">Today's Schedule</h2>
+            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md transition-all hover:shadow-lg [&[data-state=open]]:rounded-b-none">
+              <h2 className="text-xl font-bold text-gray-900">Today's Schedule</h2>
             </AccordionTrigger>
-            <AccordionContent className="bg-white rounded-b-xl shadow-md">
+            <AccordionContent className="bg-white rounded-b-xl shadow-md data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
               <div className="px-6 pb-6">
                 <TodaySchedule schedules={todaySchedule} />
               </div>
@@ -84,12 +84,12 @@ export default function Dashboard() {
           </AccordionItem>
 
           <AccordionItem value="homework" className="border-none">
-            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md">
-              <h2 className="text-xl font-bold text-[var(--text-primary)]">
+            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md transition-all hover:shadow-lg [&[data-state=open]]:rounded-b-none">
+              <h2 className="text-xl font-bold text-gray-900">
                 Pending Homework ({pendingHomework.length})
               </h2>
             </AccordionTrigger>
-            <AccordionContent className="bg-white rounded-b-xl shadow-md">
+            <AccordionContent className="bg-white rounded-b-xl shadow-md data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
               <div className="px-6 pb-6">
                 <UpcomingHomework homework={pendingHomework} />
               </div>
@@ -97,12 +97,12 @@ export default function Dashboard() {
           </AccordionItem>
 
           <AccordionItem value="tests" className="border-none">
-            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md">
-              <h2 className="text-xl font-bold text-[var(--text-primary)]">
+            <AccordionTrigger className="bg-white rounded-t-xl px-6 py-4 hover:no-underline shadow-md transition-all hover:shadow-lg [&[data-state=open]]:rounded-b-none">
+              <h2 className="text-xl font-bold text-gray-900">
                 Upcoming Tests ({upcomingTests.length})
               </h2>
             </AccordionTrigger>
-            <AccordionContent className="bg-white rounded-b-xl shadow-md">
+            <AccordionContent className="bg-white rounded-b-xl shadow-md data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up">
               <div className="px-6 pb-6">
                 <UpcomingTests tests={upcomingTests} />
               </div>

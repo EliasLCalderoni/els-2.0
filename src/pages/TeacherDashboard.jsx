@@ -37,40 +37,40 @@ export default function TeacherDashboard() {
       title: "Total Homework",
       value: homework.length,
       icon: BookOpen,
-      color: "bg-blue-500",
+      color: "#4F46E5",
       link: createPageUrl("ManageHomework")
     },
     {
       title: "Total Tests",
       value: tests.length,
       icon: FileText,
-      color: "bg-purple-500",
+      color: "#8B5CF6",
       link: createPageUrl("ManageTests")
     },
     {
       title: "Activities",
       value: activities.length,
       icon: Gamepad2,
-      color: "bg-green-500",
+      color: "#10B981",
       link: createPageUrl("ManageActivities")
     },
     {
       title: "Student Attempts",
       value: attempts.length,
       icon: Users,
-      color: "bg-orange-500",
+      color: "#F59E0B",
       link: createPageUrl("StudentProgress")
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[var(--background)] p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-[var(--text-primary)] mb-2">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">
             Teacher Dashboard
           </h1>
-          <p className="text-[var(--text-secondary)]">
+          <p className="text-gray-600 text-lg">
             Manage your classes and track student progress
           </p>
         </div>
@@ -78,15 +78,18 @@ export default function TeacherDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {stats.map((stat) => (
             <Link key={stat.title} to={stat.link}>
-              <Card className="border-none shadow-md hover:shadow-xl transition-all duration-300">
+              <Card className="border-0 shadow-lg hover:shadow-2xl transition-all duration-300 bg-white/80 backdrop-blur group hover:scale-105">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-sm text-[var(--text-secondary)] mb-1">{stat.title}</p>
-                      <p className="text-3xl font-bold text-[var(--text-primary)]">{stat.value}</p>
+                      <p className="text-sm text-gray-600 mb-2 font-medium">{stat.title}</p>
+                      <p className="text-4xl font-bold text-gray-900">{stat.value}</p>
                     </div>
-                    <div className={`p-3 rounded-xl ${stat.color} bg-opacity-10`}>
-                      <stat.icon className={`w-6 h-6 ${stat.color.replace('bg-', 'text-')}`} />
+                    <div 
+                      className="p-4 rounded-2xl transition-all duration-300 group-hover:scale-110"
+                      style={{ backgroundColor: `${stat.color}15` }}
+                    >
+                      <stat.icon className="w-7 h-7" style={{ color: stat.color }} />
                     </div>
                   </div>
                 </CardContent>
@@ -96,38 +99,38 @@ export default function TeacherDashboard() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-6 mt-8">
-          <Card className="border-none shadow-lg">
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
+          <Card className="border-0 shadow-xl bg-white/80 backdrop-blur">
+            <CardHeader className="border-b border-gray-100">
+              <CardTitle className="text-lg">Quick Actions</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="p-6 space-y-3">
               <Link to={createPageUrl("ManageHomework")}>
-                <Button className="w-full justify-start" variant="outline">
-                  <BookOpen className="w-4 h-4 mr-2" />
+                <Button className="w-full justify-start h-12 bg-white hover:bg-gray-50 text-gray-900 border-2 shadow-sm" variant="outline">
+                  <BookOpen className="w-5 h-5 mr-3" />
                   Create New Homework
                 </Button>
               </Link>
               <Link to={createPageUrl("ManageTests")}>
-                <Button className="w-full justify-start" variant="outline">
-                  <FileText className="w-4 h-4 mr-2" />
+                <Button className="w-full justify-start h-12 bg-white hover:bg-gray-50 text-gray-900 border-2 shadow-sm" variant="outline">
+                  <FileText className="w-5 h-5 mr-3" />
                   Create New Test
                 </Button>
               </Link>
               <Link to={createPageUrl("ManageActivities")}>
-                <Button className="w-full justify-start" variant="outline">
-                  <Gamepad2 className="w-4 h-4 mr-2" />
+                <Button className="w-full justify-start h-12 bg-white hover:bg-gray-50 text-gray-900 border-2 shadow-sm" variant="outline">
+                  <Gamepad2 className="w-5 h-5 mr-3" />
                   Create New Activity
                 </Button>
               </Link>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg">
-            <CardHeader>
-              <CardTitle>Recent Activity</CardTitle>
+          <Card className="border-0 shadow-xl bg-white/80 backdrop-blur">
+            <CardHeader className="border-b border-gray-100">
+              <CardTitle className="text-lg">Recent Activity</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-[var(--text-secondary)]">
+            <CardContent className="p-6">
+              <p className="text-gray-600">
                 {attempts.length > 0 
                   ? `${attempts.length} student attempts on activities`
                   : "No recent student activity"}

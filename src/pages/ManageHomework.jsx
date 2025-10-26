@@ -58,18 +58,18 @@ export default function ManageHomework() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--background)] p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-[var(--text-primary)] mb-2">Manage Homework</h1>
-            <p className="text-[var(--text-secondary)]">Create and manage assignments for students</p>
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">Manage Homework</h1>
+            <p className="text-gray-600 text-lg">Create and manage assignments for students</p>
           </div>
           <Button 
             onClick={() => setShowForm(!showForm)}
-            className="bg-[var(--primary)] hover:bg-[var(--primary-light)]"
+            className="bg-[var(--primary)] hover:bg-[var(--primary-light)] h-12 shadow-lg"
           >
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="w-5 h-5 mr-2" />
             Create Homework
           </Button>
         </div>
