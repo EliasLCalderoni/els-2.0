@@ -187,7 +187,10 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
 
     setUploadingFile(true);
     try {
+      toast.info("Uploading file...");
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      toast.info("Extracting data with AI...");
       
       let schema;
       if (type === "homework") {
@@ -242,6 +245,10 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
         file_url,
         json_schema: schema
       });
+
+      if (result.status === "error") {
+        throw new Error(result.details || "Failed to extract data");
+      }
 
       if (result.status === "success" && result.output) {
         const items = Array.isArray(result.output) ? result.output : [result.output];
@@ -299,9 +306,12 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
         toast.error("Failed to extract data from file");
       }
     } catch (error) {
-      toast.error("Error uploading file: " + error.message);
+      console.error("Upload error:", error);
+      toast.error("Error: " + (error.message || "Failed to process file. Try manual entry instead."));
     } finally {
       setUploadingFile(false);
+      // Reset file input
+      e.target.value = '';
     }
   };
 
