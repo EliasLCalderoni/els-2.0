@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -20,7 +19,8 @@ import {
   Sparkles,
   Scan,
   FileUp,
-  Loader2
+  Loader2,
+  Paperclip
 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
@@ -28,6 +28,7 @@ import { format } from "date-fns";
 export default function TeacherDashboard() {
   const [activeTab, setActiveTab] = useState("homework");
   const [uploadingFile, setUploadingFile] = useState(false);
+  const [extractingFile, setExtractingFile] = useState(false);
   const queryClient = useQueryClient();
 
   // Fetch all data
@@ -58,12 +59,12 @@ export default function TeacherDashboard() {
   // Form states
   const [homeworkForm, setHomeworkForm] = useState({
     title: "", description: "", content_text: "", class_name: "",
-    due_date: "", priority: "medium", assigned_to: ""
+    due_date: "", priority: "medium", assigned_to: "", file_url: ""
   });
 
   const [testForm, setTestForm] = useState({
     title: "", class_name: "", date: "", type: "test",
-    topics: "", total_points: "", assigned_to: ""
+    topics: "", total_points: "", assigned_to: "", file_url: ""
   });
 
   const [scheduleForm, setScheduleForm] = useState({
@@ -76,7 +77,7 @@ export default function TeacherDashboard() {
     mutationFn: (data) => base44.entities.Homework.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['homework'] });
-      setHomeworkForm({ title: "", description: "", content_text: "", class_name: "", due_date: "", priority: "medium", assigned_to: "" });
+      setHomeworkForm({ title: "", description: "", content_text: "", class_name: "", due_date: "", priority: "medium", assigned_to: "", file_url: "" });
       toast.success("Homework created successfully!");
     },
   });
@@ -93,7 +94,7 @@ export default function TeacherDashboard() {
     mutationFn: (data) => base44.entities.Test.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tests'] });
-      setTestForm({ title: "", class_name: "", date: "", type: "test", topics: "", total_points: "", assigned_to: "" });
+      setTestForm({ title: "", class_name: "", date: "", type: "test", topics: "", total_points: "", assigned_to: "", file_url: "" });
       toast.success("Test created successfully!");
     },
   });
@@ -180,12 +181,37 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
     },
   });
 
-  // File upload and extraction
-  const handleFileUpload = async (e, type) => {
+  // Simple file upload (just attach to form)
+  const handleSimpleFileUpload = async (e, formType) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     setUploadingFile(true);
+    try {
+      toast.info("Uploading file...");
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      if (formType === "homework") {
+        setHomeworkForm({...homeworkForm, file_url: file_url});
+      } else if (formType === "test") {
+        setTestForm({...testForm, file_url: file_url});
+      }
+      
+      toast.success("File uploaded!");
+    } catch (error) {
+      toast.error("Failed to upload file");
+    } finally {
+      setUploadingFile(false);
+      e.target.value = '';
+    }
+  };
+
+  // AI extraction (creates multiple records)
+  const handleAIExtraction = async (e, type) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setExtractingFile(true);
     try {
       toast.info("Uploading file...");
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
@@ -275,12 +301,11 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
             };
             
             if (item.day_of_week) {
-              const normalizedDay = String(item.day_of_week).toLowerCase().trim(); // Ensure it's a string
+              const normalizedDay = String(item.day_of_week).toLowerCase().trim();
               item.day_of_week = dayMap[normalizedDay] || item.day_of_week;
             }
             
             // Ensure time format is correct (HH:MM)
-            // This handles cases like "0800" -> "08:00"
             if (item.start_time && String(item.start_time).length === 4 && !String(item.start_time).includes(':')) {
               item.start_time = String(item.start_time).substring(0, 2) + ':' + String(item.start_time).substring(2);
             }
@@ -309,8 +334,7 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
       console.error("Upload error:", error);
       toast.error("Error: " + (error.message || "Failed to process file. Try manual entry instead."));
     } finally {
-      setUploadingFile(false);
-      // Reset file input
+      setExtractingFile(false);
       e.target.value = '';
     }
   };
@@ -349,147 +373,161 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
 
           {/* HOMEWORK TAB */}
           <TabsContent value="homework" className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Create Form */}
-              <Card className="border-0 shadow-xl">
-                <CardHeader className="border-b bg-gradient-to-r from-blue-50 to-indigo-50">
-                  <CardTitle className="flex items-center gap-2">
-                    <Plus className="w-5 h-5" />
-                    Create New Homework
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6 space-y-4">
-                  <div className="space-y-2">
-                    <Label>Title *</Label>
-                    <Input
-                      value={homeworkForm.title}
-                      onChange={(e) => setHomeworkForm({...homeworkForm, title: e.target.value})}
-                      placeholder="Chapter 5: Cell Biology"
-                    />
-                  </div>
+            <Card className="border-0 shadow-xl">
+              <CardHeader className="border-b bg-gradient-to-r from-blue-50 to-indigo-50">
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5" />
+                  Create New Homework
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <div className="space-y-2">
+                  <Label>Title *</Label>
+                  <Input
+                    value={homeworkForm.title}
+                    onChange={(e) => setHomeworkForm({...homeworkForm, title: e.target.value})}
+                    placeholder="Chapter 5: Cell Biology"
+                  />
+                </div>
 
-                  <div className="space-y-2">
-                    <Label>Class *</Label>
-                    <Input
-                      value={homeworkForm.class_name}
-                      onChange={(e) => setHomeworkForm({...homeworkForm, class_name: e.target.value})}
-                      placeholder="Biology"
-                    />
-                  </div>
+                <div className="space-y-2">
+                  <Label>Class *</Label>
+                  <Input
+                    value={homeworkForm.class_name}
+                    onChange={(e) => setHomeworkForm({...homeworkForm, class_name: e.target.value})}
+                    placeholder="Biology"
+                  />
+                </div>
 
-                  <div className="space-y-2">
-                    <Label>Description</Label>
-                    <Textarea
-                      value={homeworkForm.description}
-                      onChange={(e) => setHomeworkForm({...homeworkForm, description: e.target.value})}
-                      placeholder="Brief overview..."
-                      rows={2}
-                    />
-                  </div>
+                <div className="space-y-2">
+                  <Label>Description</Label>
+                  <Textarea
+                    value={homeworkForm.description}
+                    onChange={(e) => setHomeworkForm({...homeworkForm, description: e.target.value})}
+                    placeholder="Brief overview..."
+                    rows={2}
+                  />
+                </div>
 
-                  <div className="space-y-2">
-                    <Label>Content / Reading Material</Label>
-                    <Textarea
-                      value={homeworkForm.content_text}
-                      onChange={(e) => setHomeworkForm({...homeworkForm, content_text: e.target.value})}
-                      placeholder="Paste full text here for AI activity generation..."
-                      rows={4}
-                      className="font-mono text-sm"
-                    />
-                  </div>
+                <div className="space-y-2">
+                  <Label>Content / Reading Material</Label>
+                  <Textarea
+                    value={homeworkForm.content_text}
+                    onChange={(e) => setHomeworkForm({...homeworkForm, content_text: e.target.value})}
+                    placeholder="Paste full text here for AI activity generation..."
+                    rows={4}
+                    className="font-mono text-sm"
+                  />
+                </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Due Date *</Label>
-                      <Input
-                        type="date"
-                        value={homeworkForm.due_date}
-                        onChange={(e) => setHomeworkForm({...homeworkForm, due_date: e.target.value})}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Priority</Label>
-                      <Select
-                        value={homeworkForm.priority}
-                        onValueChange={(v) => setHomeworkForm({...homeworkForm, priority: v})}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="low">Low</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="high">High</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Assign to Student (Optional)</Label>
-                    <Input
-                      value={homeworkForm.assigned_to}
-                      onChange={(e) => setHomeworkForm({...homeworkForm, assigned_to: e.target.value})}
-                      placeholder="student@email.com"
-                    />
-                  </div>
-
-                  <Button
-                    onClick={() => createHomeworkMutation.mutate(homeworkForm)}
-                    disabled={!homeworkForm.title || !homeworkForm.class_name || !homeworkForm.due_date || createHomeworkMutation.isPending}
-                    className="w-full bg-[var(--primary)] hover:bg-[var(--primary-light)]"
-                  >
-                    {createHomeworkMutation.isPending ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
-                    ) : (
-                      <><Plus className="w-4 h-4 mr-2" /> Create Homework</>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Import/Scan */}
-              <Card className="border-0 shadow-xl">
-                <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
-                  <CardTitle className="flex items-center gap-2">
-                    <Scan className="w-5 h-5" />
-                    Import from File
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6 space-y-4">
-                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[var(--primary)] transition-colors">
-                    <FileUp className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                    <h3 className="font-semibold text-gray-900 mb-2">
-                      Upload Document
-                    </h3>
-                    <p className="text-sm text-gray-600 mb-4">
-                      PDF, CSV, or image files supported
-                    </p>
+                <div className="space-y-2">
+                  <Label>Attach PDF/Document</Label>
+                  <div className="flex items-center gap-3">
                     <Input
                       type="file"
-                      accept=".pdf,.csv,.png,.jpg,.jpeg"
-                      onChange={(e) => handleFileUpload(e, "homework")}
+                      accept=".pdf,.doc,.docx,.jpg,.png"
+                      onChange={(e) => handleSimpleFileUpload(e, "homework")}
                       disabled={uploadingFile}
-                      className="max-w-xs mx-auto"
+                      className="cursor-pointer"
                     />
-                    {uploadingFile && (
-                      <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Processing file...</span>
-                      </div>
-                    )}
+                    {uploadingFile && <Loader2 className="w-4 h-4 animate-spin text-[var(--primary)]" />}
+                  </div>
+                  {homeworkForm.file_url && (
+                    <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 p-2 rounded">
+                      <Paperclip className="w-4 h-4" />
+                      <span>File attached successfully</span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setHomeworkForm({...homeworkForm, file_url: ""})}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>Due Date *</Label>
+                    <Input
+                      type="date"
+                      value={homeworkForm.due_date}
+                      onChange={(e) => setHomeworkForm({...homeworkForm, due_date: e.target.value})}
+                    />
                   </div>
 
-                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
-                    <p className="text-sm text-blue-800">
-                      <Sparkles className="w-4 h-4 inline mr-2" />
-                      AI will automatically extract homework details from your document
-                    </p>
+                  <div className="space-y-2">
+                    <Label>Priority</Label>
+                    <Select
+                      value={homeworkForm.priority}
+                      onValueChange={(v) => setHomeworkForm({...homeworkForm, priority: v})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Assign to Student (Optional)</Label>
+                  <Input
+                    value={homeworkForm.assigned_to}
+                    onChange={(e) => setHomeworkForm({...homeworkForm, assigned_to: e.target.value})}
+                    placeholder="student@email.com"
+                  />
+                </div>
+
+                <Button
+                  onClick={() => createHomeworkMutation.mutate(homeworkForm)}
+                  disabled={!homeworkForm.title || !homeworkForm.class_name || !homeworkForm.due_date || createHomeworkMutation.isPending}
+                  className="w-full bg-[var(--primary)] hover:bg-[var(--primary-light)]"
+                >
+                  {createHomeworkMutation.isPending ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
+                  ) : (
+                    <><Plus className="w-4 h-4 mr-2" /> Create Homework</>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* AI Extraction Option */}
+            <Card className="border-0 shadow-xl">
+              <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5" />
+                  AI Bulk Import (Advanced)
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <p className="text-sm text-gray-600 mb-4">
+                  Upload a document and AI will automatically extract multiple homework assignments
+                </p>
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-[var(--primary)] transition-colors">
+                  <Scan className="w-10 h-10 mx-auto mb-3 text-gray-400" />
+                  <Input
+                    type="file"
+                    accept=".pdf,.csv,.png,.jpg,.jpeg"
+                    onChange={(e) => handleAIExtraction(e, "homework")}
+                    disabled={extractingFile}
+                    className="max-w-xs mx-auto cursor-pointer"
+                  />
+                  {extractingFile && (
+                    <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Processing file...</span>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
 
             {/* List */}
             <Card className="border-0 shadow-xl">
@@ -504,7 +542,14 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
                     {homework.map((hw) => (
                       <div key={hw.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900">{hw.title}</h3>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-semibold text-gray-900">{hw.title}</h3>
+                            {hw.file_url && (
+                              <a href={hw.file_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700">
+                                <Paperclip className="w-4 h-4" />
+                              </a>
+                            )}
+                          </div>
                           <p className="text-sm text-gray-600">
                             {hw.class_name} • Due: {format(new Date(hw.due_date), 'MMM d, yyyy')}
                           </p>
@@ -539,135 +584,162 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
 
           {/* TESTS TAB */}
           <TabsContent value="tests" className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card className="border-0 shadow-xl">
-                <CardHeader className="border-b bg-gradient-to-r from-green-50 to-emerald-50">
-                  <CardTitle className="flex items-center gap-2">
-                    <Plus className="w-5 h-5" />
-                    Create New Test
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6 space-y-4">
+            <Card className="border-0 shadow-xl">
+              <CardHeader className="border-b bg-gradient-to-r from-green-50 to-emerald-50">
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5" />
+                  Create New Test
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <div className="space-y-2">
+                  <Label>Title *</Label>
+                  <Input
+                    value={testForm.title}
+                    onChange={(e) => setTestForm({...testForm, title: e.target.value})}
+                    placeholder="Midterm Exam"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Class *</Label>
+                  <Input
+                    value={testForm.class_name}
+                    onChange={(e) => setTestForm({...testForm, class_name: e.target.value})}
+                    placeholder="Mathematics"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Title *</Label>
+                    <Label>Date *</Label>
                     <Input
-                      value={testForm.title}
-                      onChange={(e) => setTestForm({...testForm, title: e.target.value})}
-                      placeholder="Midterm Exam"
+                      type="date"
+                      value={testForm.date}
+                      onChange={(e) => setTestForm({...testForm, date: e.target.value})}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Class *</Label>
-                    <Input
-                      value={testForm.class_name}
-                      onChange={(e) => setTestForm({...testForm, class_name: e.target.value})}
-                      placeholder="Mathematics"
-                    />
+                    <Label>Type</Label>
+                    <Select
+                      value={testForm.type}
+                      onValueChange={(v) => setTestForm({...testForm, type: v})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="quiz">Quiz</SelectItem>
+                        <SelectItem value="test">Test</SelectItem>
+                        <SelectItem value="exam">Exam</SelectItem>
+                        <SelectItem value="midterm">Midterm</SelectItem>
+                        <SelectItem value="final">Final</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Date *</Label>
-                      <Input
-                        type="date"
-                        value={testForm.date}
-                        onChange={(e) => setTestForm({...testForm, date: e.target.value})}
-                      />
-                    </div>
+                <div className="space-y-2">
+                  <Label>Topics Covered</Label>
+                  <Textarea
+                    value={testForm.topics}
+                    onChange={(e) => setTestForm({...testForm, topics: e.target.value})}
+                    placeholder="Chapters 1-3, Algebra..."
+                    rows={2}
+                  />
+                </div>
 
-                    <div className="space-y-2">
-                      <Label>Type</Label>
-                      <Select
-                        value={testForm.type}
-                        onValueChange={(v) => setTestForm({...testForm, type: v})}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="quiz">Quiz</SelectItem>
-                          <SelectItem value="test">Test</SelectItem>
-                          <SelectItem value="exam">Exam</SelectItem>
-                          <SelectItem value="midterm">Midterm</SelectItem>
-                          <SelectItem value="final">Final</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
+                <div className="space-y-2">
+                  <Label>Total Points</Label>
+                  <Input
+                    type="number"
+                    value={testForm.total_points}
+                    onChange={(e) => setTestForm({...testForm, total_points: e.target.value})}
+                    placeholder="100"
+                  />
+                </div>
 
-                  <div className="space-y-2">
-                    <Label>Topics Covered</Label>
-                    <Textarea
-                      value={testForm.topics}
-                      onChange={(e) => setTestForm({...testForm, topics: e.target.value})}
-                      placeholder="Chapters 1-3, Algebra..."
-                      rows={2}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Total Points</Label>
-                    <Input
-                      type="number"
-                      value={testForm.total_points}
-                      onChange={(e) => setTestForm({...testForm, total_points: e.target.value})}
-                      placeholder="100"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label>Assign to Student (Optional)</Label>
-                    <Input
-                      value={testForm.assigned_to}
-                      onChange={(e) => setTestForm({...testForm, assigned_to: e.target.value})}
-                      placeholder="student@email.com"
-                    />
-                  </div>
-
-                  <Button
-                    onClick={() => createTestMutation.mutate(testForm)}
-                    disabled={!testForm.title || !testForm.class_name || !testForm.date || createTestMutation.isPending}
-                    className="w-full bg-[var(--success)] hover:bg-[var(--success)]/90"
-                  >
-                    {createTestMutation.isPending ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
-                    ) : (
-                      <><Plus className="w-4 h-4 mr-2" /> Create Test</>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              <Card className="border-0 shadow-xl">
-                <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
-                  <CardTitle className="flex items-center gap-2">
-                    <Scan className="w-5 h-5" />
-                    Import from File
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[var(--primary)] transition-colors">
-                    <FileUp className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                    <h3 className="font-semibold text-gray-900 mb-2">Upload Document</h3>
-                    <p className="text-sm text-gray-600 mb-4">PDF, CSV, or image files supported</p>
+                <div className="space-y-2">
+                  <Label>Attach PDF/Document</Label>
+                  <div className="flex items-center gap-3">
                     <Input
                       type="file"
-                      accept=".pdf,.csv,.png,.jpg,.jpeg"
-                      onChange={(e) => handleFileUpload(e, "test")}
+                      accept=".pdf,.doc,.docx,.jpg,.png"
+                      onChange={(e) => handleSimpleFileUpload(e, "test")}
                       disabled={uploadingFile}
-                      className="max-w-xs mx-auto"
+                      className="cursor-pointer"
                     />
-                    {uploadingFile && (
-                      <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Processing file...</span>
-                      </div>
-                    )}
+                    {uploadingFile && <Loader2 className="w-4 h-4 animate-spin text-[var(--primary)]" />}
                   </div>
-                </CardContent>
-              </Card>
-            </div>
+                  {testForm.file_url && (
+                    <div className="flex items-center gap-2 text-sm text-green-600 bg-green-50 p-2 rounded">
+                      <Paperclip className="w-4 h-4" />
+                      <span>File attached successfully</span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setTestForm({...testForm, file_url: ""})}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Assign to Student (Optional)</Label>
+                  <Input
+                    value={testForm.assigned_to}
+                    onChange={(e) => setTestForm({...testForm, assigned_to: e.target.value})}
+                    placeholder="student@email.com"
+                  />
+                </div>
+
+                <Button
+                  onClick={() => createTestMutation.mutate(testForm)}
+                  disabled={!testForm.title || !testForm.class_name || !testForm.date || createTestMutation.isPending}
+                  className="w-full bg-[var(--success)] hover:bg-[var(--success)]/90"
+                >
+                  {createTestMutation.isPending ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
+                  ) : (
+                    <><Plus className="w-4 h-4 mr-2" /> Create Test</>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* AI Extraction Option */}
+            <Card className="border-0 shadow-xl">
+              <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5" />
+                  AI Bulk Import (Advanced)
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <p className="text-sm text-gray-600 mb-4">
+                  Upload a document and AI will automatically extract multiple tests
+                </p>
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-[var(--primary)] transition-colors">
+                  <Scan className="w-10 h-10 mx-auto mb-3 text-gray-400" />
+                  <Input
+                    type="file"
+                    accept=".pdf,.csv,.png,.jpg,.jpeg"
+                    onChange={(e) => handleAIExtraction(e, "test")}
+                    disabled={extractingFile}
+                    className="max-w-xs mx-auto cursor-pointer"
+                  />
+                  {extractingFile && (
+                    <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Processing file...</span>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
 
             <Card className="border-0 shadow-xl">
               <CardHeader>
@@ -681,7 +753,14 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
                     {tests.map((test) => (
                       <div key={test.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
                         <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900">{test.title}</h3>
+                          <div className="flex items-center gap-2">
+                            <h3 className="font-semibold text-gray-900">{test.title}</h3>
+                            {test.file_url && (
+                              <a href={test.file_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-700">
+                                <Paperclip className="w-4 h-4" />
+                              </a>
+                            )}
+                          </div>
                           <p className="text-sm text-gray-600">
                             {test.class_name} • {format(new Date(test.date), 'MMM d, yyyy')} • {test.type}
                           </p>
@@ -745,135 +824,135 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
 
           {/* SCHEDULE TAB */}
           <TabsContent value="schedule" className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
-              <Card className="border-0 shadow-xl">
-                <CardHeader className="border-b bg-gradient-to-r from-orange-50 to-amber-50">
-                  <CardTitle className="flex items-center gap-2">
-                    <Plus className="w-5 h-5" />
-                    Add Schedule Entry
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6 space-y-4">
+            <Card className="border-0 shadow-xl">
+              <CardHeader className="border-b bg-gradient-to-r from-orange-50 to-amber-50">
+                <CardTitle className="flex items-center gap-2">
+                  <Plus className="w-5 h-5" />
+                  Add Schedule Entry
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <div className="space-y-2">
+                  <Label>Class Name *</Label>
+                  <Input
+                    value={scheduleForm.class_name}
+                    onChange={(e) => setScheduleForm({...scheduleForm, class_name: e.target.value})}
+                    placeholder="Mathematics"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Class Name *</Label>
+                    <Label>Day *</Label>
+                    <Select
+                      value={scheduleForm.day_of_week}
+                      onValueChange={(v) => setScheduleForm({...scheduleForm, day_of_week: v})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Monday">Monday</SelectItem>
+                        <SelectItem value="Tuesday">Tuesday</SelectItem>
+                        <SelectItem value="Wednesday">Wednesday</SelectItem>
+                        <SelectItem value="Thursday">Thursday</SelectItem>
+                        <SelectItem value="Friday">Friday</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Color</Label>
                     <Input
-                      value={scheduleForm.class_name}
-                      onChange={(e) => setScheduleForm({...scheduleForm, class_name: e.target.value})}
-                      placeholder="Mathematics"
+                      type="color"
+                      value={scheduleForm.color}
+                      onChange={(e) => setScheduleForm({...scheduleForm, color: e.target.value})}
                     />
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Day *</Label>
-                      <Select
-                        value={scheduleForm.day_of_week}
-                        onValueChange={(v) => setScheduleForm({...scheduleForm, day_of_week: v})}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Monday">Monday</SelectItem>
-                          <SelectItem value="Tuesday">Tuesday</SelectItem>
-                          <SelectItem value="Wednesday">Wednesday</SelectItem>
-                          <SelectItem value="Thursday">Thursday</SelectItem>
-                          <SelectItem value="Friday">Friday</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Color</Label>
-                      <Input
-                        type="color"
-                        value={scheduleForm.color}
-                        onChange={(e) => setScheduleForm({...scheduleForm, color: e.target.value})}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label>Start Time *</Label>
-                      <Input
-                        type="time"
-                        value={scheduleForm.start_time}
-                        onChange={(e) => setScheduleForm({...scheduleForm, start_time: e.target.value})}
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>End Time *</Label>
-                      <Input
-                        type="time"
-                        value={scheduleForm.end_time}
-                        onChange={(e) => setScheduleForm({...scheduleForm, end_time: e.target.value})}
-                      />
-                    </div>
-                  </div>
-
+                <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Room</Label>
+                    <Label>Start Time *</Label>
                     <Input
-                      value={scheduleForm.room}
-                      onChange={(e) => setScheduleForm({...scheduleForm, room: e.target.value})}
-                      placeholder="Room 101"
+                      type="time"
+                      value={scheduleForm.start_time}
+                      onChange={(e) => setScheduleForm({...scheduleForm, start_time: e.target.value})}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Teacher</Label>
+                    <Label>End Time *</Label>
                     <Input
-                      value={scheduleForm.teacher}
-                      onChange={(e) => setScheduleForm({...scheduleForm, teacher: e.target.value})}
-                      placeholder="Mr. Smith"
+                      type="time"
+                      value={scheduleForm.end_time}
+                      onChange={(e) => setScheduleForm({...scheduleForm, end_time: e.target.value})}
                     />
                   </div>
+                </div>
 
-                  <Button
-                    onClick={() => createScheduleMutation.mutate(scheduleForm)}
-                    disabled={!scheduleForm.class_name || !scheduleForm.start_time || !scheduleForm.end_time || createScheduleMutation.isPending}
-                    className="w-full bg-[var(--warning)] hover:bg-[var(--warning)]/90"
-                  >
-                    {createScheduleMutation.isPending ? (
-                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
-                    ) : (
-                      <><Plus className="w-4 h-4 mr-2" /> Add to Schedule</>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
+                <div className="space-y-2">
+                  <Label>Room</Label>
+                  <Input
+                    value={scheduleForm.room}
+                    onChange={(e) => setScheduleForm({...scheduleForm, room: e.target.value})}
+                    placeholder="Room 101"
+                  />
+                </div>
 
-              <Card className="border-0 shadow-xl">
-                <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
-                  <CardTitle className="flex items-center gap-2">
-                    <Scan className="w-5 h-5" />
-                    Import Schedule
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[var(--primary)] transition-colors">
-                    <FileUp className="w-12 h-12 mx-auto mb-4 text-gray-400" />
-                    <h3 className="font-semibold text-gray-900 mb-2">Upload Schedule</h3>
-                    <p className="text-sm text-gray-600 mb-4">CSV or PDF supported</p>
-                    <Input
-                      type="file"
-                      accept=".pdf,.csv"
-                      onChange={(e) => handleFileUpload(e, "schedule")}
-                      disabled={uploadingFile}
-                      className="max-w-xs mx-auto"
-                    />
-                    {uploadingFile && (
-                      <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Processing file...</span>
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                <div className="space-y-2">
+                  <Label>Teacher</Label>
+                  <Input
+                    value={scheduleForm.teacher}
+                    onChange={(e) => setScheduleForm({...scheduleForm, teacher: e.target.value})}
+                    placeholder="Mr. Smith"
+                  />
+                </div>
+
+                <Button
+                  onClick={() => createScheduleMutation.mutate(scheduleForm)}
+                  disabled={!scheduleForm.class_name || !scheduleForm.start_time || !scheduleForm.end_time || createScheduleMutation.isPending}
+                  className="w-full bg-[var(--warning)] hover:bg-[var(--warning)]/90"
+                >
+                  {createScheduleMutation.isPending ? (
+                    <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
+                  ) : (
+                    <><Plus className="w-4 h-4 mr-2" /> Add to Schedule</>
+                  )}
+                </Button>
+              </CardContent>
+            </Card>
+
+            {/* AI Extraction Option */}
+            <Card className="border-0 shadow-xl">
+              <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
+                <CardTitle className="flex items-center gap-2">
+                  <Sparkles className="w-5 h-5" />
+                  AI Bulk Import (Advanced)
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6">
+                <p className="text-sm text-gray-600 mb-4">
+                  Upload your schedule document and AI will automatically extract all entries
+                </p>
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-[var(--primary)] transition-colors">
+                  <Scan className="w-10 h-10 mx-auto mb-3 text-gray-400" />
+                  <Input
+                    type="file"
+                    accept=".pdf,.csv"
+                    onChange={(e) => handleAIExtraction(e, "schedule")}
+                    disabled={extractingFile}
+                    className="max-w-xs mx-auto cursor-pointer"
+                  />
+                  {extractingFile && (
+                    <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Processing file...</span>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
 
             <Card className="border-0 shadow-xl">
               <CardHeader>

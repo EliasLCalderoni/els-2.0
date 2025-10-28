@@ -46,6 +46,10 @@
     "assigned_to": {
       "type": "string",
       "description": "Student email (leave empty for all students)"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "URL to attached PDF or document"
     }
   },
   "required": [
