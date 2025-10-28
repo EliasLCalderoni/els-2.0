@@ -1,22 +1,44 @@
-import React from "react";
+import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookOpen, FileText, Users, Gamepad2 } from "lucide-react";
-import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { 
+  BookOpen, 
+  FileText, 
+  Gamepad2, 
+  Calendar,
+  Upload, 
+  Plus,
+  Trash2,
+  Sparkles,
+  Scan,
+  FileUp,
+  Loader2
+} from "lucide-react";
+import { toast } from "sonner";
+import { format } from "date-fns";
 
 export default function TeacherDashboard() {
+  const [activeTab, setActiveTab] = useState("homework");
+  const [uploadingFile, setUploadingFile] = useState(false);
+  const queryClient = useQueryClient();
+
+  // Fetch all data
   const { data: homework } = useQuery({
     queryKey: ['homework'],
-    queryFn: () => base44.entities.Homework.list(),
+    queryFn: () => base44.entities.Homework.list('-due_date'),
     initialData: [],
   });
 
   const { data: tests } = useQuery({
     queryKey: ['tests'],
-    queryFn: () => base44.entities.Test.list(),
+    queryFn: () => base44.entities.Test.list('-date'),
     initialData: [],
   });
 
@@ -26,118 +48,823 @@ export default function TeacherDashboard() {
     initialData: [],
   });
 
-  const { data: attempts } = useQuery({
-    queryKey: ['attempts'],
-    queryFn: () => base44.entities.ActivityAttempt.list(),
+  const { data: schedules } = useQuery({
+    queryKey: ['schedules'],
+    queryFn: () => base44.entities.Schedule.list(),
     initialData: [],
   });
 
-  const stats = [
-    {
-      title: "Total Homework",
-      value: homework.length,
-      icon: BookOpen,
-      color: "#4F46E5",
-      link: createPageUrl("ManageHomework")
+  // Form states
+  const [homeworkForm, setHomeworkForm] = useState({
+    title: "", description: "", content_text: "", class_name: "",
+    due_date: "", priority: "medium", assigned_to: ""
+  });
+
+  const [testForm, setTestForm] = useState({
+    title: "", class_name: "", date: "", type: "test",
+    topics: "", total_points: "", assigned_to: ""
+  });
+
+  const [scheduleForm, setScheduleForm] = useState({
+    class_name: "", day_of_week: "Monday", start_time: "",
+    end_time: "", room: "", teacher: "", color: "#4F46E5"
+  });
+
+  // Mutations
+  const createHomeworkMutation = useMutation({
+    mutationFn: (data) => base44.entities.Homework.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['homework'] });
+      setHomeworkForm({ title: "", description: "", content_text: "", class_name: "", due_date: "", priority: "medium", assigned_to: "" });
+      toast.success("Homework created successfully!");
     },
-    {
-      title: "Total Tests",
-      value: tests.length,
-      icon: FileText,
-      color: "#8B5CF6",
-      link: createPageUrl("ManageTests")
+  });
+
+  const deleteHomeworkMutation = useMutation({
+    mutationFn: (id) => base44.entities.Homework.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['homework'] });
+      toast.success("Homework deleted");
     },
-    {
-      title: "Activities",
-      value: activities.length,
-      icon: Gamepad2,
-      color: "#10B981",
-      link: createPageUrl("ManageActivities")
+  });
+
+  const createTestMutation = useMutation({
+    mutationFn: (data) => base44.entities.Test.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tests'] });
+      setTestForm({ title: "", class_name: "", date: "", type: "test", topics: "", total_points: "", assigned_to: "" });
+      toast.success("Test created successfully!");
     },
-    {
-      title: "Student Attempts",
-      value: attempts.length,
-      icon: Users,
-      color: "#F59E0B",
-      link: createPageUrl("StudentProgress")
+  });
+
+  const deleteTestMutation = useMutation({
+    mutationFn: (id) => base44.entities.Test.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tests'] });
+      toast.success("Test deleted");
     },
-  ];
+  });
+
+  const createScheduleMutation = useMutation({
+    mutationFn: (data) => base44.entities.Schedule.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schedules'] });
+      setScheduleForm({ class_name: "", day_of_week: "Monday", start_time: "", end_time: "", room: "", teacher: "", color: "#4F46E5" });
+      toast.success("Schedule entry created!");
+    },
+  });
+
+  const deleteScheduleMutation = useMutation({
+    mutationFn: (id) => base44.entities.Schedule.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schedules'] });
+      toast.success("Schedule entry deleted");
+    },
+  });
+
+  const generateActivityMutation = useMutation({
+    mutationFn: async (homeworkId) => {
+      const hw = homework.find(h => h.id === homeworkId);
+      if (!hw?.content_text) throw new Error("No content available");
+
+      const response = await base44.integrations.Core.InvokeLLM({
+        prompt: `Generate 5 multiple choice questions from this content:
+
+${hw.content_text}
+
+Subject: ${hw.class_name}
+Difficulty: medium
+
+Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_answer": 0, "points": 10}]}`,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            questions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  question: { type: "string" },
+                  options: { type: "array", items: { type: "string" } },
+                  correct_answer: { type: "number" },
+                  points: { type: "number" }
+                }
+              }
+            }
+          }
+        }
+      });
+
+      return await base44.entities.Activity.create({
+        title: `${hw.title} Practice`,
+        description: `Practice questions for ${hw.title}`,
+        subject: hw.class_name,
+        difficulty: "medium",
+        homework_id: hw.id,
+        questions: response.questions,
+        time_limit: 150
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['activities'] });
+      toast.success("Activity generated!");
+    },
+  });
+
+  const deleteActivityMutation = useMutation({
+    mutationFn: (id) => base44.entities.Activity.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['activities'] });
+      toast.success("Activity deleted");
+    },
+  });
+
+  // File upload and extraction
+  const handleFileUpload = async (e, type) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingFile(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      let schema;
+      if (type === "homework") {
+        schema = {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              title: { type: "string" },
+              description: { type: "string" },
+              content_text: { type: "string" },
+              class_name: { type: "string" },
+              due_date: { type: "string" },
+              priority: { type: "string" }
+            }
+          }
+        };
+      } else if (type === "test") {
+        schema = {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              title: { type: "string" },
+              class_name: { type: "string" },
+              date: { type: "string" },
+              type: { type: "string" },
+              topics: { type: "string" },
+              total_points: { type: "number" }
+            }
+          }
+        };
+      } else if (type === "schedule") {
+        schema = {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              class_name: { type: "string" },
+              day_of_week: { type: "string" },
+              start_time: { type: "string" },
+              end_time: { type: "string" },
+              room: { type: "string" },
+              teacher: { type: "string" }
+            }
+          }
+        };
+      }
+
+      const result = await base44.integrations.Core.ExtractDataFromUploadedFile({
+        file_url,
+        json_schema: schema
+      });
+
+      if (result.status === "success" && result.output) {
+        const items = Array.isArray(result.output) ? result.output : [result.output];
+        
+        if (type === "homework") {
+          await base44.entities.Homework.bulkCreate(items);
+          queryClient.invalidateQueries({ queryKey: ['homework'] });
+        } else if (type === "test") {
+          await base44.entities.Test.bulkCreate(items);
+          queryClient.invalidateQueries({ queryKey: ['tests'] });
+        } else if (type === "schedule") {
+          await base44.entities.Schedule.bulkCreate(items);
+          queryClient.invalidateQueries({ queryKey: ['schedules'] });
+        }
+        
+        toast.success(`${items.length} ${type}(s) imported successfully!`);
+      } else {
+        toast.error("Failed to extract data from file");
+      }
+    } catch (error) {
+      toast.error("Error uploading file: " + error.message);
+    } finally {
+      setUploadingFile(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Teacher Dashboard
+            Teacher Control Panel
           </h1>
           <p className="text-gray-600 text-lg">
-            Manage your classes and track student progress
+            Manage all course content from one place
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {stats.map((stat) => (
-            <Link key={stat.title} to={stat.link}>
-              <Card className="border-0 shadow-lg hover:shadow-2xl transition-all duration-300 bg-white/80 backdrop-blur group hover:scale-105">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-sm text-gray-600 mb-2 font-medium">{stat.title}</p>
-                      <p className="text-4xl font-bold text-gray-900">{stat.value}</p>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4 bg-white shadow-lg rounded-xl p-1">
+            <TabsTrigger value="homework" className="data-[state=active]:bg-[var(--primary)] data-[state=active]:text-white">
+              <BookOpen className="w-4 h-4 mr-2" />
+              Homework
+            </TabsTrigger>
+            <TabsTrigger value="tests" className="data-[state=active]:bg-[var(--primary)] data-[state=active]:text-white">
+              <FileText className="w-4 h-4 mr-2" />
+              Tests
+            </TabsTrigger>
+            <TabsTrigger value="activities" className="data-[state=active]:bg-[var(--primary)] data-[state=active]:text-white">
+              <Gamepad2 className="w-4 h-4 mr-2" />
+              Activities
+            </TabsTrigger>
+            <TabsTrigger value="schedule" className="data-[state=active]:bg-[var(--primary)] data-[state=active]:text-white">
+              <Calendar className="w-4 h-4 mr-2" />
+              Schedule
+            </TabsTrigger>
+          </TabsList>
+
+          {/* HOMEWORK TAB */}
+          <TabsContent value="homework" className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Create Form */}
+              <Card className="border-0 shadow-xl">
+                <CardHeader className="border-b bg-gradient-to-r from-blue-50 to-indigo-50">
+                  <CardTitle className="flex items-center gap-2">
+                    <Plus className="w-5 h-5" />
+                    Create New Homework
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="space-y-2">
+                    <Label>Title *</Label>
+                    <Input
+                      value={homeworkForm.title}
+                      onChange={(e) => setHomeworkForm({...homeworkForm, title: e.target.value})}
+                      placeholder="Chapter 5: Cell Biology"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Class *</Label>
+                    <Input
+                      value={homeworkForm.class_name}
+                      onChange={(e) => setHomeworkForm({...homeworkForm, class_name: e.target.value})}
+                      placeholder="Biology"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Description</Label>
+                    <Textarea
+                      value={homeworkForm.description}
+                      onChange={(e) => setHomeworkForm({...homeworkForm, description: e.target.value})}
+                      placeholder="Brief overview..."
+                      rows={2}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Content / Reading Material</Label>
+                    <Textarea
+                      value={homeworkForm.content_text}
+                      onChange={(e) => setHomeworkForm({...homeworkForm, content_text: e.target.value})}
+                      placeholder="Paste full text here for AI activity generation..."
+                      rows={4}
+                      className="font-mono text-sm"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Due Date *</Label>
+                      <Input
+                        type="date"
+                        value={homeworkForm.due_date}
+                        onChange={(e) => setHomeworkForm({...homeworkForm, due_date: e.target.value})}
+                      />
                     </div>
-                    <div 
-                      className="p-4 rounded-2xl transition-all duration-300 group-hover:scale-110"
-                      style={{ backgroundColor: `${stat.color}15` }}
-                    >
-                      <stat.icon className="w-7 h-7" style={{ color: stat.color }} />
+
+                    <div className="space-y-2">
+                      <Label>Priority</Label>
+                      <Select
+                        value={homeworkForm.priority}
+                        onValueChange={(v) => setHomeworkForm({...homeworkForm, priority: v})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="high">High</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Assign to Student (Optional)</Label>
+                    <Input
+                      value={homeworkForm.assigned_to}
+                      onChange={(e) => setHomeworkForm({...homeworkForm, assigned_to: e.target.value})}
+                      placeholder="student@email.com"
+                    />
+                  </div>
+
+                  <Button
+                    onClick={() => createHomeworkMutation.mutate(homeworkForm)}
+                    disabled={!homeworkForm.title || !homeworkForm.class_name || !homeworkForm.due_date || createHomeworkMutation.isPending}
+                    className="w-full bg-[var(--primary)] hover:bg-[var(--primary-light)]"
+                  >
+                    {createHomeworkMutation.isPending ? (
+                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
+                    ) : (
+                      <><Plus className="w-4 h-4 mr-2" /> Create Homework</>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Import/Scan */}
+              <Card className="border-0 shadow-xl">
+                <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
+                  <CardTitle className="flex items-center gap-2">
+                    <Scan className="w-5 h-5" />
+                    Import from File
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[var(--primary)] transition-colors">
+                    <FileUp className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                    <h3 className="font-semibold text-gray-900 mb-2">
+                      Upload Document
+                    </h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                      PDF, CSV, or image files supported
+                    </p>
+                    <Input
+                      type="file"
+                      accept=".pdf,.csv,.png,.jpg,.jpeg"
+                      onChange={(e) => handleFileUpload(e, "homework")}
+                      disabled={uploadingFile}
+                      className="max-w-xs mx-auto"
+                    />
+                    {uploadingFile && (
+                      <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Processing file...</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <p className="text-sm text-blue-800">
+                      <Sparkles className="w-4 h-4 inline mr-2" />
+                      AI will automatically extract homework details from your document
+                    </p>
                   </div>
                 </CardContent>
               </Card>
-            </Link>
-          ))}
-        </div>
+            </div>
 
-        <div className="grid md:grid-cols-2 gap-6 mt-8">
-          <Card className="border-0 shadow-xl bg-white/80 backdrop-blur">
-            <CardHeader className="border-b border-gray-100">
-              <CardTitle className="text-lg">Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-3">
-              <Link to={createPageUrl("ManageHomework")}>
-                <Button className="w-full justify-start h-12 bg-white hover:bg-gray-50 text-gray-900 border-2 shadow-sm" variant="outline">
-                  <BookOpen className="w-5 h-5 mr-3" />
-                  Create New Homework
-                </Button>
-              </Link>
-              <Link to={createPageUrl("ManageTests")}>
-                <Button className="w-full justify-start h-12 bg-white hover:bg-gray-50 text-gray-900 border-2 shadow-sm" variant="outline">
-                  <FileText className="w-5 h-5 mr-3" />
-                  Create New Test
-                </Button>
-              </Link>
-              <Link to={createPageUrl("ManageActivities")}>
-                <Button className="w-full justify-start h-12 bg-white hover:bg-gray-50 text-gray-900 border-2 shadow-sm" variant="outline">
-                  <Gamepad2 className="w-5 h-5 mr-3" />
-                  Create New Activity
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
+            {/* List */}
+            <Card className="border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle>All Homework ({homework.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {homework.length === 0 ? (
+                  <p className="text-center text-gray-500 py-8">No homework created yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {homework.map((hw) => (
+                      <div key={hw.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-gray-900">{hw.title}</h3>
+                          <p className="text-sm text-gray-600">
+                            {hw.class_name} • Due: {format(new Date(hw.due_date), 'MMM d, yyyy')}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {hw.content_text && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => generateActivityMutation.mutate(hw.id)}
+                              disabled={generateActivityMutation.isPending}
+                            >
+                              <Sparkles className="w-4 h-4 mr-1" />
+                              Generate Activity
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            onClick={() => deleteHomeworkMutation.mutate(hw.id)}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-          <Card className="border-0 shadow-xl bg-white/80 backdrop-blur">
-            <CardHeader className="border-b border-gray-100">
-              <CardTitle className="text-lg">Recent Activity</CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <p className="text-gray-600">
-                {attempts.length > 0 
-                  ? `${attempts.length} student attempts on activities`
-                  : "No recent student activity"}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+          {/* TESTS TAB */}
+          <TabsContent value="tests" className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card className="border-0 shadow-xl">
+                <CardHeader className="border-b bg-gradient-to-r from-green-50 to-emerald-50">
+                  <CardTitle className="flex items-center gap-2">
+                    <Plus className="w-5 h-5" />
+                    Create New Test
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="space-y-2">
+                    <Label>Title *</Label>
+                    <Input
+                      value={testForm.title}
+                      onChange={(e) => setTestForm({...testForm, title: e.target.value})}
+                      placeholder="Midterm Exam"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Class *</Label>
+                    <Input
+                      value={testForm.class_name}
+                      onChange={(e) => setTestForm({...testForm, class_name: e.target.value})}
+                      placeholder="Mathematics"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Date *</Label>
+                      <Input
+                        type="date"
+                        value={testForm.date}
+                        onChange={(e) => setTestForm({...testForm, date: e.target.value})}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Type</Label>
+                      <Select
+                        value={testForm.type}
+                        onValueChange={(v) => setTestForm({...testForm, type: v})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="quiz">Quiz</SelectItem>
+                          <SelectItem value="test">Test</SelectItem>
+                          <SelectItem value="exam">Exam</SelectItem>
+                          <SelectItem value="midterm">Midterm</SelectItem>
+                          <SelectItem value="final">Final</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Topics Covered</Label>
+                    <Textarea
+                      value={testForm.topics}
+                      onChange={(e) => setTestForm({...testForm, topics: e.target.value})}
+                      placeholder="Chapters 1-3, Algebra..."
+                      rows={2}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Total Points</Label>
+                    <Input
+                      type="number"
+                      value={testForm.total_points}
+                      onChange={(e) => setTestForm({...testForm, total_points: e.target.value})}
+                      placeholder="100"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Assign to Student (Optional)</Label>
+                    <Input
+                      value={testForm.assigned_to}
+                      onChange={(e) => setTestForm({...testForm, assigned_to: e.target.value})}
+                      placeholder="student@email.com"
+                    />
+                  </div>
+
+                  <Button
+                    onClick={() => createTestMutation.mutate(testForm)}
+                    disabled={!testForm.title || !testForm.class_name || !testForm.date || createTestMutation.isPending}
+                    className="w-full bg-[var(--success)] hover:bg-[var(--success)]/90"
+                  >
+                    {createTestMutation.isPending ? (
+                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
+                    ) : (
+                      <><Plus className="w-4 h-4 mr-2" /> Create Test</>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-xl">
+                <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
+                  <CardTitle className="flex items-center gap-2">
+                    <Scan className="w-5 h-5" />
+                    Import from File
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[var(--primary)] transition-colors">
+                    <FileUp className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                    <h3 className="font-semibold text-gray-900 mb-2">Upload Document</h3>
+                    <p className="text-sm text-gray-600 mb-4">PDF, CSV, or image files supported</p>
+                    <Input
+                      type="file"
+                      accept=".pdf,.csv,.png,.jpg,.jpeg"
+                      onChange={(e) => handleFileUpload(e, "test")}
+                      disabled={uploadingFile}
+                      className="max-w-xs mx-auto"
+                    />
+                    {uploadingFile && (
+                      <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Processing file...</span>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card className="border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle>All Tests ({tests.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {tests.length === 0 ? (
+                  <p className="text-center text-gray-500 py-8">No tests created yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {tests.map((test) => (
+                      <div key={test.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-gray-900">{test.title}</h3>
+                          <p className="text-sm text-gray-600">
+                            {test.class_name} • {format(new Date(test.date), 'MMM d, yyyy')} • {test.type}
+                          </p>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => deleteTestMutation.mutate(test.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* ACTIVITIES TAB */}
+          <TabsContent value="activities" className="space-y-6">
+            <Card className="border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle>AI-Generated Activities ({activities.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {activities.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Sparkles className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                    <p className="text-gray-500 mb-2">No activities yet</p>
+                    <p className="text-sm text-gray-400">
+                      Add content to homework, then use "Generate Activity" button
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {activities.map((activity) => (
+                      <div key={activity.id} className="p-4 bg-gradient-to-br from-white to-gray-50 rounded-xl border border-gray-200 hover:shadow-lg transition-all">
+                        <div className="flex items-start justify-between mb-2">
+                          <h3 className="font-semibold text-gray-900">{activity.title}</h3>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => deleteActivityMutation.mutate(activity.id)}
+                          >
+                            <Trash2 className="w-4 h-4 text-red-500" />
+                          </Button>
+                        </div>
+                        <p className="text-sm text-gray-600 mb-2">{activity.description}</p>
+                        <div className="flex items-center justify-between text-xs text-gray-500">
+                          <span>{activity.subject}</span>
+                          <span>{activity.questions?.length || 0} questions</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* SCHEDULE TAB */}
+          <TabsContent value="schedule" className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <Card className="border-0 shadow-xl">
+                <CardHeader className="border-b bg-gradient-to-r from-orange-50 to-amber-50">
+                  <CardTitle className="flex items-center gap-2">
+                    <Plus className="w-5 h-5" />
+                    Add Schedule Entry
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6 space-y-4">
+                  <div className="space-y-2">
+                    <Label>Class Name *</Label>
+                    <Input
+                      value={scheduleForm.class_name}
+                      onChange={(e) => setScheduleForm({...scheduleForm, class_name: e.target.value})}
+                      placeholder="Mathematics"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Day *</Label>
+                      <Select
+                        value={scheduleForm.day_of_week}
+                        onValueChange={(v) => setScheduleForm({...scheduleForm, day_of_week: v})}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Monday">Monday</SelectItem>
+                          <SelectItem value="Tuesday">Tuesday</SelectItem>
+                          <SelectItem value="Wednesday">Wednesday</SelectItem>
+                          <SelectItem value="Thursday">Thursday</SelectItem>
+                          <SelectItem value="Friday">Friday</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>Color</Label>
+                      <Input
+                        type="color"
+                        value={scheduleForm.color}
+                        onChange={(e) => setScheduleForm({...scheduleForm, color: e.target.value})}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Start Time *</Label>
+                      <Input
+                        type="time"
+                        value={scheduleForm.start_time}
+                        onChange={(e) => setScheduleForm({...scheduleForm, start_time: e.target.value})}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>End Time *</Label>
+                      <Input
+                        type="time"
+                        value={scheduleForm.end_time}
+                        onChange={(e) => setScheduleForm({...scheduleForm, end_time: e.target.value})}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Room</Label>
+                    <Input
+                      value={scheduleForm.room}
+                      onChange={(e) => setScheduleForm({...scheduleForm, room: e.target.value})}
+                      placeholder="Room 101"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Teacher</Label>
+                    <Input
+                      value={scheduleForm.teacher}
+                      onChange={(e) => setScheduleForm({...scheduleForm, teacher: e.target.value})}
+                      placeholder="Mr. Smith"
+                    />
+                  </div>
+
+                  <Button
+                    onClick={() => createScheduleMutation.mutate(scheduleForm)}
+                    disabled={!scheduleForm.class_name || !scheduleForm.start_time || !scheduleForm.end_time || createScheduleMutation.isPending}
+                    className="w-full bg-[var(--warning)] hover:bg-[var(--warning)]/90"
+                  >
+                    {createScheduleMutation.isPending ? (
+                      <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Creating...</>
+                    ) : (
+                      <><Plus className="w-4 h-4 mr-2" /> Add to Schedule</>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+
+              <Card className="border-0 shadow-xl">
+                <CardHeader className="border-b bg-gradient-to-r from-purple-50 to-pink-50">
+                  <CardTitle className="flex items-center gap-2">
+                    <Scan className="w-5 h-5" />
+                    Import Schedule
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-6">
+                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-[var(--primary)] transition-colors">
+                    <FileUp className="w-12 h-12 mx-auto mb-4 text-gray-400" />
+                    <h3 className="font-semibold text-gray-900 mb-2">Upload Schedule</h3>
+                    <p className="text-sm text-gray-600 mb-4">CSV or PDF supported</p>
+                    <Input
+                      type="file"
+                      accept=".pdf,.csv"
+                      onChange={(e) => handleFileUpload(e, "schedule")}
+                      disabled={uploadingFile}
+                      className="max-w-xs mx-auto"
+                    />
+                    {uploadingFile && (
+                      <div className="mt-4 flex items-center justify-center gap-2 text-[var(--primary)]">
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Processing file...</span>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            <Card className="border-0 shadow-xl">
+              <CardHeader>
+                <CardTitle>Schedule Entries ({schedules.length})</CardTitle>
+              </CardHeader>
+              <CardContent>
+                {schedules.length === 0 ? (
+                  <p className="text-center text-gray-500 py-8">No schedule entries yet</p>
+                ) : (
+                  <div className="space-y-3">
+                    {schedules.map((schedule) => (
+                      <div key={schedule.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors">
+                        <div className="flex items-center gap-3 flex-1">
+                          <div
+                            className="w-4 h-4 rounded-full"
+                            style={{ backgroundColor: schedule.color }}
+                          />
+                          <div>
+                            <h3 className="font-semibold text-gray-900">{schedule.class_name}</h3>
+                            <p className="text-sm text-gray-600">
+                              {schedule.day_of_week} • {schedule.start_time} - {schedule.end_time}
+                              {schedule.room && ` • ${schedule.room}`}
+                            </p>
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => deleteScheduleMutation.mutate(schedule.id)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

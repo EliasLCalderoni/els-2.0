@@ -52,12 +52,8 @@ export default function Layout({ children }) {
   ];
 
   const teacherNav = [
-    { title: "Teacher Dashboard", url: createPageUrl("TeacherDashboard"), icon: LayoutDashboard },
-    { title: "Manage Homework", url: createPageUrl("ManageHomework"), icon: BookOpen },
-    { title: "Manage Tests", url: createPageUrl("ManageTests"), icon: FileText },
-    { title: "Manage Activities", url: createPageUrl("ManageActivities"), icon: Gamepad2 },
+    { title: "Teacher Control Panel", url: createPageUrl("TeacherDashboard"), icon: LayoutDashboard },
     { title: "Student Progress", url: createPageUrl("StudentProgress"), icon: Users },
-    { title: "Manage Schedule", url: createPageUrl("ManageSchedule"), icon: Calendar },
   ];
 
   const navigationItems = isTeacherMode ? teacherNav : studentNav;
