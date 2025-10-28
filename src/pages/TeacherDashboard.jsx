@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -225,13 +226,14 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
           items: {
             type: "object",
             properties: {
-              class_name: { type: "string" },
-              day_of_week: { type: "string" },
-              start_time: { type: "string" },
-              end_time: { type: "string" },
-              room: { type: "string" },
-              teacher: { type: "string" }
-            }
+              class_name: { type: "string", description: "Subject or class name in any language" },
+              day_of_week: { type: "string", description: "Day in English: Monday, Tuesday, Wednesday, Thursday, Friday" },
+              start_time: { type: "string", description: "Start time in HH:MM format (24-hour)" },
+              end_time: { type: "string", description: "End time in HH:MM format (24-hour)" },
+              room: { type: "string", description: "Room number or location, use 'Unknown' if not provided" },
+              teacher: { type: "string", description: "Teacher name, use 'Unknown' if not provided" }
+            },
+            required: ["class_name", "day_of_week", "start_time", "end_time"]
           }
         };
       }
@@ -243,6 +245,43 @@ Return JSON: {"questions": [{"question": "...", "options": ["..."], "correct_ans
 
       if (result.status === "success" && result.output) {
         const items = Array.isArray(result.output) ? result.output : [result.output];
+        
+        // Clean up schedule data if needed
+        if (type === "schedule") {
+          items.forEach(item => {
+            if (!item.room || item.room === '') item.room = 'Unknown';
+            if (!item.teacher || item.teacher === '') item.teacher = 'Unknown';
+            if (!item.color) item.color = '#4F46E5';
+            
+            // Convert German days to English if needed
+            const dayMap = {
+              'montag': 'Monday',
+              'dienstag': 'Tuesday',
+              'mittwoch': 'Wednesday',
+              'donnerstag': 'Thursday',
+              'freitag': 'Friday',
+              'monday': 'Monday',
+              'tuesday': 'Tuesday',
+              'wednesday': 'Wednesday',
+              'thursday': 'Thursday',
+              'friday': 'Friday'
+            };
+            
+            if (item.day_of_week) {
+              const normalizedDay = String(item.day_of_week).toLowerCase().trim(); // Ensure it's a string
+              item.day_of_week = dayMap[normalizedDay] || item.day_of_week;
+            }
+            
+            // Ensure time format is correct (HH:MM)
+            // This handles cases like "0800" -> "08:00"
+            if (item.start_time && String(item.start_time).length === 4 && !String(item.start_time).includes(':')) {
+              item.start_time = String(item.start_time).substring(0, 2) + ':' + String(item.start_time).substring(2);
+            }
+            if (item.end_time && String(item.end_time).length === 4 && !String(item.end_time).includes(':')) {
+              item.end_time = String(item.end_time).substring(0, 2) + ':' + String(item.end_time).substring(2);
+            }
+          });
+        }
         
         if (type === "homework") {
           await base44.entities.Homework.bulkCreate(items);
