@@ -1,6 +1,8 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import TodaySchedule from "../components/dashboard/TodaySchedule";
@@ -9,10 +11,19 @@ import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function Dashboard() {
+  const navigate = useNavigate();
+
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
+
+  // Check if user needs onboarding
+  useEffect(() => {
+    if (user && (!user.school_name || !user.grade)) {
+      navigate(createPageUrl("Onboarding"));
+    }
+  }, [user, navigate]);
 
   const { data: schedules } = useQuery({
     queryKey: ['schedules'],
@@ -46,6 +57,11 @@ export default function Dashboard() {
     initialData: [],
     enabled: !!user,
   });
+
+  // Don't render if user needs onboarding
+  if (!user || !user.school_name || !user.grade) {
+    return null;
+  }
 
   const today = format(new Date(), 'EEEE');
   const todaySchedule = schedules.filter(s => s.day_of_week === today);
