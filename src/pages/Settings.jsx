@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -81,6 +82,12 @@ export default function Settings() {
     }
   };
 
+  const handleLogout = () => {
+    if (confirm('Are you sure you want to logout?')) {
+      window.location.href = '/logout';
+    }
+  };
+
   const presetColors = [
     { name: 'Indigo', primary: '#4F46E5', accent: '#FF6B6B' },
     { name: 'Purple', primary: '#8B5CF6', accent: '#F59E0B' },
@@ -91,18 +98,48 @@ export default function Settings() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
-      <div className="max-w-5xl mx-auto">
+      <div className="max-w-4xl mx-auto">
         <div className="flex items-center gap-3 mb-8">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-light)] flex items-center justify-center shadow-lg">
             <SettingsIcon className="w-6 h-6 text-white" />
           </div>
           <div>
             <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-            <p className="text-gray-600">Customize your experience</p>
+            <p className="text-gray-600">Manage your account and preferences</p>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="space-y-6">
+          {/* Account Information */}
+          <Card className="border-0 shadow-lg bg-white/90 backdrop-blur">
+            <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50">
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Users className="w-5 h-5 text-[var(--primary)]" />
+                Account Information
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-6 space-y-4">
+              <div className="grid md:grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-sm text-gray-600">Name</Label>
+                  <p className="text-lg font-semibold text-gray-900 mt-1">{user?.full_name || 'Not set'}</p>
+                </div>
+                <div>
+                  <Label className="text-sm text-gray-600">Email</Label>
+                  <p className="text-lg font-semibold text-gray-900 mt-1">{user?.email}</p>
+                </div>
+                <div>
+                  <Label className="text-sm text-gray-600">School</Label>
+                  <p className="text-lg font-semibold text-gray-900 mt-1">{user?.school_name || 'Not set'}</p>
+                </div>
+                <div>
+                  <Label className="text-sm text-gray-600">Grade</Label>
+                  <p className="text-lg font-semibold text-gray-900 mt-1">{user?.grade ? `Grade ${user.grade}` : 'Not set'}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Account & Access */}
           <Card className="border-0 shadow-xl bg-white/90 backdrop-blur">
             <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-indigo-50 to-purple-50">
@@ -236,7 +273,7 @@ export default function Settings() {
           </Card>
 
           {/* Dashboard Banner */}
-          <Card className="border-0 shadow-xl bg-white/90 backdrop-blur md:col-span-2">
+          <Card className="border-0 shadow-xl bg-white/90 backdrop-blur">
             <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-pink-50 to-rose-50">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <ImageIcon className="w-5 h-5 text-pink-600" />
@@ -286,7 +323,7 @@ export default function Settings() {
           </Card>
 
           {/* Theme Customization */}
-          <Card className="border-0 shadow-xl bg-white/90 backdrop-blur md:col-span-2">
+          <Card className="border-0 shadow-xl bg-white/90 backdrop-blur">
             <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-purple-50 to-indigo-50">
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Palette className="w-5 h-5 text-purple-600" />
@@ -364,35 +401,35 @@ export default function Settings() {
               </div>
             </CardContent>
           </Card>
-        </div>
 
-        {/* Action Buttons */}
-        <div className="flex gap-4 mt-8">
-          <Button
-            onClick={handleSave}
-            disabled={updateMutation.isPending}
-            className="flex-1 h-14 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white text-lg font-semibold shadow-xl hover:shadow-2xl transition-all"
-            size="lg"
-          >
-            <Save className="w-5 h-5 mr-2" />
-            {updateMutation.isPending ? 'Saving...' : 'Save All Settings'}
-          </Button>
+          {/* Action Buttons */}
+          <div className="flex gap-4">
+            <Button
+              onClick={handleSave}
+              disabled={updateMutation.isPending}
+              className="flex-1 h-14 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white text-lg font-semibold shadow-xl hover:shadow-2xl transition-all"
+              size="lg"
+            >
+              <Save className="w-5 h-5 mr-2" />
+              {updateMutation.isPending ? 'Saving...' : 'Save Settings'}
+            </Button>
 
-          <Button
-            onClick={() => base44.auth.logout()}
-            variant="outline"
-            size="lg"
-            className="h-14 border-2 hover:bg-red-50 hover:border-red-300 hover:text-red-700 px-8 shadow-md"
-          >
-            <LogOut className="w-5 h-5 mr-2" />
-            Logout
-          </Button>
-        </div>
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              size="lg"
+              className="h-14 border-2 hover:bg-red-50 hover:border-red-300 hover:text-red-700 px-8 shadow-md"
+            >
+              <LogOut className="w-5 h-5 mr-2" />
+              Logout
+            </Button>
+          </div>
 
-        <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-xl">
-          <p className="text-xs text-blue-800 text-center">
-            <strong>Note:</strong> Changes will be applied after saving. The page will reload automatically.
-          </p>
+          <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl">
+            <p className="text-xs text-blue-800 text-center">
+              <strong>Note:</strong> Changes will be applied after saving. The page will reload automatically.
+            </p>
+          </div>
         </div>
       </div>
     </div>
