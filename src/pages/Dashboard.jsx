@@ -9,54 +9,71 @@ import TodaySchedule from "../components/dashboard/TodaySchedule";
 import QuickStats from "../components/dashboard/QuickStats";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
 
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  const { data: user } = useQuery({
+  const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
 
   // Check if user needs onboarding
   useEffect(() => {
-    if (user && (!user.school_name || !user.grade)) {
+    if (!userLoading && user && (!user.school_name || !user.grade)) {
       navigate(createPageUrl("Onboarding"));
     }
-  }, [user, navigate]);
+  }, [user, userLoading, navigate]);
 
   const { data: schedules } = useQuery({
     queryKey: ['schedules'],
-    queryFn: () => base44.entities.Schedule.list(),
+    queryFn: () => base44.entities.Schedule.filter({ created_by: user?.email }),
     initialData: [],
+    enabled: !!user?.school_name,
   });
 
   const { data: homework } = useQuery({
     queryKey: ['homework'],
     queryFn: async () => {
       const allHomework = await base44.entities.Homework.list('-due_date');
-      return allHomework.filter(h => !h.assigned_to || h.assigned_to === user?.email);
+      return allHomework.filter(h => 
+        (!h.assigned_to || h.assigned_to === user?.email) &&
+        h.created_by === user?.email
+      );
     },
     initialData: [],
-    enabled: !!user,
+    enabled: !!user?.school_name,
   });
 
   const { data: tests } = useQuery({
     queryKey: ['tests'],
     queryFn: async () => {
       const allTests = await base44.entities.Test.list('-date');
-      return allTests.filter(t => !t.assigned_to || t.assigned_to === user?.email);
+      return allTests.filter(t => 
+        (!t.assigned_to || t.assigned_to === user?.email) &&
+        t.created_by === user?.email
+      );
     },
     initialData: [],
-    enabled: !!user,
+    enabled: !!user?.school_name,
   });
 
   const { data: attempts } = useQuery({
     queryKey: ['attempts'],
     queryFn: () => base44.entities.ActivityAttempt.filter({ created_by: user?.email }),
     initialData: [],
-    enabled: !!user,
+    enabled: !!user?.school_name,
   });
+
+  // Show loading while checking user
+  if (userLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+        <Loader2 className="w-12 h-12 animate-spin text-indigo-600" />
+      </div>
+    );
+  }
 
   // Don't render if user needs onboarding
   if (!user || !user.school_name || !user.grade) {
