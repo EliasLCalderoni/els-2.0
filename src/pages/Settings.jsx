@@ -84,16 +84,7 @@ export default function Settings() {
 
   const handleLogout = async () => {
     if (confirm('Are you sure you want to logout?')) {
-      try {
-        await base44.auth.logout();
-        // If logout is successful, the backend should redirect or clear session.
-        // For frontend-only redirect, use: window.location.href = '/login';
-        // As a fallback or if backend handles redirect, a reload is fine.
-        window.location.reload(); 
-      } catch (error) {
-        // If logout fails, force reload to login page
-        window.location.reload();
-      }
+      await base44.auth.logout(window.location.origin + '/login');
     }
   };
 
