@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -14,7 +13,8 @@ import {
   Sparkles,
   GraduationCap,
   Settings,
-  Users
+  Users,
+  LogOut
 } from "lucide-react";
 import {
   Sidebar,
@@ -59,6 +59,13 @@ export default function Layout({ children }) {
   const navigationItems = isTeacherMode ? teacherNav : studentNav;
   const primaryColor = user?.primary_color || '#4F46E5';
   const accentColor = user?.accent_color || '#FF6B6B';
+
+  const handleLogout = async () => {
+    if (confirm('Are you sure you want to logout?')) {
+      window.location.href = createPageUrl("Login");
+      await base44.auth.logout();
+    }
+  };
 
   return (
     <SidebarProvider>
@@ -125,7 +132,7 @@ export default function Layout({ children }) {
                   asChild 
                   className={`
                     hover:bg-[var(--primary)]/10 hover:text-[var(--primary)] 
-                    transition-all duration-200 rounded-xl
+                    transition-all duration-200 rounded-xl mb-2
                     ${location.pathname === createPageUrl("Settings") ? 'bg-[var(--primary)]/10 text-[var(--primary)] font-medium' : ''}
                   `}
                 >
@@ -133,6 +140,18 @@ export default function Layout({ children }) {
                     <Settings className="w-5 h-5" />
                     <span>Settings</span>
                   </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  onClick={handleLogout}
+                  className="hover:bg-red-50 hover:text-red-600 transition-all duration-200 rounded-xl text-red-600"
+                >
+                  <div className="flex items-center gap-3 px-4 py-3 w-full">
+                    <LogOut className="w-5 h-5" />
+                    <span>Logout</span>
+                  </div>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
