@@ -1,3 +1,4 @@
+
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -62,8 +63,7 @@ export default function Layout({ children }) {
 
   const handleLogout = async () => {
     if (confirm('Are you sure you want to logout?')) {
-      window.location.href = createPageUrl("Login");
-      await base44.auth.logout();
+      await base44.auth.logout(createPageUrl("Login"));
     }
   };
 
