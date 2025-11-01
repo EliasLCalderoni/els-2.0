@@ -63,7 +63,7 @@ export default function Layout({ children }) {
 
   const handleLogout = async () => {
     if (confirm('Are you sure you want to logout?')) {
-      await base44.auth.logout(createPageUrl("Login"));
+      await base44.auth.logout();
     }
   };
 
