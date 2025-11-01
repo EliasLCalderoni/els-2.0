@@ -14,10 +14,18 @@ import { Loader2 } from "lucide-react";
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  const { data: user, isLoading: userLoading } = useQuery({
+  const { data: user, isLoading: userLoading, error } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
+    retry: false,
   });
+
+  // Check if not authenticated
+  useEffect(() => {
+    if (!userLoading && (error || !user)) {
+      navigate(createPageUrl("Login"));
+    }
+  }, [user, userLoading, error, navigate]);
 
   // Check if user needs onboarding
   useEffect(() => {
@@ -75,7 +83,7 @@ export default function Dashboard() {
     );
   }
 
-  // Don't render if user needs onboarding
+  // Don't render if user needs onboarding or not authenticated
   if (!user || !user.school_name || !user.grade) {
     return null;
   }
