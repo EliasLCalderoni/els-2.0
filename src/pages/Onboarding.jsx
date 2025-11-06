@@ -31,6 +31,11 @@ export default function Onboarding() {
     if (user?.email && !email) {
       setEmail(user.email);
     }
+
+    // If user is already verified, skip to school selection
+    if (user?.is_verified && user?.app_password) {
+      setStep(4);
+    }
   }, [user]);
 
   const heidelbergSchools = [
@@ -122,20 +127,34 @@ export default function Onboarding() {
       return;
     }
 
-    updateMutation.mutate({
-      school_name: schoolName,
-      grade: grade,
-      class_section: classSection,
-      is_verified: true,
-      app_password: password,
-      verification_code: ""
-    });
+    // If user is already verified, only update school info
+    if (user?.is_verified && user?.app_password) {
+      updateMutation.mutate({
+        school_name: schoolName,
+        grade: grade,
+        class_section: classSection,
+      });
+    } else {
+      // First time setup - set everything including verification
+      updateMutation.mutate({
+        school_name: schoolName,
+        grade: grade,
+        class_section: classSection,
+        is_verified: true,
+        app_password: password,
+        verification_code: ""
+      });
+    }
   };
 
   const handleSchoolSelect = (school) => {
     setSchoolName(school);
     setShowSchoolDropdown(false);
   };
+
+  // Calculate total steps based on verification status
+  const totalSteps = user?.is_verified && user?.app_password ? 1 : 4;
+  const currentStepDisplay = user?.is_verified && user?.app_password ? 1 : step;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
@@ -156,17 +175,17 @@ export default function Onboarding() {
               {step === 1 && "Enter your email"}
               {step === 2 && "Verify your email"}
               {step === 3 && "Set up your password"}
-              {step === 4 && "Complete your profile"}
+              {step === 4 && (user?.is_verified ? "Select your class details" : "Complete your profile")}
             </p>
           </div>
 
           {/* Step Indicator */}
           <div className="flex justify-center gap-2">
-            {[1, 2, 3, 4].map((s) => (
+            {[...Array(totalSteps)].map((_, i) => (
               <div
-                key={s}
+                key={i}
                 className={`w-2 h-2 rounded-full transition-all ${
-                  s === step ? 'bg-indigo-600 w-8' : s < step ? 'bg-green-500' : 'bg-gray-300'
+                  i + 1 === currentStepDisplay ? 'bg-indigo-600 w-8' : i + 1 < currentStepDisplay ? 'bg-green-500' : 'bg-gray-300'
                 }`}
               />
             ))}
@@ -175,7 +194,7 @@ export default function Onboarding() {
 
         <CardContent className="space-y-8 p-8">
           {/* Step 1: Enter Email */}
-          {step === 1 && (
+          {step === 1 && !(user?.is_verified && user?.app_password) && (
             <div className="space-y-6">
               <div className="text-center space-y-2">
                 <Mail className="w-12 h-12 text-indigo-600 mx-auto" />

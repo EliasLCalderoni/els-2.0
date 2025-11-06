@@ -1,338 +1,247 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Settings as SettingsIcon, Palette, Shield, Save, Users, LogOut, Image as ImageIcon, Globe } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { School, Award, Users, ChevronDown, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Settings() {
+  const [schoolName, setSchoolName] = useState("");
+  const [grade, setGrade] = useState("");
+  const [classSection, setClassSection] = useState("");
+  const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
+  
   const queryClient = useQueryClient();
 
-  const { data: user } = useQuery({
+  const { data: user, isLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
 
-  const [primaryColor, setPrimaryColor] = useState(user?.primary_color || '#4F46E5');
-  const [accentColor, setAccentColor] = useState(user?.accent_color || '#FF6B6B');
-  const [anonymousLeaderboard, setAnonymousLeaderboard] = useState(user?.anonymous_leaderboard || false);
-  const [schoolName, setSchoolName] = useState(user?.school_name || '');
-  const [bannerImage, setBannerImage] = useState(user?.banner_image || '');
-  const [uploadingBanner, setUploadingBanner] = useState(false);
-  const [language, setLanguage] = useState(user?.language || 'en');
+  useEffect(() => {
+    if (user) {
+      setSchoolName(user.school_name || "");
+      setGrade(user.grade || "");
+      setClassSection(user.class_section || "");
+    }
+  }, [user]);
+
+  const heidelbergSchools = [
+    "Heidelberg College",
+    "Bunsengymnasium Heidelberg",
+    "Helmholtz-Gymnasium Heidelberg",
+    "Kurfürst-Friedrich-Gymnasium Heidelberg",
+    "Englisches Institut Heidelberg",
+    "Geschwister-Scholl-Schule Heidelberg",
+    "Marie-Baum-Schule Heidelberg",
+    "Friedrich-Ebert-Gymnasium Heidelberg",
+    "St. Raphael Gymnasium Heidelberg",
+    "Elisabeth-von-Thadden-Schule Heidelberg",
+    "Waldorf School Heidelberg",
+    "Internationale Gesamtschule Heidelberg",
+    "Johannes-Kepler-Realschule Heidelberg",
+    "Willy-Hellpach-Schule Heidelberg"
+  ];
+
+  const filteredSchools = heidelbergSchools.filter(school =>
+    school.toLowerCase().includes(schoolName.toLowerCase())
+  );
 
   const updateMutation = useMutation({
-    mutationFn: (data) => base44.auth.updateMe(data),
+    mutationFn: async (data) => {
+      await base44.auth.updateMe(data);
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
-      toast.success('Settings saved successfully!');
-      window.location.reload();
+      queryClient.invalidateQueries({ queryKey: ['homework'] });
+      toast.success("Settings updated successfully!");
     },
   });
 
-  const handleSave = () => {
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    
+    if (!schoolName || !grade || !classSection) {
+      toast.error("Please fill in all fields");
+      return;
+    }
+
     updateMutation.mutate({
-      primary_color: primaryColor,
-      accent_color: accentColor,
-      anonymous_leaderboard: anonymousLeaderboard,
       school_name: schoolName,
-      banner_image: bannerImage,
-      language: language,
+      grade: grade,
+      class_section: classSection,
     });
   };
 
-  const handleBannerUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setUploadingBanner(true);
-    try {
-      const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      setBannerImage(file_url);
-      toast.success('Banner uploaded successfully!');
-    } catch (error) {
-      toast.error('Failed to upload banner');
-    } finally {
-      setUploadingBanner(false);
-    }
+  const handleSchoolSelect = (school) => {
+    setSchoolName(school);
+    setShowSchoolDropdown(false);
   };
 
-  const handleLogout = async () => {
-    if (confirm('Are you sure you want to logout?')) {
-      await base44.auth.logout(window.location.origin + '/login');
-    }
-  };
-
-  const presetColors = [
-    { name: 'Indigo', primary: '#4F46E5', accent: '#FF6B6B' },
-    { name: 'Purple', primary: '#8B5CF6', accent: '#F59E0B' },
-    { name: 'Blue', primary: '#3B82F6', accent: '#10B981' },
-    { name: 'Green', primary: '#10B981', accent: '#8B5CF6' },
-    { name: 'Pink', primary: '#EC4899', accent: '#F59E0B' },
-  ];
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--primary-light)] flex items-center justify-center shadow-lg">
-            <SettingsIcon className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
-            <p className="text-gray-600">Manage your account and preferences</p>
-          </div>
+    <div className="min-h-screen bg-gray-50 p-6 md:p-8">
+      <div className="max-w-2xl mx-auto">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Settings</h1>
+          <p className="text-gray-600">Manage your account settings and preferences</p>
         </div>
 
-        <div className="space-y-6">
-          {/* Account Information */}
-          <Card className="border-0 shadow-lg bg-white/90 backdrop-blur">
-            <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-blue-50 to-indigo-50">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Users className="w-5 h-5 text-[var(--primary)]" />
-                Account Information
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-sm text-gray-600">Name</Label>
-                  <p className="text-lg font-semibold text-gray-900 mt-1">{user?.full_name || 'Not set'}</p>
-                </div>
-                <div>
-                  <Label className="text-sm text-gray-600">Email</Label>
-                  <p className="text-lg font-semibold text-gray-900 mt-1">{user?.email}</p>
-                </div>
-                <div>
-                  <Label className="text-sm text-gray-600">School</Label>
-                  <Input
-                    value={schoolName}
-                    onChange={(e) => setSchoolName(e.target.value)}
-                    placeholder="Enter your school name"
-                    className="mt-1"
-                  />
-                </div>
-                <div>
-                  <Label className="text-sm text-gray-600">Grade</Label>
-                  <p className="text-lg font-semibold text-gray-900 mt-1">{user?.grade ? `Grade ${user.grade}` : 'Not set'}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Privacy Settings */}
-          <Card className="border-0 shadow-xl bg-white/90 backdrop-blur">
-            <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-green-50 to-emerald-50">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Shield className="w-5 h-5 text-green-600" />
-                Privacy & Preferences
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-5">
-              <div className="flex items-center justify-between p-4 rounded-xl bg-gray-50 border border-gray-200">
-                <div className="flex-1">
-                  <Label htmlFor="anonymous" className="font-semibold text-gray-900 cursor-pointer">
-                    Anonymous Mode
-                  </Label>
-                  <p className="text-xs text-gray-600 mt-1">
-                    Hide your name on public leaderboards
-                  </p>
-                </div>
-                <Switch
-                  id="anonymous"
-                  checked={anonymousLeaderboard}
-                  onCheckedChange={setAnonymousLeaderboard}
-                  className="data-[state=checked]:bg-[var(--primary)]"
-                />
-              </div>
-
-              <div className="space-y-2 pt-3 border-t border-gray-100">
-                <Label htmlFor="language" className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                  <Globe className="w-4 h-4" />
-                  Language
+        <Card className="border border-gray-200 bg-white shadow-sm">
+          <CardHeader>
+            <CardTitle className="text-xl">Academic Information</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-3">
+                <Label htmlFor="school" className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                  <School className="w-5 h-5 text-indigo-600" />
+                  School Name
                 </Label>
-                <Select value={language} onValueChange={setLanguage}>
-                  <SelectTrigger className="h-11">
-                    <SelectValue placeholder="Select language" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="en">🇬🇧 English</SelectItem>
-                    <SelectItem value="de">🇩🇪 Deutsch</SelectItem>
-                    <SelectItem value="es">🇪🇸 Español</SelectItem>
-                    <SelectItem value="fr">🇫🇷 Français</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-gray-500">
-                  Changes will apply after saving
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Dashboard Banner */}
-          <Card className="border-0 shadow-xl bg-white/90 backdrop-blur">
-            <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-pink-50 to-rose-50">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <ImageIcon className="w-5 h-5 text-pink-600" />
-                Dashboard Banner
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                {bannerImage && (
-                  <div className="relative rounded-xl overflow-hidden border-2 border-[var(--border)] shadow-md">
-                    <img 
-                      src={bannerImage} 
-                      alt="Banner preview" 
-                      className="w-full h-40 object-cover"
+                <div className="relative">
+                  <div className="relative">
+                    <Input
+                      id="school"
+                      value={schoolName}
+                      onChange={(e) => {
+                        setSchoolName(e.target.value);
+                        setShowSchoolDropdown(true);
+                      }}
+                      onFocus={() => setShowSchoolDropdown(true)}
+                      placeholder="Type or select your school"
+                      className="h-12 text-base border-2 pr-10"
+                      required
                     />
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className="absolute top-3 right-3 shadow-lg"
-                      onClick={() => setBannerImage('')}
-                    >
-                      Remove
-                    </Button>
+                    <ChevronDown 
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"
+                    />
                   </div>
-                )}
-                <div className="flex items-center gap-3">
-                  <Input
-                    id="banner"
-                    type="file"
-                    accept="image/*"
-                    onChange={handleBannerUpload}
-                    disabled={uploadingBanner}
-                    className="cursor-pointer h-11"
-                  />
-                  {uploadingBanner && (
-                    <div className="text-sm text-[var(--primary)] font-medium whitespace-nowrap">
-                      Uploading...
+                  
+                  {showSchoolDropdown && filteredSchools.length > 0 && (
+                    <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
+                      {filteredSchools.map((school) => (
+                        <button
+                          key={school}
+                          type="button"
+                          onClick={() => handleSchoolSelect(school)}
+                          className="w-full px-4 py-3 text-left hover:bg-indigo-50 transition-colors border-b border-gray-100 last:border-b-0"
+                        >
+                          <span className="text-gray-900">{school}</span>
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 flex items-center gap-1">
-                  <ImageIcon className="w-3 h-3" />
-                  Upload a custom banner image (recommended: 1200x300px)
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="grade" className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-indigo-600" />
+                  Grade Level
+                </Label>
+                <Select value={grade} onValueChange={setGrade} required>
+                  <SelectTrigger className="h-12 text-base border-2">
+                    <SelectValue placeholder="Select your grade" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">Grade 5</SelectItem>
+                    <SelectItem value="6">Grade 6</SelectItem>
+                    <SelectItem value="7">Grade 7</SelectItem>
+                    <SelectItem value="8">Grade 8</SelectItem>
+                    <SelectItem value="9">Grade 9</SelectItem>
+                    <SelectItem value="10">Grade 10</SelectItem>
+                    <SelectItem value="11">Grade 11</SelectItem>
+                    <SelectItem value="12">Grade 12</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="class" className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                  <Users className="w-5 h-5 text-indigo-600" />
+                  Class Section
+                </Label>
+                <Select value={classSection} onValueChange={setClassSection} required>
+                  <SelectTrigger className="h-12 text-base border-2">
+                    <SelectValue placeholder="Select your class" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="A">Class A</SelectItem>
+                    <SelectItem value="B">Class B</SelectItem>
+                    <SelectItem value="C">Class C</SelectItem>
+                    <SelectItem value="D">Class D</SelectItem>
+                    <SelectItem value="E">Class E</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="pt-4 border-t">
+                <Button
+                  type="submit"
+                  disabled={!schoolName || !grade || !classSection || updateMutation.isPending}
+                  className="w-full h-12 text-base font-semibold bg-indigo-600 hover:bg-indigo-700"
+                >
+                  {updateMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-5 h-5 mr-2" />
+                      Save Changes
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              {(schoolName !== user?.school_name || grade !== user?.grade || classSection !== user?.class_section) && (
+                <p className="text-sm text-amber-600 bg-amber-50 p-3 rounded-lg">
+                  ⚠️ Changing your grade or class will update the homework assignments you see.
+                </p>
+              )}
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="border border-gray-200 bg-white shadow-sm mt-6">
+          <CardHeader>
+            <CardTitle className="text-xl">Account Information</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex justify-between items-center py-3 border-b">
+              <div>
+                <p className="text-sm font-medium text-gray-500">Email</p>
+                <p className="text-base text-gray-900">{user?.email}</p>
+              </div>
+            </div>
+            <div className="flex justify-between items-center py-3 border-b">
+              <div>
+                <p className="text-sm font-medium text-gray-500">Full Name</p>
+                <p className="text-base text-gray-900">{user?.full_name}</p>
+              </div>
+            </div>
+            <div className="flex justify-between items-center py-3">
+              <div>
+                <p className="text-sm font-medium text-gray-500">Account Status</p>
+                <p className="text-base text-green-600 font-medium">
+                  {user?.is_verified ? "Verified" : "Not Verified"}
                 </p>
               </div>
-            </CardContent>
-          </Card>
-
-          {/* Theme Customization */}
-          <Card className="border-0 shadow-xl bg-white/90 backdrop-blur">
-            <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-purple-50 to-indigo-50">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Palette className="w-5 h-5 text-purple-600" />
-                Theme Customization
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-6">
-              <div>
-                <Label className="mb-4 block text-sm font-semibold text-gray-700">Quick Presets</Label>
-                <div className="grid grid-cols-5 gap-3">
-                  {presetColors.map((preset) => (
-                    <button
-                      key={preset.name}
-                      onClick={() => {
-                        setPrimaryColor(preset.primary);
-                        setAccentColor(preset.accent);
-                      }}
-                      className="group relative aspect-square rounded-2xl border-2 hover:scale-105 transition-all duration-200 overflow-hidden shadow-md hover:shadow-xl"
-                      style={{
-                        borderColor: primaryColor === preset.primary ? preset.primary : '#E5E7EB',
-                        background: `linear-gradient(135deg, ${preset.primary} 50%, ${preset.accent} 50%)`
-                      }}
-                    >
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
-                      <div className="absolute bottom-2 left-1/2 transform -translate-x-1/2 text-xs font-bold text-white drop-shadow-lg">
-                        {preset.name}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6 pt-4 border-t border-gray-100">
-                <div className="space-y-3">
-                  <Label htmlFor="primary-color" className="text-sm font-semibold text-gray-700">
-                    Primary Color
-                  </Label>
-                  <div className="flex gap-3 items-center">
-                    <Input
-                      id="primary-color"
-                      type="color"
-                      value={primaryColor}
-                      onChange={(e) => setPrimaryColor(e.target.value)}
-                      className="w-20 h-20 cursor-pointer rounded-xl border-2 p-1"
-                    />
-                    <Input
-                      value={primaryColor}
-                      onChange={(e) => setPrimaryColor(e.target.value)}
-                      className="flex-1 font-mono text-sm h-11"
-                      placeholder="#4F46E5"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <Label htmlFor="accent-color" className="text-sm font-semibold text-gray-700">
-                    Accent Color
-                  </Label>
-                  <div className="flex gap-3 items-center">
-                    <Input
-                      id="accent-color"
-                      type="color"
-                      value={accentColor}
-                      onChange={(e) => setAccentColor(e.target.value)}
-                      className="w-20 h-20 cursor-pointer rounded-xl border-2 p-1"
-                    />
-                    <Input
-                      value={accentColor}
-                      onChange={(e) => setAccentColor(e.target.value)}
-                      className="flex-1 font-mono text-sm h-11"
-                      placeholder="#FF6B6B"
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Action Buttons */}
-          <div className="flex gap-4">
-            <Button
-              onClick={handleSave}
-              disabled={updateMutation.isPending}
-              className="flex-1 h-14 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white text-lg font-semibold shadow-xl hover:shadow-2xl transition-all"
-              size="lg"
-            >
-              <Save className="w-5 h-5 mr-2" />
-              {updateMutation.isPending ? 'Saving...' : 'Save Settings'}
-            </Button>
-
-            <Button
-              onClick={handleLogout}
-              variant="outline"
-              size="lg"
-              className="h-14 border-2 hover:bg-red-50 hover:border-red-300 hover:text-red-700 px-8 shadow-md"
-            >
-              <LogOut className="w-5 h-5 mr-2" />
-              Logout
-            </Button>
-          </div>
-
-          <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl">
-            <p className="text-xs text-blue-800 text-center">
-              <strong>Note:</strong> Changes will be applied after saving. The page will reload automatically.
-            </p>
-          </div>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
