@@ -5,11 +5,10 @@ import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
 import WelcomeCard from "../components/dashboard/WelcomeCard";
-import TodaySchedule from "../components/dashboard/TodaySchedule";
-import QuickStats from "../components/dashboard/QuickStats";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { Loader2, BookOpen, Calendar as CalendarIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -34,13 +33,6 @@ export default function Dashboard() {
     }
   }, [user, userLoading, navigate]);
 
-  const { data: schedules } = useQuery({
-    queryKey: ['schedules'],
-    queryFn: () => base44.entities.Schedule.filter({ created_by: user?.email }),
-    initialData: [],
-    enabled: !!user?.school_name,
-  });
-
   const { data: homework } = useQuery({
     queryKey: ['homework'],
     queryFn: async () => {
@@ -50,26 +42,6 @@ export default function Dashboard() {
         h.created_by === user?.email
       );
     },
-    initialData: [],
-    enabled: !!user?.school_name,
-  });
-
-  const { data: tests } = useQuery({
-    queryKey: ['tests'],
-    queryFn: async () => {
-      const allTests = await base44.entities.Test.list('-date');
-      return allTests.filter(t => 
-        (!t.assigned_to || t.assigned_to === user?.email) &&
-        t.created_by === user?.email
-      );
-    },
-    initialData: [],
-    enabled: !!user?.school_name,
-  });
-
-  const { data: attempts } = useQuery({
-    queryKey: ['attempts'],
-    queryFn: () => base44.entities.ActivityAttempt.filter({ created_by: user?.email }),
     initialData: [],
     enabled: !!user?.school_name,
   });
@@ -88,31 +60,95 @@ export default function Dashboard() {
     return null;
   }
 
-  const today = format(new Date(), 'EEEE');
-  const todaySchedule = schedules.filter(s => s.day_of_week === today);
-  
   const pendingHomework = homework.filter(h => h.status !== 'completed');
-  const upcomingTests = tests.filter(t => t.status === 'upcoming');
+  const completedHomework = homework.filter(h => h.status === 'completed');
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         <WelcomeCard user={user} />
 
-        {todaySchedule.length > 0 && (
+        {/* Homework Overview */}
+        <div className="grid md:grid-cols-2 gap-6">
           <Card className="border-0 shadow-xl bg-white/80 backdrop-blur">
             <CardContent className="p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Today's Schedule</h2>
-              <TodaySchedule schedules={todaySchedule} />
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-orange-100 flex items-center justify-center">
+                  <BookOpen className="w-6 h-6 text-orange-600" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">Pending Homework</h2>
+                  <p className="text-sm text-gray-600">{pendingHomework.length} assignment{pendingHomework.length !== 1 ? 's' : ''} to complete</p>
+                </div>
+              </div>
+              
+              {pendingHomework.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">All caught up! 🎉</p>
+              ) : (
+                <div className="space-y-2">
+                  {pendingHomework.slice(0, 3).map((hw) => (
+                    <div key={hw.id} className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-gray-900">{hw.title}</h3>
+                          <p className="text-sm text-gray-600">{hw.class_name}</p>
+                        </div>
+                        <Badge variant="outline" className="text-xs">
+                          <CalendarIcon className="w-3 h-3 mr-1" />
+                          {format(new Date(hw.due_date), 'MMM d')}
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                  {pendingHomework.length > 3 && (
+                    <p className="text-xs text-gray-500 text-center pt-2">
+                      + {pendingHomework.length - 3} more
+                    </p>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
-        )}
-        
-        <QuickStats 
-          homework={pendingHomework}
-          tests={upcomingTests}
-          attempts={attempts}
-        />
+
+          <Card className="border-0 shadow-xl bg-white/80 backdrop-blur">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+                  <BookOpen className="w-6 h-6 text-green-600" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">Completed</h2>
+                  <p className="text-sm text-gray-600">{completedHomework.length} assignment{completedHomework.length !== 1 ? 's' : ''} done</p>
+                </div>
+              </div>
+              
+              {completedHomework.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">No completed homework yet</p>
+              ) : (
+                <div className="space-y-2">
+                  {completedHomework.slice(0, 3).map((hw) => (
+                    <div key={hw.id} className="p-3 bg-green-50 rounded-lg">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-gray-900">{hw.title}</h3>
+                          <p className="text-sm text-gray-600">{hw.class_name}</p>
+                        </div>
+                        <Badge className="bg-green-100 text-green-800 text-xs">
+                          Done
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+                  {completedHomework.length > 3 && (
+                    <p className="text-xs text-gray-500 text-center pt-2">
+                      + {completedHomework.length - 3} more
+                    </p>
+                  )}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

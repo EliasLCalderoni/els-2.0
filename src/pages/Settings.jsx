@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,10 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Settings as SettingsIcon, Palette, Shield, Save, Users, LogOut, Lock, Image as ImageIcon, Globe } from "lucide-react";
+import { Settings as SettingsIcon, Palette, Shield, Save, Users, LogOut, Image as ImageIcon, Globe } from "lucide-react";
 import { toast } from "sonner";
-
-const TEACHER_CODE = "BananaFling1!";
 
 export default function Settings() {
   const queryClient = useQueryClient();
@@ -25,8 +22,6 @@ export default function Settings() {
   const [accentColor, setAccentColor] = useState(user?.accent_color || '#FF6B6B');
   const [anonymousLeaderboard, setAnonymousLeaderboard] = useState(user?.anonymous_leaderboard || false);
   const [schoolName, setSchoolName] = useState(user?.school_name || '');
-  const [teacherMode, setTeacherMode] = useState(user?.teacher_mode || false);
-  const [teacherCode, setTeacherCode] = useState("");
   const [bannerImage, setBannerImage] = useState(user?.banner_image || '');
   const [uploadingBanner, setUploadingBanner] = useState(false);
   const [language, setLanguage] = useState(user?.language || 'en');
@@ -46,24 +41,9 @@ export default function Settings() {
       accent_color: accentColor,
       anonymous_leaderboard: anonymousLeaderboard,
       school_name: schoolName,
-      teacher_mode: teacherMode,
       banner_image: bannerImage,
       language: language,
     });
-  };
-
-  const handleTeacherModeToggle = () => {
-    if (!teacherMode) {
-      if (teacherCode !== TEACHER_CODE) {
-        toast.error("Incorrect teacher access code");
-        return;
-      }
-      setTeacherMode(true);
-      setTeacherCode("");
-      toast.success("Teacher mode enabled!");
-    } else {
-      setTeacherMode(false);
-    }
   };
 
   const handleBannerUpload = async (e) => {
@@ -130,95 +110,17 @@ export default function Settings() {
                 </div>
                 <div>
                   <Label className="text-sm text-gray-600">School</Label>
-                  <p className="text-lg font-semibold text-gray-900 mt-1">{user?.school_name || 'Not set'}</p>
+                  <Input
+                    value={schoolName}
+                    onChange={(e) => setSchoolName(e.target.value)}
+                    placeholder="Enter your school name"
+                    className="mt-1"
+                  />
                 </div>
                 <div>
                   <Label className="text-sm text-gray-600">Grade</Label>
                   <p className="text-lg font-semibold text-gray-900 mt-1">{user?.grade ? `Grade ${user.grade}` : 'Not set'}</p>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Account & Access */}
-          <Card className="border-0 shadow-xl bg-white/90 backdrop-blur">
-            <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-indigo-50 to-purple-50">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Users className="w-5 h-5 text-[var(--primary)]" />
-                Account & Access
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="school" className="text-sm font-semibold text-gray-700">
-                  School Name
-                </Label>
-                <Input
-                  id="school"
-                  value={schoolName}
-                  onChange={(e) => setSchoolName(e.target.value)}
-                  placeholder="Enter your school name"
-                  className="h-11"
-                />
-              </div>
-
-              <div className="pt-3 border-t border-gray-100">
-                <div className="flex items-center justify-between p-4 rounded-xl bg-gradient-to-r from-indigo-50 to-purple-50 border border-indigo-100">
-                  <div className="flex-1">
-                    <Label htmlFor="teacher-mode" className="font-semibold text-gray-900 cursor-pointer">
-                      Teacher Mode
-                    </Label>
-                    <p className="text-xs text-gray-600 mt-1">
-                      Manage homework, tests & student progress
-                    </p>
-                  </div>
-                  <Switch
-                    id="teacher-mode"
-                    checked={teacherMode}
-                    onCheckedChange={() => {}}
-                    disabled
-                    className="data-[state=checked]:bg-[var(--primary)]"
-                  />
-                </div>
-
-                {!teacherMode && (
-                  <div className="space-y-2 mt-3">
-                    <Label htmlFor="teacher-code" className="text-xs font-medium text-gray-600">
-                      Teacher Access Code
-                    </Label>
-                    <div className="flex gap-2">
-                      <div className="relative flex-1">
-                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-                        <Input
-                          id="teacher-code"
-                          type="password"
-                          value={teacherCode}
-                          onChange={(e) => setTeacherCode(e.target.value)}
-                          placeholder="Enter code"
-                          className="pl-10 h-10"
-                        />
-                      </div>
-                      <Button
-                        onClick={handleTeacherModeToggle}
-                        size="sm"
-                        className="bg-[var(--primary)] hover:bg-[var(--primary-light)] h-10"
-                      >
-                        Enable
-                      </Button>
-                    </div>
-                  </div>
-                )}
-
-                {teacherMode && (
-                  <Button
-                    onClick={handleTeacherModeToggle}
-                    variant="outline"
-                    size="sm"
-                    className="w-full mt-3"
-                  >
-                    Disable Teacher Mode
-                  </Button>
-                )}
               </div>
             </CardContent>
           </Card>

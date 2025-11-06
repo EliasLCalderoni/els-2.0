@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -6,15 +5,9 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard,
-  Calendar,
   BookOpen,
-  FileText,
-  Gamepad2,
-  Trophy,
-  Sparkles,
   GraduationCap,
-  Settings,
-  Users
+  Settings
 } from "lucide-react";
 import {
   Sidebar,
@@ -38,25 +31,11 @@ export default function Layout({ children }) {
     queryFn: () => base44.auth.me(),
   });
 
-  const isTeacherMode = user?.teacher_mode || false;
-
-  const studentNav = [
+  const navigationItems = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
-    { title: "Schedule", url: createPageUrl("Schedule"), icon: Calendar },
     { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
-    { title: "Tests", url: createPageUrl("Tests"), icon: FileText },
-    { title: "Activities", url: createPageUrl("Activities"), icon: Gamepad2 },
-    { title: "Grades", url: createPageUrl("Grades"), icon: Trophy },
-    { title: "Leaderboard", url: createPageUrl("Leaderboard"), icon: Trophy },
-    { title: "AI Assistant", url: createPageUrl("AIAssistant"), icon: Sparkles },
   ];
 
-  const teacherNav = [
-    { title: "Teacher Control Panel", url: createPageUrl("TeacherDashboard"), icon: LayoutDashboard },
-    { title: "Student Progress", url: createPageUrl("StudentProgress"), icon: Users },
-  ];
-
-  const navigationItems = isTeacherMode ? teacherNav : studentNav;
   const primaryColor = user?.primary_color || '#4F46E5';
   const accentColor = user?.accent_color || '#FF6B6B';
 
@@ -85,9 +64,7 @@ export default function Layout({ children }) {
               </div>
               <div>
                 <h2 className="font-bold text-[var(--text-primary)] text-lg">EduFlow</h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {isTeacherMode ? 'Teacher Mode' : 'Student Mode'}
-                </p>
+                <p className="text-xs text-[var(--text-secondary)]">Student Portal</p>
               </div>
             </div>
           </SidebarHeader>
