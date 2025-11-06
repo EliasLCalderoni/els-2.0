@@ -19,9 +19,9 @@ export default function Homework() {
     initialData: [],
   });
 
-  // Filter homework to show only assignments for this user
+  // Filter homework to show only assignments for this student's grade and class section
   const homework = allHomework.filter(hw => 
-    !hw.assigned_to || hw.assigned_to === '' || hw.assigned_to === user?.email
+    hw.grade === user?.grade && hw.class_section === user?.class_section
   );
 
   const updateMutation = useMutation({
@@ -41,7 +41,9 @@ export default function Homework() {
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Homework</h1>
-          <p className="text-gray-600">Track and complete your assignments</p>
+          <p className="text-gray-600">
+            Assignments for Grade {user?.grade}, Class {user?.class_section}
+          </p>
         </div>
 
         <div className="mb-6">

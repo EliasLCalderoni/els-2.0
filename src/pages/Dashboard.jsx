@@ -38,9 +38,9 @@ export default function Dashboard() {
     enabled: !!user?.school_name,
   });
 
-  // Filter homework to show only assignments for this user
+  // Filter homework to show only assignments for this student's grade and class section
   const homework = allHomework.filter(hw => 
-    !hw.assigned_to || hw.assigned_to === '' || hw.assigned_to === user?.email
+    hw.grade === user?.grade && hw.class_section === user?.class_section
   );
 
   if (userLoading) {
