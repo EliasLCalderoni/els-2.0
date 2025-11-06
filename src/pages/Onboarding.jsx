@@ -33,17 +33,23 @@ export default function Onboarding() {
       setEmail(user.email);
     }
 
+    // Pre-fill school info if user has it, but don't auto-advance
+    if (user?.school_name && !schoolName) {
+      setSchoolName(user.school_name);
+    }
+    if (user?.grade && !grade) {
+      setGrade(user.grade);
+    }
+    if (user?.class_section && !classSection) {
+      setClassSection(user.class_section);
+    }
+
     // If user is fully set up (verified, has password, and has school info), redirect to dashboard
     if (user?.is_verified && user?.app_password && user?.school_name && user?.grade && user?.class_section) {
       window.location.href = "/";
       return;
     }
-
-    // If user is already verified and has password but lacks school info, skip to school selection
-    if (user?.is_verified && user?.app_password && (!user?.school_name || !user?.grade || !user?.class_section)) {
-      setStep(4);
-    }
-  }, [user, email]); // Added email to dependencies to avoid lint warning and ensure update
+  }, [user, email, schoolName, grade, classSection]);
 
   const heidelbergSchools = [
     "Heidelberg College",
@@ -96,7 +102,13 @@ export default function Onboarding() {
       
       await base44.auth.updateMe({ verification_code: code });
       toast.success("Verification code sent to your email!");
-      setStep(2);
+      
+      // If user is verified and has password, skip to school selection
+      if (user?.is_verified && user?.app_password) {
+        setStep(4);
+      } else {
+        setStep(2);
+      }
     } catch (error) {
       toast.error("Failed to send verification code");
     } finally {
@@ -159,12 +171,9 @@ export default function Onboarding() {
     setShowSchoolDropdown(false);
   };
 
-  // Calculate total steps based on verification status
-  // If user is verified and has password, they only need to complete the last step
-  const totalSteps = (user?.is_verified && user?.app_password) ? 1 : 4;
-  // If user is verified and has password, current step display is always 1 (meaning the school details step)
-  const currentStepDisplay = (user?.is_verified && user?.app_password) ? 1 : step;
-
+  // Calculate total steps - always show all 4 steps indicator initially, but adjust based on verified status
+  const totalSteps = 4;
+  const currentStepDisplay = step;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
@@ -185,7 +194,7 @@ export default function Onboarding() {
               {step === 1 && "Enter your email"}
               {step === 2 && "Verify your email"}
               {step === 3 && "Set up your password"}
-              {step === 4 && (user?.is_verified ? "Select your class details" : "Complete your profile")}
+              {step === 4 && "Confirm your class details"}
             </p>
           </div>
 
@@ -204,7 +213,7 @@ export default function Onboarding() {
 
         <CardContent className="space-y-8 p-8">
           {/* Step 1: Enter Email */}
-          {step === 1 && !(user?.is_verified && user?.app_password) && (
+          {step === 1 && (
             <div className="space-y-6">
               <div className="text-center space-y-2">
                 <Mail className="w-12 h-12 text-indigo-600 mx-auto" />
@@ -238,7 +247,7 @@ export default function Onboarding() {
                     Sending Code...
                   </>
                 ) : (
-                  "Send Verification Code"
+                  "Continue"
                 )}
               </Button>
             </div>
@@ -342,6 +351,14 @@ export default function Onboarding() {
           {/* Step 4: School Details */}
           {step === 4 && (
             <form onSubmit={handleFinalSubmit} className="space-y-6">
+              {user?.is_verified && user?.school_name && (
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    ✓ Your information has been pre-filled. Please confirm or update your details below.
+                  </p>
+                </div>
+              )}
+
               <div className="space-y-3">
                 <Label htmlFor="school" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <School className="w-5 h-5 text-indigo-600" />
@@ -411,7 +428,7 @@ export default function Onboarding() {
                   Class Section
                 </Label>
                 <Select value={classSection} onValueChange={setClassSection} required>
-                  <SelectTrigger className="h-14 text-lg border-2">
+                  <SelectTrigger className="h-1-4 text-lg border-2">
                     <SelectValue placeholder="Select your class" />
                   </SelectTrigger>
                   <SelectContent>
