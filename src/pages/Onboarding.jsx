@@ -77,7 +77,7 @@ export default function Onboarding() {
       await base44.auth.updateMe(data);
     },
     onSuccess: () => {
-      toast.success("Welcome to EduFlow!");
+      toast.success("Welcome to ELS!");
       window.location.href = "/";
     },
   });
@@ -96,8 +96,8 @@ export default function Onboarding() {
     try {
       await base44.integrations.Core.SendEmail({
         to: email,
-        subject: "EduFlow - Email Verification Code",
-        body: `Hello,\n\nYour verification code for EduFlow is: ${code}\n\nThis code will be valid for this session.\n\nBest regards,\nEduFlow Team`
+        subject: "ELS - Email Verification Code",
+        body: `Hello,\n\nYour verification code for ELS (Elevated Learning System) is: ${code}\n\nThis code will be valid for this session.\n\nBest regards,\nELS Team`
       });
       
       await base44.auth.updateMe({ verification_code: code });
@@ -187,9 +187,10 @@ export default function Onboarding() {
             <GraduationCap className="w-12 h-12 text-white" />
           </div>
           <div>
-            <CardTitle className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Welcome to EduFlow
+            <CardTitle className="4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+              Welcome to ELS
             </CardTitle>
+            <p className="text-sm text-gray-500 mt-1">Elevated Learning System</p>
             <p className="text-gray-600 mt-2 text-lg">
               {step === 1 && "Enter your email"}
               {step === 2 && "Verify your email"}

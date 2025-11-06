@@ -49,8 +49,8 @@ export default function Layout({ children }) {
                 <GraduationCap className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h2 className="font-bold text-gray-900 text-lg">EduFlow</h2>
-                <p className="text-xs text-gray-600">Student Portal</p>
+                <h2 className="font-bold text-gray-900 text-lg">ELS</h2>
+                <p className="text-xs text-gray-600">Elevated Learning System</p>
               </div>
             </div>
           </SidebarHeader>
@@ -123,7 +123,10 @@ export default function Layout({ children }) {
               <SidebarTrigger className="hover:bg-gray-100 p-2 rounded-lg transition-colors duration-200" />
               <div className="flex items-center gap-2">
                 <GraduationCap className="w-6 h-6 text-indigo-600" />
-                <h1 className="text-xl font-bold text-gray-900">EduFlow</h1>
+                <div>
+                  <h1 className="text-xl font-bold text-gray-900">ELS</h1>
+                  <p className="text-xs text-gray-500">Elevated Learning System</p>
+                </div>
               </div>
             </div>
           </header>
