@@ -19,37 +19,61 @@ export default function WelcomeCard({ user }) {
 
   return (
     <>
-      <Card className="border border-gray-200 bg-white shadow-sm overflow-hidden">
+      <Card className="border border-gray-200 bg-white shadow-sm overflow-hidden relative">
         {hasBanner && (
-          <div className="relative h-40 overflow-hidden">
-            <img
-              src={user.banner_image}
-              alt="Dashboard banner"
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/40 to-black/60" />
-          </div>
+          <>
+            <div className="absolute inset-0 overflow-hidden">
+              <img
+                src={user.banner_image}
+                alt="Dashboard banner"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            {/* Crosshair-style text background for maximum contrast */}
+            <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/50 to-black/70" />
+          </>
         )}
+        
         <div className="relative p-8 md:p-10">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => setShowCustomize(true)}
-            className="absolute top-4 right-4 hover:bg-white/90 bg-white/80 backdrop-blur-sm"
+            className={`absolute top-4 right-4 backdrop-blur-sm ${
+              hasBanner 
+                ? 'bg-black/40 hover:bg-black/60 text-white' 
+                : 'bg-white/80 hover:bg-white/90'
+            }`}
           >
             <Pencil className="w-4 h-4" />
           </Button>
 
           <div className="space-y-2">
-            <p className={`text-sm font-medium uppercase tracking-wide ${hasBanner ? 'text-white/90' : 'text-gray-500'}`}>
-              {format(new Date(), 'EEEE, MMMM d, yyyy')}
-            </p>
-            <h1 className={`text-3xl md:text-4xl font-semibold ${hasBanner ? 'text-white' : 'text-gray-900'}`}>
-              {greeting()}, {user?.full_name?.split(' ')[0] || 'Student'}
-            </h1>
-            <p className={`text-lg ${hasBanner ? 'text-white/90' : 'text-gray-600'}`}>
-              Here's your academic overview for today
-            </p>
+            {hasBanner ? (
+              <>
+                <p className="text-sm font-medium uppercase tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                  {format(new Date(), 'EEEE, MMMM d, yyyy')}
+                </p>
+                <h1 className="text-3xl md:text-4xl font-semibold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+                  {greeting()}, {user?.full_name?.split(' ')[0] || 'Student'}
+                </h1>
+                <p className="text-lg text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                  Here's your academic overview for today
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-medium uppercase tracking-wide text-gray-500">
+                  {format(new Date(), 'EEEE, MMMM d, yyyy')}
+                </p>
+                <h1 className="text-3xl md:text-4xl font-semibold text-gray-900">
+                  {greeting()}, {user?.full_name?.split(' ')[0] || 'Student'}
+                </h1>
+                <p className="text-lg text-gray-600">
+                  Here's your academic overview for today
+                </p>
+              </>
+            )}
           </div>
         </div>
       </Card>

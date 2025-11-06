@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { Upload, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export default function CustomizeModal({ open, onClose, currentBanner }) {
@@ -18,36 +18,51 @@ export default function CustomizeModal({ open, onClose, currentBanner }) {
   const [selectedPreset, setSelectedPreset] = useState(currentBanner || "");
   const queryClient = useQueryClient();
 
-  const medievalPresets = [
+  const cozyPresets = [
     {
-      name: "Medieval Castle",
-      url: "https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=2000",
-      description: "Ancient stone castle in misty mountains"
+      name: "Warm Fireplace",
+      url: "https://images.unsplash.com/photo-1574594067927-c8629f9ed69b?q=80&w=2000",
+      description: "Cozy fireplace with warm glow"
     },
     {
-      name: "Knight's Castle",
-      url: "https://images.unsplash.com/photo-1532010940201-c31e8b425ae9?q=80&w=2000",
-      description: "Medieval fortress at sunset"
+      name: "Rainy Window",
+      url: "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=2000",
+      description: "Rain drops on cozy window"
     },
     {
-      name: "Monastery Garden",
-      url: "https://images.unsplash.com/photo-1509023464722-18d996393ca8?q=80&w=2000",
-      description: "Peaceful monastery with gardens"
+      name: "Coffee & Books",
+      url: "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?q=80&w=2000",
+      description: "Warm coffee and open books"
     },
     {
-      name: "Ancient Library",
-      url: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?q=80&w=2000",
-      description: "Historic library with old books"
+      name: "Autumn Forest",
+      url: "https://images.unsplash.com/photo-1511497584788-876760111969?q=80&w=2000",
+      description: "Peaceful autumn woodland path"
     },
     {
-      name: "Stone Bridge",
-      url: "https://images.unsplash.com/photo-1549213783-8284d0336c4f?q=80&w=2000",
-      description: "Medieval stone bridge over river"
+      name: "Cozy Library",
+      url: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=2000",
+      description: "Warm library with wooden shelves"
     },
     {
-      name: "Palace Hall",
-      url: "https://images.unsplash.com/photo-1584466795197-11f34570c85a?q=80&w=2000",
-      description: "Grand palace interior"
+      name: "Mountain Cabin",
+      url: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2000",
+      description: "Serene mountain view"
+    },
+    {
+      name: "Sunset Garden",
+      url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=2000",
+      description: "Golden hour in peaceful garden"
+    },
+    {
+      name: "Candlelight Study",
+      url: "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?q=80&w=2000",
+      description: "Soft candlelight atmosphere"
+    },
+    {
+      name: "Winter Snow",
+      url: "https://images.unsplash.com/photo-1477601263568-180e2c6d046e?q=80&w=2000",
+      description: "Peaceful snowy landscape"
     }
   ];
 
@@ -109,11 +124,11 @@ export default function CustomizeModal({ open, onClose, currentBanner }) {
             </div>
           </div>
 
-          {/* Medieval Presets */}
+          {/* Cozy Presets */}
           <div className="space-y-3">
-            <Label className="text-base font-semibold">Medieval & Calm Presets</Label>
+            <Label className="text-base font-semibold">Cozy & Calm Presets</Label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {medievalPresets.map((preset) => (
+              {cozyPresets.map((preset) => (
                 <button
                   key={preset.name}
                   onClick={() => setSelectedPreset(preset.url)}
