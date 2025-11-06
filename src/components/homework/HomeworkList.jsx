@@ -1,12 +1,46 @@
-import React from "react";
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Pencil, Trash2, CheckCircle2, Clock } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Calendar, CheckCircle2, Upload, FileText, X } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
 
-export default function HomeworkList({ homework, onEdit, onDelete, onStatusChange, isLoading }) {
+export default function HomeworkList({ homework, onStatusChange, isLoading }) {
+  const [uploadingId, setUploadingId] = useState(null);
+  const queryClient = useQueryClient();
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Homework.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['homework'] });
+      toast.success("File uploaded successfully!");
+      setUploadingId(null);
+    },
+  });
+
+  const handleFileUpload = async (e, hwId) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingId(hwId);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      updateMutation.mutate({ id: hwId, data: { file_url } });
+    } catch (error) {
+      toast.error("Failed to upload file");
+      setUploadingId(null);
+    }
+  };
+
+  const handleRemoveFile = (hwId) => {
+    updateMutation.mutate({ id: hwId, data: { file_url: "" } });
+  };
+
   const getPriorityColor = (priority) => {
     switch (priority) {
       case 'high': return 'bg-red-100 text-red-800 border-red-200';
@@ -45,7 +79,7 @@ export default function HomeworkList({ homework, onEdit, onDelete, onStatusChang
     return (
       <Card className="border-none shadow-md">
         <CardContent className="p-12 text-center">
-          <p className="text-[var(--text-secondary)] text-lg">
+          <p className="text-gray-500 text-lg">
             No homework found. You're all caught up!
           </p>
         </CardContent>
@@ -65,7 +99,7 @@ export default function HomeworkList({ homework, onEdit, onDelete, onStatusChang
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-xl font-semibold text-gray-900">
                       {hw.title}
                     </h3>
                     <Badge className={getPriorityColor(hw.priority)}>
@@ -75,26 +109,82 @@ export default function HomeworkList({ homework, onEdit, onDelete, onStatusChang
                       {hw.status.replace('_', ' ')}
                     </Badge>
                   </div>
-                  <p className="text-sm text-[var(--text-secondary)] mb-2">{hw.class_name}</p>
+                  <p className="text-sm text-gray-600 mb-2">{hw.class_name}</p>
                   {hw.description && (
-                    <p className="text-[var(--text-secondary)] mb-3">{hw.description}</p>
+                    <p className="text-gray-600 mb-3">{hw.description}</p>
                   )}
-                </div>
-
-                <div className="flex gap-2">
-                  <Button variant="ghost" size="icon" onClick={() => onEdit(hw)}>
-                    <Pencil className="w-4 h-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => onDelete(hw.id)}>
-                    <Trash2 className="w-4 h-4 text-red-500" />
-                  </Button>
+                  {hw.content_text && (
+                    <div className="mt-3 p-3 bg-gray-50 rounded-lg">
+                      <p className="text-sm text-gray-700 whitespace-pre-wrap">{hw.content_text}</p>
+                    </div>
+                  )}
                 </div>
               </div>
 
+              {/* File Upload Section */}
+              {hw.status !== 'completed' && (
+                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex-1">
+                      {hw.file_url ? (
+                        <div className="flex items-center gap-3">
+                          <FileText className="w-5 h-5 text-indigo-600" />
+                          <a 
+                            href={hw.file_url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-indigo-600 hover:underline flex-1"
+                          >
+                            View uploaded file
+                          </a>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleRemoveFile(hw.id)}
+                            disabled={uploadingId === hw.id}
+                          >
+                            <X className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-3">
+                          <Input
+                            type="file"
+                            onChange={(e) => handleFileUpload(e, hw.id)}
+                            disabled={uploadingId === hw.id}
+                            className="cursor-pointer"
+                          />
+                          <Upload className="w-5 h-5 text-gray-400" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  {uploadingId === hw.id && (
+                    <p className="text-sm text-gray-500 mt-2">Uploading...</p>
+                  )}
+                </div>
+              )}
+
+              {hw.file_url && hw.status === 'completed' && (
+                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <FileText className="w-5 h-5 text-indigo-600" />
+                    <a 
+                      href={hw.file_url} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-indigo-600 hover:underline"
+                    >
+                      View submitted file
+                    </a>
+                  </div>
+                </div>
+              )}
+
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="w-4 h-4 text-[var(--text-secondary)]" />
-                  <span className={isOverdue ? 'text-red-600 font-medium' : 'text-[var(--text-secondary)]'}>
+                  <Calendar className="w-4 h-4 text-gray-500" />
+                  <span className={isOverdue ? 'text-red-600 font-medium' : 'text-gray-600'}>
                     Due {format(new Date(hw.due_date), 'MMM d, yyyy')}
                     {isOverdue && ' (Overdue)'}
                     {daysUntil === 0 && ' (Today)'}
@@ -106,7 +196,7 @@ export default function HomeworkList({ homework, onEdit, onDelete, onStatusChang
                   <Button
                     size="sm"
                     onClick={() => onStatusChange(hw.id, 'completed')}
-                    className="bg-[var(--success)] hover:bg-[var(--success)]/90"
+                    className="bg-green-600 hover:bg-green-700"
                   >
                     <CheckCircle2 className="w-4 h-4 mr-2" />
                     Mark Complete
