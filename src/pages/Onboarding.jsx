@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -32,11 +33,17 @@ export default function Onboarding() {
       setEmail(user.email);
     }
 
-    // If user is already verified, skip to school selection
-    if (user?.is_verified && user?.app_password) {
+    // If user is fully set up (verified, has password, and has school info), redirect to dashboard
+    if (user?.is_verified && user?.app_password && user?.school_name && user?.grade && user?.class_section) {
+      window.location.href = "/";
+      return;
+    }
+
+    // If user is already verified and has password but lacks school info, skip to school selection
+    if (user?.is_verified && user?.app_password && (!user?.school_name || !user?.grade || !user?.class_section)) {
       setStep(4);
     }
-  }, [user]);
+  }, [user, email]); // Added email to dependencies to avoid lint warning and ensure update
 
   const heidelbergSchools = [
     "Heidelberg College",
@@ -127,7 +134,7 @@ export default function Onboarding() {
       return;
     }
 
-    // If user is already verified, only update school info
+    // If user is already verified and has password, only update school info
     if (user?.is_verified && user?.app_password) {
       updateMutation.mutate({
         school_name: schoolName,
@@ -153,8 +160,11 @@ export default function Onboarding() {
   };
 
   // Calculate total steps based on verification status
-  const totalSteps = user?.is_verified && user?.app_password ? 1 : 4;
-  const currentStepDisplay = user?.is_verified && user?.app_password ? 1 : step;
+  // If user is verified and has password, they only need to complete the last step
+  const totalSteps = (user?.is_verified && user?.app_password) ? 1 : 4;
+  // If user is verified and has password, current step display is always 1 (meaning the school details step)
+  const currentStepDisplay = (user?.is_verified && user?.app_password) ? 1 : step;
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
