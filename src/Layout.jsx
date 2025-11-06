@@ -1,9 +1,10 @@
+
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, Settings as SettingsIcon, LogOut } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, LogOut } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -32,7 +33,9 @@ export default function Layout({ children }) {
 
   const handleLogout = async () => {
     if (confirm('Are you sure you want to logout?')) {
-      await base44.auth.logout();
+      // In a real application, you would also call an API to invalidate the session
+      // e.g., await base44.auth.logout();
+      window.location.href = createPageUrl("Onboarding");
     }
   };
 
@@ -52,7 +55,7 @@ export default function Layout({ children }) {
             </div>
           </SidebarHeader>
           
-          <SidebarContent className="p-3 flex flex-col justify-between h-[calc(100vh-120px)]">
+          <SidebarContent className="p-3">
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
@@ -73,33 +76,11 @@ export default function Layout({ children }) {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-
-            {/* Settings and Logout at the bottom */}
-            <SidebarGroup>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton 
-                      asChild 
-                      className={`
-                        hover:bg-indigo-50 hover:text-indigo-600
-                        transition-all duration-200 rounded-xl mb-1
-                        ${location.pathname === createPageUrl("Settings") ? 'bg-indigo-50 text-indigo-600 font-medium' : ''}
-                      `}
-                    >
-                      <Link to={createPageUrl("Settings")} className="flex items-center gap-3 px-4 py-3">
-                        <SettingsIcon className="w-5 h-5" />
-                        <span>Settings</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  
                   <SidebarMenuItem>
                     <SidebarMenuButton 
                       onClick={handleLogout}
-                      className="hover:bg-red-50 hover:text-red-600 transition-all duration-200 rounded-xl"
+                      className="hover:bg-red-50 hover:text-red-600 transition-all duration-200 rounded-xl mt-4"
                     >
                       <div className="flex items-center gap-3 px-4 py-3">
                         <LogOut className="w-5 h-5" />
