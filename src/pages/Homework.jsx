@@ -4,8 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus } from "lucide-react";
-import { format } from "date-fns";
-
 import HomeworkList from "../components/homework/HomeworkList";
 import HomeworkForm from "../components/homework/HomeworkForm";
 
@@ -66,16 +64,16 @@ export default function Homework() {
   });
 
   return (
-    <div className="min-h-screen bg-[var(--background)] p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-[var(--text-primary)] mb-2">Homework</h1>
-            <p className="text-[var(--text-secondary)]">Track and manage your assignments</p>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Homework</h1>
+            <p className="text-gray-600">Track and manage your assignments</p>
           </div>
           <Button 
             onClick={() => setShowForm(!showForm)}
-            className="bg-[var(--primary)] hover:bg-[var(--primary-light)]"
+            className="bg-indigo-600 hover:bg-indigo-700"
           >
             <Plus className="w-4 h-4 mr-2" />
             Add Homework
