@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -112,10 +113,21 @@ export default function Onboarding() {
     }
 
     setSendingCode(true);
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    setVerificationCode(code);
 
     try {
+      // Check if email is already registered
+      const users = await base44.entities.User.list();
+      const existingUser = users.find(u => u.email === email && u.is_verified);
+      
+      if (existingUser) {
+        toast.error("This email is already registered. Please login instead.");
+        setSendingCode(false);
+        return;
+      }
+
+      const code = Math.floor(100000 + Math.random() * 900000).toString();
+      setVerificationCode(code);
+
       await base44.integrations.Core.SendEmail({
         to: email,
         subject: "ELS - Email Verification Code",
@@ -302,7 +314,11 @@ export default function Onboarding() {
 
             <Button
               variant="ghost"
-              onClick={() => setMode(null)}
+              onClick={() => {
+                setMode(null);
+                setEmail("");
+                setPassword("");
+              }}
               className="w-full"
             >
               Back to Start
@@ -386,7 +402,7 @@ export default function Onboarding() {
                 {sendingCode ? (
                   <>
                     <Loader2 className="w-6 h-6 mr-2 animate-spin" />
-                    Sending Code...
+                    Checking...
                   </>
                 ) : (
                   "Continue"
@@ -395,7 +411,10 @@ export default function Onboarding() {
 
               <Button
                 variant="ghost"
-                onClick={() => setMode(null)}
+                onClick={() => {
+                  setMode(null);
+                  setEmail("");
+                }}
                 className="w-full"
               >
                 Back to Start
@@ -445,7 +464,7 @@ export default function Onboarding() {
                 }}
                 className="w-full"
               >
-                Change Email
+                Back
               </Button>
             </div>
           )}
@@ -494,6 +513,18 @@ export default function Onboarding() {
                 className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
               >
                 Continue
+              </Button>
+
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setStep(2);
+                  setPassword("");
+                  setConfirmPassword("");
+                }}
+                className="w-full"
+              >
+                Back
               </Button>
             </div>
           )}
@@ -599,6 +630,18 @@ export default function Onboarding() {
                     Complete Setup
                   </>
                 )}
+              </Button>
+
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setStep(3);
+                }}
+                className="w-full"
+                disabled={updateMutation.isPending}
+              >
+                Back
               </Button>
             </form>
           )}
