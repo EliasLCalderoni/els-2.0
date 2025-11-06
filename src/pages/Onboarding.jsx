@@ -74,7 +74,7 @@ export default function Onboarding() {
     },
   });
 
-  // Login function - check if email and password match
+  // Login function - check if email and password match current user
   const handleLogin = async () => {
     if (!email || !password) {
       toast.error("Please enter email and password");
@@ -83,23 +83,18 @@ export default function Onboarding() {
 
     setLoggingIn(true);
     try {
-      // Update the user with email to link the session
-      await base44.auth.updateMe({ login_email: email });
+      // Get current user
+      const currentUser = await base44.auth.me();
       
-      // Fetch all users to find matching credentials
-      const users = await base44.entities.User.list();
-      const matchingUser = users.find(u => 
-        u.email === email && u.app_password === password && u.is_verified
-      );
-
-      if (matchingUser) {
+      // Check if credentials match
+      if (currentUser.email === email && currentUser.app_password === password && currentUser.is_verified) {
         // Login successful - redirect to dashboard
         window.location.href = "/";
       } else {
         toast.error("Invalid email or password");
       }
     } catch (error) {
-      toast.error("Login failed");
+      toast.error("Login failed - please check your credentials");
     } finally {
       setLoggingIn(false);
     }
