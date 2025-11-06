@@ -117,13 +117,11 @@ export default function Onboarding() {
 
     try {
       const users = await base44.entities.User.list();
-      // Check if there's a DIFFERENT user with this email who has completed setup
-      const currentUser = await base44.auth.me();
+      // Check if ANY user with this email has completed their setup
       const existingUser = users.find(u => 
         u.email?.toLowerCase() === email.toLowerCase() && 
         u.is_verified && 
-        u.app_password && // Only consider users who have completed their setup (set a password)
-        u.id !== currentUser?.id // Make sure it's not the current user who might be in an incomplete signup state
+        u.app_password // Only consider users who have completed their setup (set a password)
       );
       
       if (existingUser) {
