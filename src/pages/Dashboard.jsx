@@ -31,12 +31,17 @@ export default function Dashboard() {
     }
   }, [user, userLoading, navigate]);
 
-  const { data: homework } = useQuery({
+  const { data: allHomework } = useQuery({
     queryKey: ['homework'],
     queryFn: () => base44.entities.Homework.list('-due_date'),
     initialData: [],
     enabled: !!user?.school_name,
   });
+
+  // Filter homework to show only assignments for this user
+  const homework = allHomework.filter(hw => 
+    !hw.assigned_to || hw.assigned_to === '' || hw.assigned_to === user?.email
+  );
 
   if (userLoading) {
     return (

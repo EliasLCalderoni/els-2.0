@@ -8,11 +8,21 @@ export default function Homework() {
   const [activeTab, setActiveTab] = useState("all");
   const queryClient = useQueryClient();
 
-  const { data: homework, isLoading } = useQuery({
+  const { data: user } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+  });
+
+  const { data: allHomework, isLoading } = useQuery({
     queryKey: ['homework'],
     queryFn: () => base44.entities.Homework.list('-due_date'),
     initialData: [],
   });
+
+  // Filter homework to show only assignments for this user
+  const homework = allHomework.filter(hw => 
+    !hw.assigned_to || hw.assigned_to === '' || hw.assigned_to === user?.email
+  );
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Homework.update(id, data),
