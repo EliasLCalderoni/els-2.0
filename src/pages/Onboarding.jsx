@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { GraduationCap, School, Award, Loader2, Users, ChevronDown, Mail, Lock, CheckCircle, LogIn, UserPlus } from "lucide-react";
+import { GraduationCap, School, Award, Loader2, Users, ChevronDown, Mail, Lock, CheckCircle, LogIn, UserPlus, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Onboarding() {
@@ -70,7 +71,7 @@ export default function Onboarding() {
     try {
       const users = await base44.entities.User.list();
       const userAccount = users.find(u => 
-        u.email?.toLowerCase() === email.toLowerCase() && u.is_verified
+        u.email?.toLowerCase() === email.toLowerCase() && u.is_verified && u.app_password
       );
       
       if (!userAccount) {
@@ -104,7 +105,7 @@ export default function Onboarding() {
     }
   };
 
-  // Sign up - check if email exists
+  // Sign up - check if email exists with completed setup
   const sendVerificationCode = async () => {
     if (!email || !email.includes('@')) {
       toast.error("Please enter a valid email");
@@ -116,8 +117,13 @@ export default function Onboarding() {
 
     try {
       const users = await base44.entities.User.list();
+      // Check if there's a DIFFERENT user with this email who has completed setup
+      const currentUser = await base44.auth.me();
       const existingUser = users.find(u => 
-        u.email?.toLowerCase() === email.toLowerCase() && u.is_verified
+        u.email?.toLowerCase() === email.toLowerCase() && 
+        u.is_verified && 
+        u.app_password && // Only consider users who have completed their setup (set a password)
+        u.id !== currentUser?.id // Make sure it's not the current user who might be in an incomplete signup state
       );
       
       if (existingUser) {
