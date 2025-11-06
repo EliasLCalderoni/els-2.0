@@ -28,28 +28,20 @@ export default function Onboarding() {
     queryFn: () => base44.auth.me(),
   });
 
+  // Only pre-fill school info when user enters email and we detect they're in the system
+  // Don't auto-redirect or auto-fill email
   useEffect(() => {
-    if (user?.email && !email) {
-      setEmail(user.email);
-    }
-
-    // Pre-fill school info if user has it, but don't auto-advance
-    if (user?.school_name && !schoolName) {
+    // Pre-fill school info if user has it when they reach step 4
+    if (step === 4 && user?.school_name && !schoolName) {
       setSchoolName(user.school_name);
     }
-    if (user?.grade && !grade) {
+    if (step === 4 && user?.grade && !grade) {
       setGrade(user.grade);
     }
-    if (user?.class_section && !classSection) {
+    if (step === 4 && user?.class_section && !classSection) {
       setClassSection(user.class_section);
     }
-
-    // If user is fully set up (verified, has password, and has school info), redirect to dashboard
-    if (user?.is_verified && user?.app_password && user?.school_name && user?.grade && user?.class_section) {
-      window.location.href = "/";
-      return;
-    }
-  }, [user, email, schoolName, grade, classSection]);
+  }, [step, user, schoolName, grade, classSection]);
 
   const heidelbergSchools = [
     "Heidelberg College",
