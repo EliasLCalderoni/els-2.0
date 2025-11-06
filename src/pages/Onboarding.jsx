@@ -1,7 +1,6 @@
-
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -18,30 +17,14 @@ export default function Onboarding() {
   const [verificationCode, setVerificationCode] = useState("");
   const [enteredCode, setEnteredCode] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [roleType, setRoleType] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [grade, setGrade] = useState("");
   const [classSection, setClassSection] = useState("");
   const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
-
-  const { data: user } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me(),
-  });
-
-  // Pre-fill school info when they reach step 4 in signup
-  useEffect(() => {
-    if (mode === 'signup' && step === 4 && user?.school_name && !schoolName) {
-      setSchoolName(user.school_name);
-    }
-    if (mode === 'signup' && step === 4 && user?.grade && !grade) {
-      setGrade(user.grade);
-    }
-    if (mode === 'signup' && step === 4 && user?.class_section && !classSection) {
-      setClassSection(user.class_section);
-    }
-  }, [mode, step, user, schoolName, grade, classSection]);
+  const [emailError, setEmailError] = useState("");
 
   const heidelbergSchools = [
     "Heidelberg College",
@@ -74,7 +57,7 @@ export default function Onboarding() {
     },
   });
 
-  // Login function - check if user exists and credentials match
+  // Login - check if account exists
   const handleLogin = async () => {
     if (!email || !password) {
       toast.error("Please enter email and password");
@@ -82,45 +65,46 @@ export default function Onboarding() {
     }
 
     setLoggingIn(true);
+    setEmailError("");
+    
     try {
-      // Check if user with this email exists in the system
       const users = await base44.entities.User.list();
-      const userAccount = users.find(u => u.email === email && u.is_verified);
+      const userAccount = users.find(u => 
+        u.email?.toLowerCase() === email.toLowerCase() && u.is_verified
+      );
       
       if (!userAccount) {
-        toast.error("No account found with this email. Please sign up first.");
+        setEmailError("No account found. Please sign up first.");
         setLoggingIn(false);
         return;
       }
 
-      // Check if password matches
       if (userAccount.app_password !== password) {
-        toast.error("Invalid password");
+        setEmailError("Invalid password");
         setLoggingIn(false);
         return;
       }
 
-      // Get current session user (this user object is usually an anonymous one before login)
-      // We need to update *it* with the details of the found user.
+      // Update current session with the found user's data
       await base44.auth.updateMe({ 
-        email: email,
+        email: userAccount.email,
         school_name: userAccount.school_name,
         grade: userAccount.grade,
         class_section: userAccount.class_section,
+        role_type: userAccount.role_type,
         is_verified: true,
         app_password: userAccount.app_password
       });
       
-      // Login successful - redirect to dashboard
       window.location.href = "/";
     } catch (error) {
-      toast.error("Login failed - please try again");
+      setEmailError("Login failed - please try again");
     } finally {
       setLoggingIn(false);
     }
   };
 
-  // Send verification code for signup
+  // Sign up - check if email exists
   const sendVerificationCode = async () => {
     if (!email || !email.includes('@')) {
       toast.error("Please enter a valid email");
@@ -128,14 +112,16 @@ export default function Onboarding() {
     }
 
     setSendingCode(true);
+    setEmailError("");
 
     try {
-      // Check if email is already registered
       const users = await base44.entities.User.list();
-      const existingUser = users.find(u => u.email === email && u.is_verified);
+      const existingUser = users.find(u => 
+        u.email?.toLowerCase() === email.toLowerCase() && u.is_verified
+      );
       
       if (existingUser) {
-        toast.error("This email is already registered. Please login instead.");
+        setEmailError("This email is already registered. Please login instead.");
         setSendingCode(false);
         return;
       }
@@ -149,7 +135,7 @@ export default function Onboarding() {
         body: `Hello,\n\nYour verification code for ELS (Elevated Learning System) is: ${code}\n\nThis code will be valid for this session.\n\nBest regards,\nELS Team`
       });
       
-      await base44.auth.updateMe({ verification_code: code });
+      await base44.auth.updateMe({ email: email, verification_code: code });
       toast.success("Verification code sent to your email!");
       setStep(2);
     } catch (error) {
@@ -178,7 +164,11 @@ export default function Onboarding() {
       return;
     }
     setStep(4);
-    toast.success("Password set successfully!");
+  };
+
+  const handleRoleSelection = (role) => {
+    setRoleType(role);
+    setStep(5);
   };
 
   const handleFinalSubmit = (e) => {
@@ -190,9 +180,11 @@ export default function Onboarding() {
     }
 
     updateMutation.mutate({
+      email: email,
       school_name: schoolName,
       grade: grade,
       class_section: classSection,
+      role_type: roleType,
       is_verified: true,
       app_password: password,
       verification_code: ""
@@ -276,6 +268,12 @@ export default function Onboarding() {
           </CardHeader>
 
           <CardContent className="space-y-6 p-8">
+            {emailError && (
+              <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-sm text-red-800 font-medium">{emailError}</p>
+              </div>
+            )}
+
             <div className="space-y-3">
               <Label htmlFor="email" className="text-lg font-semibold text-gray-900">
                 Email Address
@@ -284,9 +282,12 @@ export default function Onboarding() {
                 id="email"
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setEmailError("");
+                }}
                 placeholder="your.email@example.com"
-                className="h-14 text-lg"
+                className={`h-14 text-lg ${emailError ? 'border-red-500' : ''}`}
               />
             </div>
 
@@ -298,9 +299,12 @@ export default function Onboarding() {
                 id="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setEmailError("");
+                }}
                 placeholder="Enter your password"
-                className="h-14 text-lg"
+                className={`h-14 text-lg ${emailError ? 'border-red-500' : ''}`}
                 onKeyPress={(e) => {
                   if (e.key === 'Enter') {
                     handleLogin();
@@ -333,6 +337,7 @@ export default function Onboarding() {
                 setMode(null);
                 setEmail("");
                 setPassword("");
+                setEmailError("");
               }}
               className="w-full"
             >
@@ -345,7 +350,7 @@ export default function Onboarding() {
   }
 
   // Signup flow
-  const totalSteps = 4;
+  const totalSteps = 5;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
@@ -367,7 +372,8 @@ export default function Onboarding() {
               {step === 1 && "Enter your email"}
               {step === 2 && "Verify your email"}
               {step === 3 && "Set up your password"}
-              {step === 4 && "Complete your profile"}
+              {step === 4 && "Choose your role"}
+              {step === 5 && "Complete your profile"}
             </p>
           </div>
 
@@ -395,6 +401,12 @@ export default function Onboarding() {
                 </p>
               </div>
 
+              {emailError && (
+                <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-sm text-red-800 font-medium">{emailError}</p>
+                </div>
+              )}
+
               <div className="space-y-3">
                 <Label htmlFor="email" className="text-lg font-semibold text-gray-900">
                   Email Address
@@ -403,9 +415,12 @@ export default function Onboarding() {
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setEmailError("");
+                  }}
                   placeholder="your.email@example.com"
-                  className="h-14 text-lg"
+                  className={`h-14 text-lg ${emailError ? 'border-red-500' : ''}`}
                 />
               </div>
 
@@ -429,6 +444,7 @@ export default function Onboarding() {
                 onClick={() => {
                   setMode(null);
                   setEmail("");
+                  setEmailError("");
                 }}
                 className="w-full"
               >
@@ -544,9 +560,59 @@ export default function Onboarding() {
             </div>
           )}
 
-          {/* Step 4: School Details */}
+          {/* Step 4: Choose Role */}
           {step === 4 && (
+            <div className="space-y-6">
+              <div className="text-center space-y-2">
+                <Users className="w-12 h-12 text-indigo-600 mx-auto" />
+                <p className="text-gray-600">
+                  Are you a student or a teacher?
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <Button
+                  onClick={() => handleRoleSelection('student')}
+                  variant="outline"
+                  className="w-full h-20 text-lg font-semibold border-2 hover:bg-indigo-50 hover:border-indigo-600"
+                >
+                  <div className="flex flex-col items-center gap-1">
+                    <BookOpen className="w-8 h-8" />
+                    <span>I'm a Student</span>
+                  </div>
+                </Button>
+
+                <Button
+                  onClick={() => handleRoleSelection('teacher')}
+                  variant="outline"
+                  className="w-full h-20 text-lg font-semibold border-2 hover:bg-purple-50 hover:border-purple-600"
+                >
+                  <div className="flex flex-col items-center gap-1">
+                    <GraduationCap className="w-8 h-8" />
+                    <span>I'm a Teacher</span>
+                  </div>
+                </Button>
+              </div>
+
+              <Button
+                variant="ghost"
+                onClick={() => setStep(3)}
+                className="w-full"
+              >
+                Back
+              </Button>
+            </div>
+          )}
+
+          {/* Step 5: School Details */}
+          {step === 5 && (
             <form onSubmit={handleFinalSubmit} className="space-y-6">
+              <div className="text-center mb-4">
+                <p className="text-sm text-gray-600">
+                  Setting up as: <span className="font-semibold text-indigo-600">{roleType === 'teacher' ? 'Teacher' : 'Student'}</span>
+                </p>
+              </div>
+
               <div className="space-y-3">
                 <Label htmlFor="school" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <School className="w-5 h-5 text-indigo-600" />
@@ -591,11 +657,11 @@ export default function Onboarding() {
               <div className="space-y-3">
                 <Label htmlFor="grade" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <Award className="w-5 h-5 text-indigo-600" />
-                  Grade Level
+                  Grade Level {roleType === 'teacher' ? '(Teaching)' : ''}
                 </Label>
                 <Select value={grade} onValueChange={setGrade} required>
                   <SelectTrigger className="h-14 text-lg border-2">
-                    <SelectValue placeholder="Select your grade" />
+                    <SelectValue placeholder="Select grade" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="5">Grade 5</SelectItem>
@@ -613,11 +679,11 @@ export default function Onboarding() {
               <div className="space-y-3">
                 <Label htmlFor="class" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <Users className="w-5 h-5 text-indigo-600" />
-                  Class Section
+                  Class Section {roleType === 'teacher' ? '(Teaching)' : ''}
                 </Label>
                 <Select value={classSection} onValueChange={setClassSection} required>
                   <SelectTrigger className="h-14 text-lg border-2">
-                    <SelectValue placeholder="Select your class" />
+                    <SelectValue placeholder="Select class" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="A">Class A</SelectItem>
@@ -651,7 +717,8 @@ export default function Onboarding() {
                 type="button"
                 variant="ghost"
                 onClick={() => {
-                  setStep(3);
+                  setStep(4);
+                  setRoleType("");
                 }}
                 className="w-full"
                 disabled={updateMutation.isPending}
