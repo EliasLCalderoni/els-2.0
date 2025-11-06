@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, Settings as SettingsIcon } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, Settings as SettingsIcon, LogOut } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -29,6 +29,12 @@ export default function Layout({ children }) {
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
     { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
   ];
+
+  const handleLogout = async () => {
+    if (confirm('Are you sure you want to logout?')) {
+      await base44.auth.logout();
+    }
+  };
 
   return (
     <SidebarProvider>
@@ -71,7 +77,7 @@ export default function Layout({ children }) {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            {/* Settings at the bottom */}
+            {/* Settings and Logout at the bottom */}
             <SidebarGroup>
               <SidebarGroupContent>
                 <SidebarMenu>
@@ -80,7 +86,7 @@ export default function Layout({ children }) {
                       asChild 
                       className={`
                         hover:bg-indigo-50 hover:text-indigo-600
-                        transition-all duration-200 rounded-xl
+                        transition-all duration-200 rounded-xl mb-1
                         ${location.pathname === createPageUrl("Settings") ? 'bg-indigo-50 text-indigo-600 font-medium' : ''}
                       `}
                     >
@@ -88,6 +94,17 @@ export default function Layout({ children }) {
                         <SettingsIcon className="w-5 h-5" />
                         <span>Settings</span>
                       </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton 
+                      onClick={handleLogout}
+                      className="hover:bg-red-50 hover:text-red-600 transition-all duration-200 rounded-xl"
+                    >
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <LogOut className="w-5 h-5" />
+                        <span>Logout</span>
+                      </div>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 </SidebarMenu>

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -6,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { School, Award, Users, ChevronDown, Loader2, LogOut, Save } from "lucide-react";
+import { School, Award, Users, ChevronDown, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Settings() {
@@ -77,12 +78,6 @@ export default function Settings() {
   const handleSchoolSelect = (school) => {
     setSchoolName(school);
     setShowSchoolDropdown(false);
-  };
-
-  const handleLogout = async () => {
-    if (confirm('Are you sure you want to logout?')) {
-      await base44.auth.logout();
-    }
   };
 
   if (isLoading) {
@@ -228,26 +223,6 @@ export default function Settings() {
                 )}
               </Button>
             </form>
-          </CardContent>
-        </Card>
-
-        {/* Logout Section */}
-        <Card className="border border-red-200 bg-white shadow-sm">
-          <CardHeader className="border-b border-gray-100">
-            <CardTitle className="text-xl text-red-600">Logout</CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <p className="text-gray-600 mb-4">
-              Sign out of your account. You'll need to log in again to access your dashboard.
-            </p>
-            <Button
-              onClick={handleLogout}
-              variant="outline"
-              className="w-full border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Logout
-            </Button>
           </CardContent>
         </Card>
       </div>
