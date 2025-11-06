@@ -116,20 +116,35 @@ export default function Onboarding() {
     setEmailError("");
 
     try {
-      const users = await base44.entities.User.list();
-      // Check if ANY user with this email has completed their setup
-      const existingUser = users.find(u => 
-        u.email?.toLowerCase() === email.toLowerCase() && 
-        u.is_verified && 
-        u.app_password // Only consider users who have completed their setup (set a password)
-      );
+      // Fetch ALL users from the system
+      const allUsers = await base44.entities.User.list();
       
-      if (existingUser) {
+      // Normalize the entered email to lowercase for comparison
+      const normalizedEmail = email.toLowerCase().trim();
+      
+      // Check if any user has this exact email with verified account and password set
+      let emailExists = false;
+      
+      for (const user of allUsers) {
+        if (user.email) {
+          const userEmail = user.email.toLowerCase().trim();
+          
+          // If emails match AND user is verified AND has a password, email is taken
+          if (userEmail === normalizedEmail && user.is_verified && user.app_password) {
+            emailExists = true;
+            break;
+          }
+        }
+      }
+      
+      // If email exists in the system with a completed account, block signup
+      if (emailExists) {
         setEmailError("This email is already registered. Please login instead.");
         setSendingCode(false);
         return;
       }
 
+      // Email doesn't exist or account isn't complete - allow signup
       const code = Math.floor(100000 + Math.random() * 900000).toString();
       setVerificationCode(code);
 
@@ -143,6 +158,7 @@ export default function Onboarding() {
       toast.success("Verification code sent to your email!");
       setStep(2);
     } catch (error) {
+      console.error("Signup error:", error);
       toast.error("Failed to send verification code");
     } finally {
       setSendingCode(false);
