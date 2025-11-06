@@ -1,9 +1,10 @@
+
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, LogOut } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -29,6 +30,14 @@ export default function Layout({ children }) {
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
     { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
   ];
+
+  const handleLogout = async () => {
+    if (confirm('Are you sure you want to logout?')) {
+      // In a real application, you would also call an API to invalidate the session
+      // e.g., await base44.auth.logout();
+      window.location.href = createPageUrl("Onboarding");
+    }
+  };
 
   return (
     <SidebarProvider>
@@ -67,6 +76,18 @@ export default function Layout({ children }) {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ))}
+                  
+                  <SidebarMenuItem>
+                    <SidebarMenuButton 
+                      onClick={handleLogout}
+                      className="hover:bg-red-50 hover:text-red-600 transition-all duration-200 rounded-xl mt-4"
+                    >
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <LogOut className="w-5 h-5" />
+                        <span>Logout</span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>

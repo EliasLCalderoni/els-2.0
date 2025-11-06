@@ -1,3 +1,4 @@
+
 import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -25,7 +26,7 @@ export default function Dashboard() {
   }, [user, userLoading, error, navigate]);
 
   useEffect(() => {
-    if (!userLoading && user && (!user.school_name || !user.grade)) {
+    if (!userLoading && user && (!user.school_name || !user.grade || !user.class_section)) {
       navigate(createPageUrl("Onboarding"));
     }
   }, [user, userLoading, navigate]);
@@ -45,7 +46,7 @@ export default function Dashboard() {
     );
   }
 
-  if (!user || !user.school_name || !user.grade) {
+  if (!user || !user.school_name || !user.grade || !user.class_section) {
     return null;
   }
 

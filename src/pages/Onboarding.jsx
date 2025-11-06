@@ -3,15 +3,28 @@ import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { GraduationCap, School, Award, Loader2 } from "lucide-react";
+import { GraduationCap, School, Award, Loader2, Users } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Onboarding() {
   const [schoolName, setSchoolName] = useState("");
   const [grade, setGrade] = useState("");
+  const [classSection, setClassSection] = useState("");
+
+  const heidelbergSchools = [
+    "Heidelberg College",
+    "Bunsengymnasium Heidelberg",
+    "Helmholtz-Gymnasium Heidelberg",
+    "Kurfürst-Friedrich-Gymnasium Heidelberg",
+    "Englisches Institut Heidelberg",
+    "Geschwister-Scholl-Schule Heidelberg",
+    "Marie-Baum-Schule Heidelberg",
+    "Friedrich-Ebert-Gymnasium Heidelberg",
+    "St. Raphael Gymnasium Heidelberg",
+    "Elisabeth-von-Thadden-Schule Heidelberg"
+  ];
 
   const updateMutation = useMutation({
     mutationFn: async (data) => {
@@ -26,7 +39,7 @@ export default function Onboarding() {
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    if (!schoolName || !grade) {
+    if (!schoolName || !grade || !classSection) {
       toast.error("Please fill in all fields");
       return;
     }
@@ -34,6 +47,7 @@ export default function Onboarding() {
     updateMutation.mutate({
       school_name: schoolName,
       grade: grade,
+      class_section: classSection,
     });
   };
 
@@ -65,14 +79,18 @@ export default function Onboarding() {
                 <School className="w-5 h-5 text-indigo-600" />
                 School Name
               </Label>
-              <Input
-                id="school"
-                value={schoolName}
-                onChange={(e) => setSchoolName(e.target.value)}
-                placeholder="Enter your school name"
-                className="h-14 text-lg border-2"
-                required
-              />
+              <Select value={schoolName} onValueChange={setSchoolName} required>
+                <SelectTrigger className="h-14 text-lg border-2">
+                  <SelectValue placeholder="Select your school" />
+                </SelectTrigger>
+                <SelectContent>
+                  {heidelbergSchools.map((school) => (
+                    <SelectItem key={school} value={school}>
+                      {school}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-3">
@@ -97,9 +115,28 @@ export default function Onboarding() {
               </Select>
             </div>
 
+            <div className="space-y-3">
+              <Label htmlFor="class" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                <Users className="w-5 h-5 text-indigo-600" />
+                Class Section
+              </Label>
+              <Select value={classSection} onValueChange={setClassSection} required>
+                <SelectTrigger className="h-14 text-lg border-2">
+                  <SelectValue placeholder="Select your class" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="A">Class A</SelectItem>
+                  <SelectItem value="B">Class B</SelectItem>
+                  <SelectItem value="C">Class C</SelectItem>
+                  <SelectItem value="D">Class D</SelectItem>
+                  <SelectItem value="E">Class E</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
             <Button
               type="submit"
-              disabled={!schoolName || !grade || updateMutation.isPending}
+              disabled={!schoolName || !grade || !classSection || updateMutation.isPending}
               className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-xl hover:shadow-2xl transition-all"
             >
               {updateMutation.isPending ? (
