@@ -33,9 +33,7 @@ export default function Layout({ children }) {
 
   const handleLogout = async () => {
     if (confirm('Are you sure you want to logout?')) {
-      // In a real application, you would also call an API to invalidate the session
-      // e.g., await base44.auth.logout();
-      window.location.href = createPageUrl("Onboarding");
+      await base44.auth.logout(createPageUrl("Onboarding"));
     }
   };
 
