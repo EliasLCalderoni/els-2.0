@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
@@ -6,16 +5,36 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Input } from "@/components/ui/input"; // Added Input import
-import { GraduationCap, School, Award, Loader2, Users } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { GraduationCap, School, Award, Loader2, Users, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Onboarding() {
   const [schoolName, setSchoolName] = useState("");
   const [grade, setGrade] = useState("");
   const [classSection, setClassSection] = useState("");
+  const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
 
-  // Removed heidelbergSchools array as it's no longer used for a select dropdown
+  const heidelbergSchools = [
+    "Heidelberg College",
+    "Bunsengymnasium Heidelberg",
+    "Helmholtz-Gymnasium Heidelberg",
+    "Kurfürst-Friedrich-Gymnasium Heidelberg",
+    "Englisches Institut Heidelberg",
+    "Geschwister-Scholl-Schule Heidelberg",
+    "Marie-Baum-Schule Heidelberg",
+    "Friedrich-Ebert-Gymnasium Heidelberg",
+    "St. Raphael Gymnasium Heidelberg",
+    "Elisabeth-von-Thadden-Schule Heidelberg",
+    "Waldorf School Heidelberg",
+    "Internationale Gesamtschule Heidelberg",
+    "Johannes-Kepler-Realschule Heidelberg",
+    "Willy-Hellpach-Schule Heidelberg"
+  ];
+
+  const filteredSchools = heidelbergSchools.filter(school =>
+    school.toLowerCase().includes(schoolName.toLowerCase())
+  );
 
   const updateMutation = useMutation({
     mutationFn: async (data) => {
@@ -40,6 +59,11 @@ export default function Onboarding() {
       grade: grade,
       class_section: classSection,
     });
+  };
+
+  const handleSchoolSelect = (school) => {
+    setSchoolName(school);
+    setShowSchoolDropdown(false);
   };
 
   return (
@@ -70,16 +94,42 @@ export default function Onboarding() {
                 <School className="w-5 h-5 text-indigo-600" />
                 School Name
               </Label>
-              <Input
-                id="school"
-                value={schoolName}
-                onChange={(e) => setSchoolName(e.target.value)}
-                placeholder="Enter your school name"
-                className="h-14 text-lg border-2"
-                required
-              />
+              <div className="relative">
+                <div className="relative">
+                  <Input
+                    id="school"
+                    value={schoolName}
+                    onChange={(e) => {
+                      setSchoolName(e.target.value);
+                      setShowSchoolDropdown(true);
+                    }}
+                    onFocus={() => setShowSchoolDropdown(true)}
+                    placeholder="Type or select your school"
+                    className="h-14 text-lg border-2 pr-10"
+                    required
+                  />
+                  <ChevronDown 
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"
+                  />
+                </div>
+                
+                {showSchoolDropdown && filteredSchools.length > 0 && (
+                  <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
+                    {filteredSchools.map((school) => (
+                      <button
+                        key={school}
+                        type="button"
+                        onClick={() => handleSchoolSelect(school)}
+                        className="w-full px-4 py-3 text-left hover:bg-indigo-50 transition-colors border-b border-gray-100 last:border-b-0"
+                      >
+                        <span className="text-gray-900">{school}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               <p className="text-xs text-gray-500">
-                Examples: Heidelberg College, Bunsengymnasium, Waldorf School Heidelberg, etc.
+                Start typing to filter schools in Heidelberg area
               </p>
             </div>
 
