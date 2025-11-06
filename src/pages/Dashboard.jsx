@@ -26,7 +26,7 @@ export default function Dashboard() {
   }, [user, userLoading, error, navigate]);
 
   useEffect(() => {
-    if (!userLoading && user && (!user.school_name || !user.grade || !user.class_section)) {
+    if (!userLoading && user && (!user.school_name || !user.grade || !user.class_section || !user.is_verified)) {
       navigate(createPageUrl("Onboarding"));
     }
   }, [user, userLoading, navigate]);
@@ -46,7 +46,7 @@ export default function Dashboard() {
     );
   }
 
-  if (!user || !user.school_name || !user.grade || !user.class_section) {
+  if (!user || !user.school_name || !user.grade || !user.class_section || !user.is_verified) {
     return null;
   }
 

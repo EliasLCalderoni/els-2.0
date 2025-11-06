@@ -1,19 +1,30 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { GraduationCap, School, Award, Loader2, Users, ChevronDown } from "lucide-react";
+import { GraduationCap, School, Award, Loader2, Users, ChevronDown, Mail, Lock, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Onboarding() {
+  const [step, setStep] = useState(1);
+  const [verificationCode, setVerificationCode] = useState("");
+  const [enteredCode, setEnteredCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [grade, setGrade] = useState("");
   const [classSection, setClassSection] = useState("");
   const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
+  const [sendingCode, setSendingCode] = useState(false);
+
+  const { data: user } = useQuery({
+    queryKey: ['currentUser'],
+    queryFn: () => base44.auth.me(),
+  });
 
   const heidelbergSchools = [
     "Heidelberg College",
@@ -46,7 +57,57 @@ export default function Onboarding() {
     },
   });
 
-  const handleSubmit = (e) => {
+  // Generate and send verification code
+  const sendVerificationCode = async () => {
+    setSendingCode(true);
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    setVerificationCode(code);
+
+    try {
+      await base44.integrations.Core.SendEmail({
+        to: user?.email,
+        subject: "EduFlow - Email Verification Code",
+        body: `Hello ${user?.full_name},\n\nYour verification code for EduFlow is: ${code}\n\nThis code will be valid for this session.\n\nBest regards,\nEduFlow Team`
+      });
+      
+      await base44.auth.updateMe({ verification_code: code });
+      toast.success("Verification code sent to your email!");
+    } catch (error) {
+      toast.error("Failed to send verification code");
+    } finally {
+      setSendingCode(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user?.email && step === 1 && !verificationCode) {
+      sendVerificationCode();
+    }
+  }, [user, step]);
+
+  const handleVerifyCode = () => {
+    if (enteredCode === verificationCode) {
+      toast.success("Email verified successfully!");
+      setStep(2);
+    } else {
+      toast.error("Invalid verification code");
+    }
+  };
+
+  const handleSetPassword = () => {
+    if (password.length < 8) {
+      toast.error("Password must be at least 8 characters");
+      return;
+    }
+    if (password !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    setStep(3);
+    toast.success("Password set successfully!");
+  };
+
+  const handleFinalSubmit = (e) => {
     e.preventDefault();
     
     if (!schoolName || !grade || !classSection) {
@@ -58,6 +119,9 @@ export default function Onboarding() {
       school_name: schoolName,
       grade: grade,
       class_section: classSection,
+      is_verified: true,
+      app_password: password,
+      verification_code: ""
     });
   };
 
@@ -82,122 +146,230 @@ export default function Onboarding() {
               Welcome to EduFlow
             </CardTitle>
             <p className="text-gray-600 mt-2 text-lg">
-              Let's set up your account
+              {step === 1 && "Verify your email"}
+              {step === 2 && "Set up your password"}
+              {step === 3 && "Complete your profile"}
             </p>
+          </div>
+
+          {/* Step Indicator */}
+          <div className="flex justify-center gap-2">
+            {[1, 2, 3].map((s) => (
+              <div
+                key={s}
+                className={`w-2 h-2 rounded-full transition-all ${
+                  s === step ? 'bg-indigo-600 w-8' : s < step ? 'bg-green-500' : 'bg-gray-300'
+                }`}
+              />
+            ))}
           </div>
         </CardHeader>
 
         <CardContent className="space-y-8 p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-3">
-              <Label htmlFor="school" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <School className="w-5 h-5 text-indigo-600" />
-                School Name
-              </Label>
-              <div className="relative">
-                <div className="relative">
-                  <Input
-                    id="school"
-                    value={schoolName}
-                    onChange={(e) => {
-                      setSchoolName(e.target.value);
-                      setShowSchoolDropdown(true);
-                    }}
-                    onFocus={() => setShowSchoolDropdown(true)}
-                    placeholder="Type or select your school"
-                    className="h-14 text-lg border-2 pr-10"
-                    required
-                  />
-                  <ChevronDown 
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"
-                  />
-                </div>
-                
-                {showSchoolDropdown && filteredSchools.length > 0 && (
-                  <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
-                    {filteredSchools.map((school) => (
-                      <button
-                        key={school}
-                        type="button"
-                        onClick={() => handleSchoolSelect(school)}
-                        className="w-full px-4 py-3 text-left hover:bg-indigo-50 transition-colors border-b border-gray-100 last:border-b-0"
-                      >
-                        <span className="text-gray-900">{school}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
+          {/* Step 1: Email Verification */}
+          {step === 1 && (
+            <div className="space-y-6">
+              <div className="text-center space-y-2">
+                <Mail className="w-12 h-12 text-indigo-600 mx-auto" />
+                <p className="text-gray-600">
+                  We've sent a 6-digit code to<br />
+                  <span className="font-semibold text-gray-900">{user?.email}</span>
+                </p>
               </div>
-              <p className="text-xs text-gray-500">
-                Start typing to filter schools in Heidelberg area
-              </p>
+
+              <div className="space-y-3">
+                <Label htmlFor="code" className="text-lg font-semibold text-gray-900">
+                  Verification Code
+                </Label>
+                <Input
+                  id="code"
+                  type="text"
+                  maxLength={6}
+                  value={enteredCode}
+                  onChange={(e) => setEnteredCode(e.target.value)}
+                  placeholder="000000"
+                  className="h-14 text-lg text-center tracking-widest"
+                />
+              </div>
+
+              <Button
+                onClick={handleVerifyCode}
+                disabled={enteredCode.length !== 6}
+                className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+              >
+                Verify Email
+              </Button>
+
+              <Button
+                variant="ghost"
+                onClick={sendVerificationCode}
+                disabled={sendingCode}
+                className="w-full"
+              >
+                {sendingCode ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Sending...
+                  </>
+                ) : (
+                  "Resend Code"
+                )}
+              </Button>
             </div>
+          )}
 
-            <div className="space-y-3">
-              <Label htmlFor="grade" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Award className="w-5 h-5 text-indigo-600" />
-                Grade Level
-              </Label>
-              <Select value={grade} onValueChange={setGrade} required>
-                <SelectTrigger className="h-14 text-lg border-2">
-                  <SelectValue placeholder="Select your grade" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="5">Grade 5</SelectItem>
-                  <SelectItem value="6">Grade 6</SelectItem>
-                  <SelectItem value="7">Grade 7</SelectItem>
-                  <SelectItem value="8">Grade 8</SelectItem>
-                  <SelectItem value="9">Grade 9</SelectItem>
-                  <SelectItem value="10">Grade 10</SelectItem>
-                  <SelectItem value="11">Grade 11</SelectItem>
-                  <SelectItem value="12">Grade 12</SelectItem>
-                </SelectContent>
-              </Select>
+          {/* Step 2: Set Password */}
+          {step === 2 && (
+            <div className="space-y-6">
+              <div className="text-center space-y-2">
+                <Lock className="w-12 h-12 text-indigo-600 mx-auto" />
+                <p className="text-gray-600">
+                  Create a secure password for your account
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="password" className="text-lg font-semibold text-gray-900">
+                  Password
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 8 characters"
+                  className="h-14 text-lg"
+                />
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="confirmPassword" className="text-lg font-semibold text-gray-900">
+                  Confirm Password
+                </Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter your password"
+                  className="h-14 text-lg"
+                />
+              </div>
+
+              <Button
+                onClick={handleSetPassword}
+                disabled={!password || !confirmPassword}
+                className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+              >
+                Continue
+              </Button>
             </div>
+          )}
 
-            <div className="space-y-3">
-              <Label htmlFor="class" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                <Users className="w-5 h-5 text-indigo-600" />
-                Class Section
-              </Label>
-              <Select value={classSection} onValueChange={setClassSection} required>
-                <SelectTrigger className="h-14 text-lg border-2">
-                  <SelectValue placeholder="Select your class" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="A">Class A</SelectItem>
-                  <SelectItem value="B">Class B</SelectItem>
-                  <SelectItem value="C">Class C</SelectItem>
-                  <SelectItem value="D">Class D</SelectItem>
-                  <SelectItem value="E">Class E</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          {/* Step 3: School Details */}
+          {step === 3 && (
+            <form onSubmit={handleFinalSubmit} className="space-y-6">
+              <div className="space-y-3">
+                <Label htmlFor="school" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <School className="w-5 h-5 text-indigo-600" />
+                  School Name
+                </Label>
+                <div className="relative">
+                  <div className="relative">
+                    <Input
+                      id="school"
+                      value={schoolName}
+                      onChange={(e) => {
+                        setSchoolName(e.target.value);
+                        setShowSchoolDropdown(true);
+                      }}
+                      onFocus={() => setShowSchoolDropdown(true)}
+                      placeholder="Type or select your school"
+                      className="h-14 text-lg border-2 pr-10"
+                      required
+                    />
+                    <ChevronDown 
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"
+                    />
+                  </div>
+                  
+                  {showSchoolDropdown && filteredSchools.length > 0 && (
+                    <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
+                      {filteredSchools.map((school) => (
+                        <button
+                          key={school}
+                          type="button"
+                          onClick={() => handleSchoolSelect(school)}
+                          className="w-full px-4 py-3 text-left hover:bg-indigo-50 transition-colors border-b border-gray-100 last:border-b-0"
+                        >
+                          <span className="text-gray-900">{school}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
 
-            <Button
-              type="submit"
-              disabled={!schoolName || !grade || !classSection || updateMutation.isPending}
-              className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-xl hover:shadow-2xl transition-all"
-            >
-              {updateMutation.isPending ? (
-                <>
-                  <Loader2 className="w-6 h-6 mr-2 animate-spin" />
-                  Setting up...
-                </>
-              ) : (
-                <>
-                  <GraduationCap className="w-6 h-6 mr-2" />
-                  Get Started
-                </>
-              )}
-            </Button>
-          </form>
+              <div className="space-y-3">
+                <Label htmlFor="grade" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-indigo-600" />
+                  Grade Level
+                </Label>
+                <Select value={grade} onValueChange={setGrade} required>
+                  <SelectTrigger className="h-14 text-lg border-2">
+                    <SelectValue placeholder="Select your grade" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">Grade 5</SelectItem>
+                    <SelectItem value="6">Grade 6</SelectItem>
+                    <SelectItem value="7">Grade 7</SelectItem>
+                    <SelectItem value="8">Grade 8</SelectItem>
+                    <SelectItem value="9">Grade 9</SelectItem>
+                    <SelectItem value="10">Grade 10</SelectItem>
+                    <SelectItem value="11">Grade 11</SelectItem>
+                    <SelectItem value="12">Grade 12</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-          <div className="text-center">
-            <p className="text-sm text-gray-500">
-              Your information is private to your school
-            </p>
-          </div>
+              <div className="space-y-3">
+                <Label htmlFor="class" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                  <Users className="w-5 h-5 text-indigo-600" />
+                  Class Section
+                </Label>
+                <Select value={classSection} onValueChange={setClassSection} required>
+                  <SelectTrigger className="h-14 text-lg border-2">
+                    <SelectValue placeholder="Select your class" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="A">Class A</SelectItem>
+                    <SelectItem value="B">Class B</SelectItem>
+                    <SelectItem value="C">Class C</SelectItem>
+                    <SelectItem value="D">Class D</SelectItem>
+                    <SelectItem value="E">Class E</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Button
+                type="submit"
+                disabled={!schoolName || !grade || !classSection || updateMutation.isPending}
+                className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-xl hover:shadow-2xl transition-all"
+              >
+                {updateMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-6 h-6 mr-2 animate-spin" />
+                    Setting up...
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="w-6 h-6 mr-2" />
+                    Complete Setup
+                  </>
+                )}
+              </Button>
+            </form>
+          )}
         </CardContent>
       </Card>
     </div>
