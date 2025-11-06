@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
@@ -5,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input"; // Added Input import
 import { GraduationCap, School, Award, Loader2, Users } from "lucide-react";
 import { toast } from "sonner";
 
@@ -13,18 +15,7 @@ export default function Onboarding() {
   const [grade, setGrade] = useState("");
   const [classSection, setClassSection] = useState("");
 
-  const heidelbergSchools = [
-    "Heidelberg College",
-    "Bunsengymnasium Heidelberg",
-    "Helmholtz-Gymnasium Heidelberg",
-    "Kurfürst-Friedrich-Gymnasium Heidelberg",
-    "Englisches Institut Heidelberg",
-    "Geschwister-Scholl-Schule Heidelberg",
-    "Marie-Baum-Schule Heidelberg",
-    "Friedrich-Ebert-Gymnasium Heidelberg",
-    "St. Raphael Gymnasium Heidelberg",
-    "Elisabeth-von-Thadden-Schule Heidelberg"
-  ];
+  // Removed heidelbergSchools array as it's no longer used for a select dropdown
 
   const updateMutation = useMutation({
     mutationFn: async (data) => {
@@ -79,18 +70,17 @@ export default function Onboarding() {
                 <School className="w-5 h-5 text-indigo-600" />
                 School Name
               </Label>
-              <Select value={schoolName} onValueChange={setSchoolName} required>
-                <SelectTrigger className="h-14 text-lg border-2">
-                  <SelectValue placeholder="Select your school" />
-                </SelectTrigger>
-                <SelectContent>
-                  {heidelbergSchools.map((school) => (
-                    <SelectItem key={school} value={school}>
-                      {school}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Input
+                id="school"
+                value={schoolName}
+                onChange={(e) => setSchoolName(e.target.value)}
+                placeholder="Enter your school name"
+                className="h-14 text-lg border-2"
+                required
+              />
+              <p className="text-xs text-gray-500">
+                Examples: Heidelberg College, Bunsengymnasium, Waldorf School Heidelberg, etc.
+              </p>
             </div>
 
             <div className="space-y-3">
