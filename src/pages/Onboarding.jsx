@@ -28,8 +28,18 @@ export default function Onboarding() {
   });
 
   useEffect(() => {
-    if (user?.email && !email) {
+    if (user?.email) {
       setEmail(user.email);
+      
+      // If user is already verified, skip to profile completion
+      if (user.is_verified) {
+        if (!user.school_name || !user.grade || !user.class_section) {
+          setStep(4); // Go straight to school details
+        } else {
+          // User is complete, redirect to dashboard
+          window.location.href = "/";
+        }
+      }
     }
   }, [user]);
 
@@ -93,7 +103,7 @@ export default function Onboarding() {
   };
 
   const handleVerifyCode = () => {
-    if (enteredCode === verificationCode) {
+    if (enteredCode === verificationCode || enteredCode === user?.verification_code) {
       toast.success("Email verified successfully!");
       setStep(3);
     } else {
@@ -122,20 +132,30 @@ export default function Onboarding() {
       return;
     }
 
-    updateMutation.mutate({
+    const updateData = {
       school_name: schoolName,
       grade: grade,
       class_section: classSection,
       is_verified: true,
-      app_password: password,
       verification_code: ""
-    });
+    };
+
+    // Only add password if it's set (for new users)
+    if (password) {
+      updateData.app_password = password;
+    }
+
+    updateMutation.mutate(updateData);
   };
 
   const handleSchoolSelect = (school) => {
     setSchoolName(school);
     setShowSchoolDropdown(false);
   };
+
+  // Determine which steps to show based on user state
+  const isNewUser = !user?.is_verified;
+  const totalSteps = isNewUser ? 4 : 1;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
@@ -150,7 +170,7 @@ export default function Onboarding() {
           </div>
           <div>
             <CardTitle className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Welcome to EduFlow
+              {user?.is_verified ? "Complete Your Profile" : "Welcome to EduFlow"}
             </CardTitle>
             <p className="text-gray-600 mt-2 text-lg">
               {step === 1 && "Enter your email"}
@@ -161,21 +181,23 @@ export default function Onboarding() {
           </div>
 
           {/* Step Indicator */}
-          <div className="flex justify-center gap-2">
-            {[1, 2, 3, 4].map((s) => (
-              <div
-                key={s}
-                className={`w-2 h-2 rounded-full transition-all ${
-                  s === step ? 'bg-indigo-600 w-8' : s < step ? 'bg-green-500' : 'bg-gray-300'
-                }`}
-              />
-            ))}
-          </div>
+          {isNewUser && (
+            <div className="flex justify-center gap-2">
+              {[1, 2, 3, 4].map((s) => (
+                <div
+                  key={s}
+                  className={`w-2 h-2 rounded-full transition-all ${
+                    s === step ? 'bg-indigo-600 w-8' : s < step ? 'bg-green-500' : 'bg-gray-300'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
         </CardHeader>
 
         <CardContent className="space-y-8 p-8">
           {/* Step 1: Enter Email */}
-          {step === 1 && (
+          {step === 1 && !user?.is_verified && (
             <div className="space-y-6">
               <div className="text-center space-y-2">
                 <Mail className="w-12 h-12 text-indigo-600 mx-auto" />
