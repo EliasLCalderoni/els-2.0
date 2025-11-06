@@ -18,13 +18,18 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
-export default function Layout({ children }) {
+export default function Layout({ children, currentPageName }) {
   const location = useLocation();
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
+
+  // Don't show sidebar on Onboarding page
+  if (currentPageName === "Onboarding") {
+    return <>{children}</>;
+  }
 
   const navigationItems = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },

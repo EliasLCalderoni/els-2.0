@@ -74,7 +74,7 @@ export default function Onboarding() {
     },
   });
 
-  // Login function - check if email and password match current user
+  // Login function - check if user exists and credentials match
   const handleLogin = async () => {
     if (!email || !password) {
       toast.error("Please enter email and password");
@@ -83,18 +83,38 @@ export default function Onboarding() {
 
     setLoggingIn(true);
     try {
-      // Get current user
-      const currentUser = await base44.auth.me();
+      // Check if user with this email exists in the system
+      const users = await base44.entities.User.list();
+      const userAccount = users.find(u => u.email === email && u.is_verified);
       
-      // Check if credentials match
-      if (currentUser.email === email && currentUser.app_password === password && currentUser.is_verified) {
-        // Login successful - redirect to dashboard
-        window.location.href = "/";
-      } else {
-        toast.error("Invalid email or password");
+      if (!userAccount) {
+        toast.error("No account found with this email. Please sign up first.");
+        setLoggingIn(false);
+        return;
       }
+
+      // Check if password matches
+      if (userAccount.app_password !== password) {
+        toast.error("Invalid password");
+        setLoggingIn(false);
+        return;
+      }
+
+      // Get current session user (this user object is usually an anonymous one before login)
+      // We need to update *it* with the details of the found user.
+      await base44.auth.updateMe({ 
+        email: email,
+        school_name: userAccount.school_name,
+        grade: userAccount.grade,
+        class_section: userAccount.class_section,
+        is_verified: true,
+        app_password: userAccount.app_password
+      });
+      
+      // Login successful - redirect to dashboard
+      window.location.href = "/";
     } catch (error) {
-      toast.error("Login failed - please check your credentials");
+      toast.error("Login failed - please try again");
     } finally {
       setLoggingIn(false);
     }
