@@ -43,7 +43,7 @@ export default function Onboarding() {
     if (user?.is_verified && user?.app_password && (!user?.school_name || !user?.grade || !user?.class_section)) {
       setStep(4);
     }
-  }, [user]); // Removed 'email' from dependencies as per the change request.
+  }, [user, email]); // Added email to dependencies to avoid lint warning and ensure update
 
   const heidelbergSchools = [
     "Heidelberg College",
