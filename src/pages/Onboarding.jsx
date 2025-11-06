@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -7,41 +6,41 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { GraduationCap, School, Award, Loader2, Users, ChevronDown, Mail, Lock, CheckCircle } from "lucide-react";
+import { GraduationCap, School, Award, Loader2, Users, ChevronDown, Mail, Lock, CheckCircle, LogIn, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Onboarding() {
+  const [mode, setMode] = useState(null); // 'login' or 'signup'
   const [step, setStep] = useState(1);
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
   const [enteredCode, setEnteredCode] = useState("");
-  const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [schoolName, setSchoolName] = useState("");
   const [grade, setGrade] = useState("");
   const [classSection, setClassSection] = useState("");
   const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
+  const [loggingIn, setLoggingIn] = useState(false);
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
 
-  // Only pre-fill school info when user enters email and we detect they're in the system
-  // Don't auto-redirect or auto-fill email
+  // Pre-fill school info when they reach step 4 in signup
   useEffect(() => {
-    // Pre-fill school info if user has it when they reach step 4
-    if (step === 4 && user?.school_name && !schoolName) {
+    if (mode === 'signup' && step === 4 && user?.school_name && !schoolName) {
       setSchoolName(user.school_name);
     }
-    if (step === 4 && user?.grade && !grade) {
+    if (mode === 'signup' && step === 4 && user?.grade && !grade) {
       setGrade(user.grade);
     }
-    if (step === 4 && user?.class_section && !classSection) {
+    if (mode === 'signup' && step === 4 && user?.class_section && !classSection) {
       setClassSection(user.class_section);
     }
-  }, [step, user, schoolName, grade, classSection]);
+  }, [mode, step, user, schoolName, grade, classSection]);
 
   const heidelbergSchools = [
     "Heidelberg College",
@@ -74,7 +73,38 @@ export default function Onboarding() {
     },
   });
 
-  // Send verification code
+  // Login function - check if email and password match
+  const handleLogin = async () => {
+    if (!email || !password) {
+      toast.error("Please enter email and password");
+      return;
+    }
+
+    setLoggingIn(true);
+    try {
+      // Update the user with email to link the session
+      await base44.auth.updateMe({ login_email: email });
+      
+      // Fetch all users to find matching credentials
+      const users = await base44.entities.User.list();
+      const matchingUser = users.find(u => 
+        u.email === email && u.app_password === password && u.is_verified
+      );
+
+      if (matchingUser) {
+        // Login successful - redirect to dashboard
+        window.location.href = "/";
+      } else {
+        toast.error("Invalid email or password");
+      }
+    } catch (error) {
+      toast.error("Login failed");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  // Send verification code for signup
   const sendVerificationCode = async () => {
     if (!email || !email.includes('@')) {
       toast.error("Please enter a valid email");
@@ -94,13 +124,7 @@ export default function Onboarding() {
       
       await base44.auth.updateMe({ verification_code: code });
       toast.success("Verification code sent to your email!");
-      
-      // If user is verified and has password, skip to school selection
-      if (user?.is_verified && user?.app_password) {
-        setStep(4);
-      } else {
-        setStep(2);
-      }
+      setStep(2);
     } catch (error) {
       toast.error("Failed to send verification code");
     } finally {
@@ -138,24 +162,14 @@ export default function Onboarding() {
       return;
     }
 
-    // If user is already verified and has password, only update school info
-    if (user?.is_verified && user?.app_password) {
-      updateMutation.mutate({
-        school_name: schoolName,
-        grade: grade,
-        class_section: classSection,
-      });
-    } else {
-      // First time setup - set everything including verification
-      updateMutation.mutate({
-        school_name: schoolName,
-        grade: grade,
-        class_section: classSection,
-        is_verified: true,
-        app_password: password,
-        verification_code: ""
-      });
-    }
+    updateMutation.mutate({
+      school_name: schoolName,
+      grade: grade,
+      class_section: classSection,
+      is_verified: true,
+      app_password: password,
+      verification_code: ""
+    });
   };
 
   const handleSchoolSelect = (school) => {
@@ -163,9 +177,144 @@ export default function Onboarding() {
     setShowSchoolDropdown(false);
   };
 
-  // Calculate total steps - always show all 4 steps indicator initially, but adjust based on verified status
+  // Mode selection screen
+  if (!mode) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -translate-y-48 translate-x-48 blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full translate-y-48 -translate-x-48 blur-3xl" />
+
+        <Card className="relative w-full max-w-md border-0 shadow-2xl bg-white/95 backdrop-blur">
+          <CardHeader className="text-center space-y-4 pb-8">
+            <div className="w-20 h-20 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-3xl flex items-center justify-center mx-auto shadow-lg">
+              <GraduationCap className="w-12 h-12 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                Welcome to ELS
+              </CardTitle>
+              <p className="text-sm text-gray-500 mt-1">Elevated Learning System</p>
+              <p className="text-gray-600 mt-2 text-lg">
+                Get started with your account
+              </p>
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-4 p-8">
+            <Button
+              onClick={() => setMode('login')}
+              className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+            >
+              <LogIn className="w-6 h-6 mr-2" />
+              Login
+            </Button>
+
+            <Button
+              onClick={() => setMode('signup')}
+              variant="outline"
+              className="w-full h-16 text-lg font-semibold border-2"
+            >
+              <UserPlus className="w-6 h-6 mr-2" />
+              Sign Up
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Login screen
+  if (mode === 'login') {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -translate-y-48 translate-x-48 blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full translate-y-48 -translate-x-48 blur-3xl" />
+
+        <Card className="relative w-full max-w-md border-0 shadow-2xl bg-white/95 backdrop-blur">
+          <CardHeader className="text-center space-y-4 pb-8">
+            <div className="w-20 h-20 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-3xl flex items-center justify-center mx-auto shadow-lg">
+              <GraduationCap className="w-12 h-12 text-white" />
+            </div>
+            <div>
+              <CardTitle className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                Welcome Back
+              </CardTitle>
+              <p className="text-sm text-gray-500 mt-1">Elevated Learning System</p>
+              <p className="text-gray-600 mt-2 text-lg">
+                Login to your account
+              </p>
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-6 p-8">
+            <div className="space-y-3">
+              <Label htmlFor="email" className="text-lg font-semibold text-gray-900">
+                Email Address
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="your.email@example.com"
+                className="h-14 text-lg"
+              />
+            </div>
+
+            <div className="space-y-3">
+              <Label htmlFor="password" className="text-lg font-semibold text-gray-900">
+                Password
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="h-14 text-lg"
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    handleLogin();
+                  }
+                }}
+              />
+            </div>
+
+            <Button
+              onClick={handleLogin}
+              disabled={!email || !password || loggingIn}
+              className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+            >
+              {loggingIn ? (
+                <>
+                  <Loader2 className="w-6 h-6 mr-2 animate-spin" />
+                  Logging in...
+                </>
+              ) : (
+                <>
+                  <LogIn className="w-6 h-6 mr-2" />
+                  Login
+                </>
+              )}
+            </Button>
+
+            <Button
+              variant="ghost"
+              onClick={() => setMode(null)}
+              className="w-full"
+            >
+              Back to Start
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Signup flow
   const totalSteps = 4;
-  const currentStepDisplay = step;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
@@ -179,15 +328,15 @@ export default function Onboarding() {
             <GraduationCap className="w-12 h-12 text-white" />
           </div>
           <div>
-            <CardTitle className="4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-              Welcome to ELS
+            <CardTitle className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+              Create Account
             </CardTitle>
             <p className="text-sm text-gray-500 mt-1">Elevated Learning System</p>
             <p className="text-gray-600 mt-2 text-lg">
               {step === 1 && "Enter your email"}
               {step === 2 && "Verify your email"}
               {step === 3 && "Set up your password"}
-              {step === 4 && "Confirm your class details"}
+              {step === 4 && "Complete your profile"}
             </p>
           </div>
 
@@ -197,7 +346,7 @@ export default function Onboarding() {
               <div
                 key={i}
                 className={`w-2 h-2 rounded-full transition-all ${
-                  i + 1 === currentStepDisplay ? 'bg-indigo-600 w-8' : i + 1 < currentStepDisplay ? 'bg-green-500' : 'bg-gray-300'
+                  i + 1 === step ? 'bg-indigo-600 w-8' : i + 1 < step ? 'bg-green-500' : 'bg-gray-300'
                 }`}
               />
             ))}
@@ -242,6 +391,14 @@ export default function Onboarding() {
                 ) : (
                   "Continue"
                 )}
+              </Button>
+
+              <Button
+                variant="ghost"
+                onClick={() => setMode(null)}
+                className="w-full"
+              >
+                Back to Start
               </Button>
             </div>
           )}
@@ -344,14 +501,6 @@ export default function Onboarding() {
           {/* Step 4: School Details */}
           {step === 4 && (
             <form onSubmit={handleFinalSubmit} className="space-y-6">
-              {user?.is_verified && user?.school_name && (
-                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-sm text-blue-800">
-                    ✓ Your information has been pre-filled. Please confirm or update your details below.
-                  </p>
-                </div>
-              )}
-
               <div className="space-y-3">
                 <Label htmlFor="school" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <School className="w-5 h-5 text-indigo-600" />
@@ -421,7 +570,7 @@ export default function Onboarding() {
                   Class Section
                 </Label>
                 <Select value={classSection} onValueChange={setClassSection} required>
-                  <SelectTrigger className="h-1-4 text-lg border-2">
+                  <SelectTrigger className="h-14 text-lg border-2">
                     <SelectValue placeholder="Select your class" />
                   </SelectTrigger>
                   <SelectContent>
