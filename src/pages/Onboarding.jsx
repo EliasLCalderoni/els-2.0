@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 export default function Onboarding() {
   const [step, setStep] = useState(1);
+  const [email, setEmail] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
   const [enteredCode, setEnteredCode] = useState("");
   const [password, setPassword] = useState("");
@@ -25,6 +26,12 @@ export default function Onboarding() {
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
+
+  useEffect(() => {
+    if (user?.email && !email) {
+      setEmail(user.email);
+    }
+  }, [user]);
 
   const heidelbergSchools = [
     "Heidelberg College",
@@ -57,21 +64,27 @@ export default function Onboarding() {
     },
   });
 
-  // Generate and send verification code
+  // Send verification code
   const sendVerificationCode = async () => {
+    if (!email || !email.includes('@')) {
+      toast.error("Please enter a valid email");
+      return;
+    }
+
     setSendingCode(true);
     const code = Math.floor(100000 + Math.random() * 900000).toString();
     setVerificationCode(code);
 
     try {
       await base44.integrations.Core.SendEmail({
-        to: user?.email,
+        to: email,
         subject: "EduFlow - Email Verification Code",
-        body: `Hello ${user?.full_name},\n\nYour verification code for EduFlow is: ${code}\n\nThis code will be valid for this session.\n\nBest regards,\nEduFlow Team`
+        body: `Hello,\n\nYour verification code for EduFlow is: ${code}\n\nThis code will be valid for this session.\n\nBest regards,\nEduFlow Team`
       });
       
       await base44.auth.updateMe({ verification_code: code });
       toast.success("Verification code sent to your email!");
+      setStep(2);
     } catch (error) {
       toast.error("Failed to send verification code");
     } finally {
@@ -79,16 +92,10 @@ export default function Onboarding() {
     }
   };
 
-  useEffect(() => {
-    if (user?.email && step === 1 && !verificationCode) {
-      sendVerificationCode();
-    }
-  }, [user, step]);
-
   const handleVerifyCode = () => {
     if (enteredCode === verificationCode) {
       toast.success("Email verified successfully!");
-      setStep(2);
+      setStep(3);
     } else {
       toast.error("Invalid verification code");
     }
@@ -103,7 +110,7 @@ export default function Onboarding() {
       toast.error("Passwords do not match");
       return;
     }
-    setStep(3);
+    setStep(4);
     toast.success("Password set successfully!");
   };
 
@@ -146,15 +153,16 @@ export default function Onboarding() {
               Welcome to EduFlow
             </CardTitle>
             <p className="text-gray-600 mt-2 text-lg">
-              {step === 1 && "Verify your email"}
-              {step === 2 && "Set up your password"}
-              {step === 3 && "Complete your profile"}
+              {step === 1 && "Enter your email"}
+              {step === 2 && "Verify your email"}
+              {step === 3 && "Set up your password"}
+              {step === 4 && "Complete your profile"}
             </p>
           </div>
 
           {/* Step Indicator */}
           <div className="flex justify-center gap-2">
-            {[1, 2, 3].map((s) => (
+            {[1, 2, 3, 4].map((s) => (
               <div
                 key={s}
                 className={`w-2 h-2 rounded-full transition-all ${
@@ -166,14 +174,55 @@ export default function Onboarding() {
         </CardHeader>
 
         <CardContent className="space-y-8 p-8">
-          {/* Step 1: Email Verification */}
+          {/* Step 1: Enter Email */}
           {step === 1 && (
             <div className="space-y-6">
               <div className="text-center space-y-2">
                 <Mail className="w-12 h-12 text-indigo-600 mx-auto" />
                 <p className="text-gray-600">
+                  Enter your email address to get started
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="email" className="text-lg font-semibold text-gray-900">
+                  Email Address
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="your.email@example.com"
+                  className="h-14 text-lg"
+                />
+              </div>
+
+              <Button
+                onClick={sendVerificationCode}
+                disabled={!email || !email.includes('@') || sendingCode}
+                className="w-full h-14 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+              >
+                {sendingCode ? (
+                  <>
+                    <Loader2 className="w-6 h-6 mr-2 animate-spin" />
+                    Sending Code...
+                  </>
+                ) : (
+                  "Send Verification Code"
+                )}
+              </Button>
+            </div>
+          )}
+
+          {/* Step 2: Email Verification */}
+          {step === 2 && (
+            <div className="space-y-6">
+              <div className="text-center space-y-2">
+                <Mail className="w-12 h-12 text-indigo-600 mx-auto" />
+                <p className="text-gray-600">
                   We've sent a 6-digit code to<br />
-                  <span className="font-semibold text-gray-900">{user?.email}</span>
+                  <span className="font-semibold text-gray-900">{email}</span>
                 </p>
               </div>
 
@@ -202,24 +251,19 @@ export default function Onboarding() {
 
               <Button
                 variant="ghost"
-                onClick={sendVerificationCode}
-                disabled={sendingCode}
+                onClick={() => {
+                  setStep(1);
+                  setEnteredCode("");
+                }}
                 className="w-full"
               >
-                {sendingCode ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  "Resend Code"
-                )}
+                Change Email
               </Button>
             </div>
           )}
 
-          {/* Step 2: Set Password */}
-          {step === 2 && (
+          {/* Step 3: Set Password */}
+          {step === 3 && (
             <div className="space-y-6">
               <div className="text-center space-y-2">
                 <Lock className="w-12 h-12 text-indigo-600 mx-auto" />
@@ -266,8 +310,8 @@ export default function Onboarding() {
             </div>
           )}
 
-          {/* Step 3: School Details */}
-          {step === 3 && (
+          {/* Step 4: School Details */}
+          {step === 4 && (
             <form onSubmit={handleFinalSubmit} className="space-y-6">
               <div className="space-y-3">
                 <Label htmlFor="school" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
