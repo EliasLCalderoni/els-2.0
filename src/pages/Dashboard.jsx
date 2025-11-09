@@ -1,4 +1,3 @@
-
 import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -13,21 +12,15 @@ import { Badge } from "@/components/ui/badge";
 export default function Dashboard() {
   const navigate = useNavigate();
 
-  const { data: user, isLoading: userLoading, error } = useQuery({
+  const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
     retry: false,
   });
 
   useEffect(() => {
-    if (!userLoading && (error || !user)) {
-      navigate(createPageUrl("Login"));
-    }
-  }, [user, userLoading, error, navigate]);
-
-  useEffect(() => {
     // Redirect to onboarding if user hasn't completed setup
-    if (!userLoading && user && (!user.is_verified || !user.school_name || !user.grade || !user.class_section)) {
+    if (!userLoading && user && (!user.school_name || !user.grade || !user.class_section)) {
       navigate(createPageUrl("Onboarding"));
     }
   }, [user, userLoading, navigate]);
@@ -52,7 +45,7 @@ export default function Dashboard() {
     );
   }
 
-  if (!user || !user.is_verified || !user.school_name || !user.grade || !user.class_section) {
+  if (!user || !user.school_name || !user.grade || !user.class_section) {
     return null;
   }
 
