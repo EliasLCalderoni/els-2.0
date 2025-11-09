@@ -58,7 +58,7 @@ export default function Layout({ children, currentPageName }) {
       bg: '#27272a',
       sidebar: '#3f3f46',
       card: '#3f3f46',
-      border: '#52525b',
+      border: '#71717a',
       text: '#fafafa',
       textSecondary: '#d4d4d8',
       accent: '#f87171',
@@ -68,7 +68,7 @@ export default function Layout({ children, currentPageName }) {
       bg: '#f9fafb',
       sidebar: '#ffffff',
       card: '#ffffff',
-      border: '#e5e7eb',
+      border: '#d1d5db',
       text: '#111827',
       textSecondary: '#6b7280',
       accent: '#dc2626',
@@ -91,10 +91,21 @@ export default function Layout({ children, currentPageName }) {
           --theme-accent: ${style.accent};
           --theme-accent-hover: ${style.accentHover};
         }
+        
+        /* Override Tailwind border classes with theme colors */
+        [data-theme="${theme}"] .border-b {
+          border-bottom-color: ${style.border} !important;
+        }
+        [data-theme="${theme}"] .border-t {
+          border-top-color: ${style.border} !important;
+        }
+        [data-theme="${theme}"] .border-r {
+          border-right-color: ${style.border} !important;
+        }
       `}</style>
-      <div className="min-h-screen flex w-full" style={{ backgroundColor: style.bg }}>
+      <div className="min-h-screen flex w-full" style={{ backgroundColor: style.bg }} data-theme={theme}>
         <Sidebar className="border-r" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
-          <SidebarHeader className="border-b p-6" style={{ borderColor: style.border }}>
+          <SidebarHeader className="p-6" style={{ borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl flex items-center justify-center shadow-lg shadow-red-900/50">
                 <GraduationCap className="w-6 h-6 text-white" />
@@ -134,7 +145,7 @@ export default function Layout({ children, currentPageName }) {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <SidebarGroup className="border-t pt-3" style={{ borderColor: style.border }}>
+            <SidebarGroup className="pt-3" style={{ borderTop: `1px solid ${style.border}` }}>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -175,7 +186,7 @@ export default function Layout({ children, currentPageName }) {
         </Sidebar>
 
         <main className="flex-1 flex flex-col" style={{ backgroundColor: style.bg }}>
-          <header className="border-b px-6 py-4 md:hidden sticky top-0 z-10" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
+          <header className="px-6 py-4 md:hidden sticky top-0 z-10" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-4">
               <SidebarTrigger className="p-2 rounded-lg transition-colors duration-200" style={{ color: style.textSecondary }} />
               <div className="flex items-center gap-2">
