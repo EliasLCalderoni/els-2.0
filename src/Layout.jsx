@@ -105,7 +105,7 @@ export default function Layout({ children, currentPageName }) {
       `}</style>
       <div className="min-h-screen flex w-full" style={{ backgroundColor: style.bg }} data-theme={theme}>
         <Sidebar className="border-r" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
-          <SidebarHeader className="p-6" style={{ borderBottom: `1px solid ${style.border}` }}>
+          <SidebarHeader className="p-6" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl flex items-center justify-center shadow-lg shadow-red-900/50">
                 <GraduationCap className="w-6 h-6 text-white" />
