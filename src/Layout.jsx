@@ -31,7 +31,6 @@ export default function Layout({ children, currentPageName }) {
   }
 
   const theme = user?.theme || 'dark';
-  const backgroundImage = user?.background_image || '';
 
   const navigationItems = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
@@ -79,30 +78,6 @@ export default function Layout({ children, currentPageName }) {
 
   const style = themeStyles[theme];
 
-  // Generate sidebar background based on user's chosen background image
-  const getSidebarStyle = () => {
-    if (!backgroundImage) {
-      return { backgroundColor: style.sidebar };
-    }
-
-    // Create a gradient overlay that matches the background image
-    return {
-      background: `
-        linear-gradient(135deg, 
-          rgba(0, 0, 0, 0.92) 0%, 
-          rgba(20, 20, 20, 0.88) 50%, 
-          rgba(0, 0, 0, 0.92) 100%
-        ),
-        url(${backgroundImage})
-      `,
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      backdropFilter: 'blur(20px)',
-    };
-  };
-
-  const sidebarStyle = getSidebarStyle();
-
   return (
     <SidebarProvider>
       <style>{`
@@ -127,37 +102,22 @@ export default function Layout({ children, currentPageName }) {
         [data-theme="${theme}"] .border-r {
           border-right-color: ${style.border} !important;
         }
-
-        /* Sidebar backdrop effect */
-        ${backgroundImage ? `
-          [data-sidebar] {
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-          }
-        ` : ''}
       `}</style>
       <div className="min-h-screen flex w-full" style={{ backgroundColor: style.bg }} data-theme={theme}>
-        <Sidebar className="border-r" style={{ ...sidebarStyle, borderColor: backgroundImage ? 'rgba(255, 255, 255, 0.1)' : style.border }}>
-          <SidebarHeader 
-            className="p-6" 
-            style={{ 
-              backgroundColor: backgroundImage ? 'rgba(0, 0, 0, 0.3)' : style.sidebar, 
-              borderBottom: `1px solid ${backgroundImage ? 'rgba(255, 255, 255, 0.1)' : style.border}`,
-              backdropFilter: backgroundImage ? 'blur(10px)' : 'none'
-            }}
-          >
+        <Sidebar className="border-r" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
+          <SidebarHeader className="p-6" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl flex items-center justify-center shadow-lg shadow-red-900/50">
                 <GraduationCap className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h2 className="font-bold text-lg" style={{ color: backgroundImage ? '#ffffff' : style.text }}>ELS</h2>
-                <p className="text-xs" style={{ color: backgroundImage ? 'rgba(255, 255, 255, 0.7)' : style.textSecondary }}>Elevated Learning System</p>
+                <h2 className="font-bold text-lg" style={{ color: style.text }}>ELS</h2>
+                <p className="text-xs" style={{ color: style.textSecondary }}>Elevated Learning System</p>
               </div>
             </div>
           </SidebarHeader>
           
-          <SidebarContent className="p-3 flex flex-col h-full" style={{ backgroundColor: 'transparent' }}>
+          <SidebarContent className="p-3 flex flex-col h-full" style={{ backgroundColor: style.sidebar }}>
             <SidebarGroup className="flex-1">
               <SidebarGroupContent>
                 <SidebarMenu>
@@ -170,10 +130,8 @@ export default function Layout({ children, currentPageName }) {
                           ${location.pathname === item.url ? 'font-medium' : ''}
                         `}
                         style={{
-                          color: location.pathname === item.url ? style.accent : (backgroundImage ? 'rgba(255, 255, 255, 0.8)' : style.textSecondary),
-                          backgroundColor: location.pathname === item.url 
-                            ? (backgroundImage ? 'rgba(239, 68, 68, 0.2)' : (theme === 'light' ? '#fee2e2' : style.card))
-                            : 'transparent'
+                          color: location.pathname === item.url ? style.accent : style.textSecondary,
+                          backgroundColor: location.pathname === item.url ? (theme === 'light' ? '#fee2e2' : style.card) : 'transparent'
                         }}
                       >
                         <Link to={item.url} className="flex items-center gap-3 px-4 py-3">
@@ -187,12 +145,7 @@ export default function Layout({ children, currentPageName }) {
               </SidebarGroupContent>
             </SidebarGroup>
 
-            <SidebarGroup 
-              className="pt-3" 
-              style={{ 
-                borderTop: `1px solid ${backgroundImage ? 'rgba(255, 255, 255, 0.1)' : style.border}` 
-              }}
-            >
+            <SidebarGroup className="pt-3" style={{ borderTop: `1px solid ${style.border}` }}>
               <SidebarGroupContent>
                 <SidebarMenu>
                   <SidebarMenuItem>
@@ -203,10 +156,8 @@ export default function Layout({ children, currentPageName }) {
                         ${location.pathname === createPageUrl("Settings") ? 'font-medium' : ''}
                       `}
                       style={{
-                        color: location.pathname === createPageUrl("Settings") ? style.accent : (backgroundImage ? 'rgba(255, 255, 255, 0.8)' : style.textSecondary),
-                        backgroundColor: location.pathname === createPageUrl("Settings") 
-                          ? (backgroundImage ? 'rgba(239, 68, 68, 0.2)' : (theme === 'light' ? '#fee2e2' : style.card))
-                          : 'transparent'
+                        color: location.pathname === createPageUrl("Settings") ? style.accent : style.textSecondary,
+                        backgroundColor: location.pathname === createPageUrl("Settings") ? (theme === 'light' ? '#fee2e2' : style.card) : 'transparent'
                       }}
                     >
                       <Link to={createPageUrl("Settings")} className="flex items-center gap-3 px-4 py-3">
@@ -220,7 +171,7 @@ export default function Layout({ children, currentPageName }) {
                     <SidebarMenuButton 
                       onClick={handleLogout}
                       className="transition-all duration-200 rounded-xl"
-                      style={{ color: backgroundImage ? 'rgba(255, 255, 255, 0.8)' : style.textSecondary }}
+                      style={{ color: style.textSecondary }}
                     >
                       <div className="flex items-center gap-3 px-4 py-3">
                         <LogOut className="w-5 h-5" />
@@ -235,21 +186,14 @@ export default function Layout({ children, currentPageName }) {
         </Sidebar>
 
         <main className="flex-1 flex flex-col" style={{ backgroundColor: style.bg }}>
-          <header 
-            className="px-6 py-4 md:hidden sticky top-0 z-10" 
-            style={{ 
-              backgroundColor: backgroundImage ? 'rgba(0, 0, 0, 0.8)' : style.sidebar, 
-              borderBottom: `1px solid ${backgroundImage ? 'rgba(255, 255, 255, 0.1)' : style.border}`,
-              backdropFilter: backgroundImage ? 'blur(20px)' : 'none'
-            }}
-          >
+          <header className="px-6 py-4 md:hidden sticky top-0 z-10" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-4">
-              <SidebarTrigger className="p-2 rounded-lg transition-colors duration-200" style={{ color: backgroundImage ? '#ffffff' : style.textSecondary }} />
+              <SidebarTrigger className="p-2 rounded-lg transition-colors duration-200" style={{ color: style.textSecondary }} />
               <div className="flex items-center gap-2">
                 <GraduationCap className="w-6 h-6 text-red-500" />
                 <div>
-                  <h1 className="text-xl font-bold" style={{ color: backgroundImage ? '#ffffff' : style.text }}>ELS</h1>
-                  <p className="text-xs" style={{ color: backgroundImage ? 'rgba(255, 255, 255, 0.7)' : style.textSecondary }}>Elevated Learning System</p>
+                  <h1 className="text-xl font-bold" style={{ color: style.text }}>ELS</h1>
+                  <p className="text-xs" style={{ color: style.textSecondary }}>Elevated Learning System</p>
                 </div>
               </div>
             </div>
