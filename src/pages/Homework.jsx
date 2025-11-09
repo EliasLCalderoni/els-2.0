@@ -19,7 +19,6 @@ export default function Homework() {
     initialData: [],
   });
 
-  // Filter homework to show only assignments for this student's grade and class section
   const homework = allHomework.filter(hw => 
     hw.grade === user?.grade && hw.class_section === user?.class_section
   );
@@ -37,22 +36,27 @@ export default function Homework() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-8">
-      <div className="max-w-6xl mx-auto">
+    <div className="min-h-screen bg-[#2a2a2a] p-4 md:p-8 relative overflow-hidden">
+      {/* Knight silhouette background */}
+      <div className="absolute inset-0 opacity-5 pointer-events-none flex items-center justify-center">
+        <div className="text-[40rem] leading-none">♞</div>
+      </div>
+
+      <div className="max-w-6xl mx-auto relative z-10">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Homework</h1>
-          <p className="text-gray-600">
+          <h1 className="text-3xl font-bold text-white mb-2">Homework</h1>
+          <p className="text-zinc-400">
             Assignments for Grade {user?.grade}, Class {user?.class_section}
           </p>
         </div>
 
         <div className="mb-6">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="bg-white shadow-sm">
-              <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="pending">Pending</TabsTrigger>
-              <TabsTrigger value="in_progress">In Progress</TabsTrigger>
-              <TabsTrigger value="completed">Completed</TabsTrigger>
+            <TabsList className="bg-[#1a1a1a] shadow-xl border border-zinc-800">
+              <TabsTrigger value="all" className="data-[state=active]:bg-red-900 data-[state=active]:text-white text-zinc-400">All</TabsTrigger>
+              <TabsTrigger value="pending" className="data-[state=active]:bg-red-900 data-[state=active]:text-white text-zinc-400">Pending</TabsTrigger>
+              <TabsTrigger value="in_progress" className="data-[state=active]:bg-red-900 data-[state=active]:text-white text-zinc-400">In Progress</TabsTrigger>
+              <TabsTrigger value="completed" className="data-[state=active]:bg-red-900 data-[state=active]:text-white text-zinc-400">Completed</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>

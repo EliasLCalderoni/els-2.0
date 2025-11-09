@@ -43,19 +43,19 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
 
   const getPriorityColor = (priority) => {
     switch (priority) {
-      case 'high': return 'bg-red-100 text-red-800 border-red-200';
-      case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
-      case 'low': return 'bg-blue-100 text-blue-800 border-blue-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'high': return 'bg-red-900 text-red-100 border-red-800';
+      case 'medium': return 'bg-yellow-900 text-yellow-100 border-yellow-800';
+      case 'low': return 'bg-blue-900 text-blue-100 border-blue-800';
+      default: return 'bg-zinc-800 text-zinc-300 border-zinc-700';
     }
   };
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'completed': return 'bg-green-100 text-green-800 border-green-200';
-      case 'in_progress': return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'pending': return 'bg-gray-100 text-gray-800 border-gray-200';
-      default: return 'bg-gray-100 text-gray-800 border-gray-200';
+      case 'completed': return 'bg-green-900 text-green-100 border-green-800';
+      case 'in_progress': return 'bg-blue-900 text-blue-100 border-blue-800';
+      case 'pending': return 'bg-zinc-800 text-zinc-300 border-zinc-700';
+      default: return 'bg-zinc-800 text-zinc-300 border-zinc-700';
     }
   };
 
@@ -63,11 +63,11 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
     return (
       <div className="space-y-4">
         {[...Array(3)].map((_, i) => (
-          <Card key={i} className="border-none shadow-md">
+          <Card key={i} className="border-none shadow-xl bg-[#1a1a1a]">
             <CardContent className="p-6">
-              <Skeleton className="h-6 w-3/4 mb-4" />
-              <Skeleton className="h-4 w-1/2 mb-2" />
-              <Skeleton className="h-4 w-1/3" />
+              <Skeleton className="h-6 w-3/4 mb-4 bg-zinc-800" />
+              <Skeleton className="h-4 w-1/2 mb-2 bg-zinc-800" />
+              <Skeleton className="h-4 w-1/3 bg-zinc-800" />
             </CardContent>
           </Card>
         ))}
@@ -77,9 +77,9 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
 
   if (homework.length === 0) {
     return (
-      <Card className="border-none shadow-md">
+      <Card className="border border-zinc-800 shadow-xl bg-[#1a1a1a]">
         <CardContent className="p-12 text-center">
-          <p className="text-gray-500 text-lg">
+          <p className="text-zinc-400 text-lg">
             No homework found. You're all caught up!
           </p>
         </CardContent>
@@ -94,12 +94,12 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
         const isOverdue = daysUntil < 0 && hw.status !== 'completed';
 
         return (
-          <Card key={hw.id} className="border-none shadow-md hover:shadow-lg transition-all duration-300">
+          <Card key={hw.id} className="border border-zinc-800 bg-[#1a1a1a] shadow-xl hover:shadow-2xl transition-all duration-300">
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900">
+                    <h3 className="text-xl font-semibold text-white">
                       {hw.title}
                     </h3>
                     <Badge className={getPriorityColor(hw.priority)}>
@@ -109,13 +109,13 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
                       {hw.status.replace('_', ' ')}
                     </Badge>
                   </div>
-                  <p className="text-sm text-gray-600 mb-2">{hw.class_name}</p>
+                  <p className="text-sm text-zinc-400 mb-2">{hw.class_name}</p>
                   {hw.description && (
-                    <p className="text-gray-600 mb-3">{hw.description}</p>
+                    <p className="text-zinc-300 mb-3">{hw.description}</p>
                   )}
                   {hw.content_text && (
-                    <div className="mt-3 p-3 bg-gray-50 rounded-lg">
-                      <p className="text-sm text-gray-700 whitespace-pre-wrap">{hw.content_text}</p>
+                    <div className="mt-3 p-3 bg-[#2a2a2a] rounded-lg border border-zinc-800">
+                      <p className="text-sm text-zinc-300 whitespace-pre-wrap">{hw.content_text}</p>
                     </div>
                   )}
                 </div>
@@ -123,17 +123,17 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
 
               {/* File Upload Section */}
               {hw.status !== 'completed' && (
-                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                <div className="mb-4 p-4 bg-[#2a2a2a] rounded-lg border border-zinc-800">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex-1">
                       {hw.file_url ? (
                         <div className="flex items-center gap-3">
-                          <FileText className="w-5 h-5 text-indigo-600" />
+                          <FileText className="w-5 h-5 text-red-400" />
                           <a 
                             href={hw.file_url} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="text-indigo-600 hover:underline flex-1"
+                            className="text-red-400 hover:underline flex-1"
                           >
                             View uploaded file
                           </a>
@@ -142,6 +142,7 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
                             size="sm"
                             onClick={() => handleRemoveFile(hw.id)}
                             disabled={uploadingId === hw.id}
+                            className="text-zinc-400 hover:text-white"
                           >
                             <X className="w-4 h-4" />
                           </Button>
@@ -152,28 +153,28 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
                             type="file"
                             onChange={(e) => handleFileUpload(e, hw.id)}
                             disabled={uploadingId === hw.id}
-                            className="cursor-pointer"
+                            className="cursor-pointer bg-[#1a1a1a] border-zinc-700 text-zinc-300"
                           />
-                          <Upload className="w-5 h-5 text-gray-400" />
+                          <Upload className="w-5 h-5 text-zinc-500" />
                         </div>
                       )}
                     </div>
                   </div>
                   {uploadingId === hw.id && (
-                    <p className="text-sm text-gray-500 mt-2">Uploading...</p>
+                    <p className="text-sm text-zinc-500 mt-2">Uploading...</p>
                   )}
                 </div>
               )}
 
               {hw.file_url && hw.status === 'completed' && (
-                <div className="mb-4 p-4 bg-gray-50 rounded-lg">
+                <div className="mb-4 p-4 bg-[#2a2a2a] rounded-lg border border-zinc-800">
                   <div className="flex items-center gap-3">
-                    <FileText className="w-5 h-5 text-indigo-600" />
+                    <FileText className="w-5 h-5 text-red-400" />
                     <a 
                       href={hw.file_url} 
                       target="_blank" 
                       rel="noopener noreferrer"
-                      className="text-indigo-600 hover:underline"
+                      className="text-red-400 hover:underline"
                     >
                       View submitted file
                     </a>
@@ -183,8 +184,8 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="w-4 h-4 text-gray-500" />
-                  <span className={isOverdue ? 'text-red-600 font-medium' : 'text-gray-600'}>
+                  <Calendar className="w-4 h-4 text-zinc-500" />
+                  <span className={isOverdue ? 'text-red-400 font-medium' : 'text-zinc-400'}>
                     Due {format(new Date(hw.due_date), 'MMM d, yyyy')}
                     {isOverdue && ' (Overdue)'}
                     {daysUntil === 0 && ' (Today)'}
@@ -196,7 +197,7 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
                   <Button
                     size="sm"
                     onClick={() => onStatusChange(hw.id, 'completed')}
-                    className="bg-green-600 hover:bg-green-700"
+                    className="bg-green-700 hover:bg-green-600 text-white"
                   >
                     <CheckCircle2 className="w-4 h-4 mr-2" />
                     Mark Complete

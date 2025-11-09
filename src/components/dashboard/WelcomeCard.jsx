@@ -19,7 +19,7 @@ export default function WelcomeCard({ user }) {
 
   return (
     <>
-      <Card className="border border-gray-200 bg-white shadow-sm overflow-hidden relative">
+      <Card className="border border-zinc-800 bg-[#1a1a1a] shadow-xl overflow-hidden relative">
         {hasBanner && (
           <>
             <div className="absolute inset-0 overflow-hidden">
@@ -29,7 +29,6 @@ export default function WelcomeCard({ user }) {
                 className="w-full h-full object-cover"
               />
             </div>
-            {/* Crosshair-style text background for maximum contrast */}
             <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/50 to-black/70" />
           </>
         )}
@@ -42,38 +41,22 @@ export default function WelcomeCard({ user }) {
             className={`absolute top-4 right-4 backdrop-blur-sm ${
               hasBanner 
                 ? 'bg-black/40 hover:bg-black/60 text-white' 
-                : 'bg-white/80 hover:bg-white/90'
+                : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300'
             }`}
           >
             <Pencil className="w-4 h-4" />
           </Button>
 
           <div className="space-y-2">
-            {hasBanner ? (
-              <>
-                <p className="text-sm font-medium uppercase tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                  {format(new Date(), 'EEEE, MMMM d, yyyy')}
-                </p>
-                <h1 className="text-3xl md:text-4xl font-semibold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-                  {greeting()}, {user?.full_name?.split(' ')[0] || 'Student'}
-                </h1>
-                <p className="text-lg text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-                  Here's your academic overview for today
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-sm font-medium uppercase tracking-wide text-gray-500">
-                  {format(new Date(), 'EEEE, MMMM d, yyyy')}
-                </p>
-                <h1 className="text-3xl md:text-4xl font-semibold text-gray-900">
-                  {greeting()}, {user?.full_name?.split(' ')[0] || 'Student'}
-                </h1>
-                <p className="text-lg text-gray-600">
-                  Here's your academic overview for today
-                </p>
-              </>
-            )}
+            <p className="text-sm font-medium uppercase tracking-wide text-zinc-400 drop-shadow-lg">
+              {format(new Date(), 'EEEE, MMMM d, yyyy')}
+            </p>
+            <h1 className="text-3xl md:text-4xl font-semibold text-white drop-shadow-lg">
+              {greeting()}, {user?.full_name?.split(' ')[0] || 'Student'}
+            </h1>
+            <p className="text-lg text-zinc-300 drop-shadow-lg">
+              Here's your academic overview for today
+            </p>
           </div>
         </div>
       </Card>

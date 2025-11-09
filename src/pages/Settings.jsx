@@ -85,7 +85,6 @@ export default function Settings() {
   };
 
   const handleCancelEdit = () => {
-    // Reset to original values
     setSchoolName(user?.school_name || "");
     setGrade(user?.grade || "");
     setClassSection(user?.class_section || "");
@@ -94,28 +93,32 @@ export default function Settings() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <Loader2 className="w-8 h-8 animate-spin text-gray-400" />
+      <div className="min-h-screen flex items-center justify-center bg-[#0a0a0a]">
+        <Loader2 className="w-8 h-8 animate-spin text-red-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6 md:p-8">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-white p-6 md:p-8 relative overflow-hidden">
+      {/* Angel background */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none flex items-center justify-center">
+        <div className="text-[50rem] leading-none">👼</div>
+      </div>
+
+      <div className="max-w-2xl mx-auto relative z-10">
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Settings</h1>
           <p className="text-gray-600">Manage your account settings and preferences</p>
         </div>
 
-        <Card className="border border-gray-200 bg-white shadow-sm">
+        <Card className="border border-gray-200 bg-white shadow-xl">
           <CardHeader>
             <CardTitle className="text-xl">Academic Information</CardTitle>
           </CardHeader>
           <CardContent>
             {!showEditForm ? (
               <div className="space-y-6">
-                {/* Display Current Information */}
                 <div className="space-y-4">
                   <div className="flex items-start justify-between py-3 border-b">
                     <div>
@@ -148,7 +151,6 @@ export default function Settings() {
                   </div>
                 </div>
 
-                {/* Warning and Change Button */}
                 <div className="pt-4 space-y-4">
                   <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg">
                     <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -173,7 +175,7 @@ export default function Settings() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-3">
                   <Label htmlFor="school" className="text-base font-semibold text-gray-900 flex items-center gap-2">
-                    <School className="w-5 h-5 text-indigo-600" />
+                    <School className="w-5 h-5 text-red-600" />
                     School Name
                   </Label>
                   <div className="relative">
@@ -202,7 +204,7 @@ export default function Settings() {
                             key={school}
                             type="button"
                             onClick={() => handleSchoolSelect(school)}
-                            className="w-full px-4 py-3 text-left hover:bg-indigo-50 transition-colors border-b border-gray-100 last:border-b-0"
+                            className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0"
                           >
                             <span className="text-gray-900">{school}</span>
                           </button>
@@ -214,7 +216,7 @@ export default function Settings() {
 
                 <div className="space-y-3">
                   <Label htmlFor="grade" className="text-base font-semibold text-gray-900 flex items-center gap-2">
-                    <Award className="w-5 h-5 text-indigo-600" />
+                    <Award className="w-5 h-5 text-red-600" />
                     Grade Level
                   </Label>
                   <Select value={grade} onValueChange={setGrade} required>
@@ -236,7 +238,7 @@ export default function Settings() {
 
                 <div className="space-y-3">
                   <Label htmlFor="class" className="text-base font-semibold text-gray-900 flex items-center gap-2">
-                    <Users className="w-5 h-5 text-indigo-600" />
+                    <Users className="w-5 h-5 text-red-600" />
                     Class Section
                   </Label>
                   <Select value={classSection} onValueChange={setClassSection} required>
@@ -266,7 +268,7 @@ export default function Settings() {
                   <Button
                     type="submit"
                     disabled={!schoolName || !grade || !classSection || updateMutation.isPending}
-                    className="flex-1 h-12 text-base font-semibold bg-indigo-600 hover:bg-indigo-700"
+                    className="flex-1 h-12 text-base font-semibold bg-red-600 hover:bg-red-700"
                   >
                     {updateMutation.isPending ? (
                       <>
@@ -286,7 +288,7 @@ export default function Settings() {
           </CardContent>
         </Card>
 
-        <Card className="border border-gray-200 bg-white shadow-sm mt-6">
+        <Card className="border border-gray-200 bg-white shadow-xl mt-6">
           <CardHeader>
             <CardTitle className="text-xl">Account Information</CardTitle>
           </CardHeader>
@@ -305,10 +307,8 @@ export default function Settings() {
             </div>
             <div className="flex justify-between items-center py-3">
               <div>
-                <p className="text-sm font-medium text-gray-500">Account Status</p>
-                <p className="text-base text-green-600 font-medium">
-                  {user?.is_verified ? "Verified" : "Not Verified"}
-                </p>
+                <p className="text-sm font-medium text-gray-500">Role</p>
+                <p className="text-base text-gray-900 capitalize">{user?.role_type || 'Student'}</p>
               </div>
             </div>
           </CardContent>
