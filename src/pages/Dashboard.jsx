@@ -35,9 +35,18 @@ export default function Dashboard() {
     hw.grade === user?.grade && hw.class_section === user?.class_section
   );
 
+  const theme = user?.theme || 'dark';
+
+  const themeStyles = {
+    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
+    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
+    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  };
+  const style = themeStyles[theme];
+
   if (userLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0a0a0a]">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
         <Loader2 className="w-8 h-8 animate-spin text-red-500" />
       </div>
     );
@@ -53,72 +62,86 @@ export default function Dashboard() {
   const completionRate = totalHomework > 0 ? Math.round((completedHomework.length / totalHomework) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] p-6 md:p-8 relative overflow-hidden">
-      {/* Rose background pattern */}
-      <div className="absolute inset-0 opacity-5 pointer-events-none">
-        <div className="absolute top-10 right-20 text-9xl">🌹</div>
-        <div className="absolute bottom-20 left-10 text-9xl">🌹</div>
-        <div className="absolute top-1/3 left-1/4 text-7xl">🌹</div>
-        <div className="absolute bottom-1/3 right-1/4 text-7xl">🌹</div>
-      </div>
+    <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+      {/* Rose vine background - only in dark mode */}
+      {theme === 'dark' && (
+        <div className="absolute inset-0 opacity-10 pointer-events-none">
+          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 0,100 Q 200,50 400,100 T 800,100" stroke="#dc2626" strokeWidth="2" fill="none" opacity="0.3"/>
+            <circle cx="100" cy="80" r="15" fill="#dc2626" opacity="0.4"/>
+            <circle cx="300" cy="120" r="12" fill="#dc2626" opacity="0.4"/>
+            <circle cx="500" cy="80" r="18" fill="#dc2626" opacity="0.4"/>
+            <circle cx="700" cy="110" r="14" fill="#dc2626" opacity="0.4"/>
+            
+            <path d="M 100,300 Q 300,250 500,300 T 900,300" stroke="#dc2626" strokeWidth="2" fill="none" opacity="0.3"/>
+            <circle cx="200" cy="280" r="16" fill="#dc2626" opacity="0.4"/>
+            <circle cx="400" cy="320" r="13" fill="#dc2626" opacity="0.4"/>
+            <circle cx="600" cy="280" r="17" fill="#dc2626" opacity="0.4"/>
+            
+            <path d="M 0,500 Q 250,450 500,500 T 1000,500" stroke="#dc2626" strokeWidth="2" fill="none" opacity="0.3"/>
+            <circle cx="150" cy="480" r="14" fill="#dc2626" opacity="0.4"/>
+            <circle cx="350" cy="520" r="15" fill="#dc2626" opacity="0.4"/>
+            <circle cx="550" cy="480" r="16" fill="#dc2626" opacity="0.4"/>
+            <circle cx="750" cy="510" r="13" fill="#dc2626" opacity="0.4"/>
+          </svg>
+        </div>
+      )}
 
       <div className="max-w-7xl mx-auto space-y-8 relative z-10">
         <WelcomeCard user={user} />
 
-        {/* Stats Overview */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="border border-zinc-800 bg-[#1a1a1a] shadow-xl">
+          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-6">
               <div className="space-y-2">
-                <p className="text-sm font-medium text-zinc-400">Total Assignments</p>
-                <p className="text-3xl font-semibold text-white">{totalHomework}</p>
+                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Total Assignments</p>
+                <p className="text-3xl font-semibold" style={{ color: style.text }}>{totalHomework}</p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border border-zinc-800 bg-[#1a1a1a] shadow-xl">
+          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-6">
               <div className="space-y-2">
-                <p className="text-sm font-medium text-zinc-400">Pending</p>
+                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Pending</p>
                 <p className="text-3xl font-semibold text-red-400">{pendingHomework.length}</p>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border border-zinc-800 bg-[#1a1a1a] shadow-xl">
+          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-6">
               <div className="space-y-2">
-                <p className="text-sm font-medium text-zinc-400">Completion Rate</p>
-                <p className="text-3xl font-semibold text-white">{completionRate}%</p>
+                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Completion Rate</p>
+                <p className="text-3xl font-semibold" style={{ color: style.text }}>{completionRate}%</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* Homework Lists */}
         <div className="grid md:grid-cols-2 gap-6">
-          <Card className="border border-zinc-800 bg-[#1a1a1a] shadow-xl">
+          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-6">
               <div className="mb-6">
-                <h2 className="text-lg font-semibold text-white">Pending Assignments</h2>
-                <p className="text-sm text-zinc-400 mt-1">{pendingHomework.length} assignment{pendingHomework.length !== 1 ? 's' : ''} to complete</p>
+                <h2 className="text-lg font-semibold" style={{ color: style.text }}>Pending Assignments</h2>
+                <p className="text-sm mt-1" style={{ color: style.textSecondary }}>{pendingHomework.length} assignment{pendingHomework.length !== 1 ? 's' : ''} to complete</p>
               </div>
               
               {pendingHomework.length === 0 ? (
                 <div className="py-12 text-center">
-                  <p className="text-zinc-500">All assignments completed</p>
+                  <p style={{ color: style.textSecondary }}>All assignments completed</p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {pendingHomework.slice(0, 5).map((hw) => (
-                    <div key={hw.id} className="p-4 border border-zinc-800 rounded-lg hover:bg-[#2a2a2a] transition-colors">
+                    <div key={hw.id} className="p-4 border rounded-lg hover:opacity-80 transition-colors" style={{ borderColor: style.border, backgroundColor: theme === 'dark' ? '#0f0f0f' : theme === 'medium' ? '#27272a' : '#f9fafb' }}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-medium text-white truncate">{hw.title}</h3>
-                          <p className="text-sm text-zinc-400 mt-0.5">{hw.class_name}</p>
+                          <h3 className="font-medium truncate" style={{ color: style.text }}>{hw.title}</h3>
+                          <p className="text-sm mt-0.5" style={{ color: style.textSecondary }}>{hw.class_name}</p>
                         </div>
                         <div className="flex flex-col items-end gap-1">
-                          <Badge variant="outline" className="text-xs whitespace-nowrap border-zinc-700 text-zinc-300">
+                          <Badge variant="outline" className="text-xs whitespace-nowrap" style={{ borderColor: style.border, color: style.textSecondary }}>
                             {format(new Date(hw.due_date), 'MMM d')}
                           </Badge>
                           {hw.priority === 'high' && (
@@ -129,7 +152,7 @@ export default function Dashboard() {
                     </div>
                   ))}
                   {pendingHomework.length > 5 && (
-                    <p className="text-sm text-zinc-500 text-center pt-2">
+                    <p className="text-sm text-center pt-2" style={{ color: style.textSecondary }}>
                       +{pendingHomework.length - 5} more assignment{pendingHomework.length - 5 !== 1 ? 's' : ''}
                     </p>
                   )}
@@ -138,25 +161,25 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border border-zinc-800 bg-[#1a1a1a] shadow-xl">
+          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-6">
               <div className="mb-6">
-                <h2 className="text-lg font-semibold text-white">Recently Completed</h2>
-                <p className="text-sm text-zinc-400 mt-1">{completedHomework.length} assignment{completedHomework.length !== 1 ? 's' : ''} finished</p>
+                <h2 className="text-lg font-semibold" style={{ color: style.text }}>Recently Completed</h2>
+                <p className="text-sm mt-1" style={{ color: style.textSecondary }}>{completedHomework.length} assignment{completedHomework.length !== 1 ? 's' : ''} finished</p>
               </div>
               
               {completedHomework.length === 0 ? (
                 <div className="py-12 text-center">
-                  <p className="text-zinc-500">No completed assignments yet</p>
+                  <p style={{ color: style.textSecondary }}>No completed assignments yet</p>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {completedHomework.slice(0, 5).map((hw) => (
-                    <div key={hw.id} className="p-4 border border-zinc-800 rounded-lg bg-[#2a2a2a]">
+                    <div key={hw.id} className="p-4 border rounded-lg" style={{ borderColor: style.border, backgroundColor: theme === 'dark' ? '#0f0f0f' : theme === 'medium' ? '#27272a' : '#f3f4f6' }}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-medium text-white truncate">{hw.title}</h3>
-                          <p className="text-sm text-zinc-400 mt-0.5">{hw.class_name}</p>
+                          <h3 className="font-medium truncate" style={{ color: style.text }}>{hw.title}</h3>
+                          <p className="text-sm mt-0.5" style={{ color: style.textSecondary }}>{hw.class_name}</p>
                         </div>
                         <Badge className="bg-red-900 text-red-100 text-xs whitespace-nowrap hover:bg-red-900">
                           Completed
@@ -165,7 +188,7 @@ export default function Dashboard() {
                     </div>
                   ))}
                   {completedHomework.length > 5 && (
-                    <p className="text-sm text-zinc-500 text-center pt-2">
+                    <p className="text-sm text-center pt-2" style={{ color: style.textSecondary }}>
                       +{completedHomework.length - 5} more assignment{completedHomework.length - 5 !== 1 ? 's' : ''}
                     </p>
                   )}

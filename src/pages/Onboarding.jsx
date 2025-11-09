@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation } from "@tanstack/react-query";
@@ -73,12 +74,56 @@ export default function Onboarding() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/20" />
-      <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -translate-y-48 translate-x-48 blur-3xl" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/10 rounded-full translate-y-48 -translate-x-48 blur-3xl" />
+    <div className="min-h-screen bg-black flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Red roses on dim vines background */}
+      <div className="absolute inset-0 opacity-15 pointer-events-none">
+        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="roseGrad">
+              <stop offset="0%" stopColor="#dc2626" stopOpacity="1"/>
+              <stop offset="100%" stopColor="#7f1d1d" stopOpacity="0.6"/>
+            </radialGradient>
+          </defs>
+          
+          {/* Vines */}
+          <path d="M 100,0 Q 150,200 100,400 T 100,800" stroke="#374151" strokeWidth="3" fill="none" opacity="0.4"/>
+          <path d="M 300,0 Q 350,200 300,400 T 300,800" stroke="#374151" strokeWidth="3" fill="none" opacity="0.4"/>
+          <path d="M 500,0 Q 550,200 500,400 T 500,800" stroke="#374151" strokeWidth="3" fill="none" opacity="0.4"/>
+          <path d="M 700,0 Q 750,200 700,400 T 700,800" stroke="#374151" strokeWidth="3" fill="none" opacity="0.4"/>
+          <path d="M 900,0 Q 950,200 900,400 T 900,800" stroke="#374151" strokeWidth="3" fill="none" opacity="0.4"/>
+          
+          {/* Roses */}
+          <circle cx="100" cy="100" r="25" fill="url(#roseGrad)"/>
+          <circle cx="300" cy="150" r="20" fill="url(#roseGrad)"/>
+          <circle cx="500" cy="120" r="28" fill="url(#roseGrad)"/>
+          <circle cx="700" cy="180" r="22" fill="url(#roseGrad)"/>
+          <circle cx="900" cy="140" r="24" fill="url(#roseGrad)"/>
+          
+          <circle cx="120" cy="300" r="26" fill="url(#roseGrad)"/>
+          <circle cx="320" cy="350" r="21" fill="url(#roseGrad)"/>
+          <circle cx="520" cy="320" r="27" fill="url(#roseGrad)"/>
+          <circle cx="720" cy="380" r="23" fill="url(#roseGrad)"/>
+          
+          <circle cx="90" cy="500" r="24" fill="url(#roseGrad)"/>
+          <circle cx="290" cy="550" r="22" fill="url(#roseGrad)"/>
+          <circle cx="490" cy="520" r="29" fill="url(#roseGrad)"/>
+          <circle cx="690" cy="580" r="25" fill="url(#roseGrad)"/>
+          <circle cx="890" cy="540" r="21" fill="url(#roseGrad)"/>
+          
+          {/* Leaves (small green dots) */}
+          <circle cx="110" cy="150" r="8" fill="#065f46" opacity="0.5"/>
+          <circle cx="310" cy="200" r="7" fill="#065f46" opacity="0.5"/>
+          <circle cx="510" cy="170" r="9" fill="#065f46" opacity="0.5"/>
+          <circle cx="710" cy="230" r="7" fill="#065f46" opacity="0.5"/>
+          <circle cx="130" cy="350" r="8" fill="#065f46" opacity="0.5"/>
+          <circle cx="330" cy="400" r="9" fill="#065f46" opacity="0.5"/>
+          <circle cx="530" cy="370" r="7" fill="#065f46" opacity="0.5"/>
+        </svg>
+      </div>
 
-      <Card className="relative w-full max-w-md border-0 shadow-2xl bg-white/95 backdrop-blur">
+      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60" />
+
+      <Card className="relative w-full max-w-md border-0 shadow-2xl bg-zinc-900/95 backdrop-blur z-10">
         <CardHeader className="text-center space-y-4 pb-8">
           <div className="w-20 h-20 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-3xl flex items-center justify-center mx-auto shadow-lg">
             <GraduationCap className="w-12 h-12 text-white" />
@@ -87,8 +132,8 @@ export default function Onboarding() {
             <CardTitle className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
               Welcome to ELS
             </CardTitle>
-            <p className="text-sm text-gray-500 mt-1">Elevated Learning System</p>
-            <p className="text-gray-600 mt-2 text-lg">
+            <p className="text-sm text-gray-400 mt-1">Elevated Learning System</p>
+            <p className="text-gray-300 mt-2 text-lg">
               {step === 1 && "Choose your role"}
               {step === 2 && "Enter your class details"}
             </p>
@@ -100,7 +145,7 @@ export default function Onboarding() {
               <div
                 key={i}
                 className={`w-2 h-2 rounded-full transition-all ${
-                  i === step ? 'bg-indigo-600 w-8' : i < step ? 'bg-green-500' : 'bg-gray-300'
+                  i === step ? 'bg-indigo-600 w-8' : i < step ? 'bg-green-500' : 'bg-gray-700'
                 }`}
               />
             ))}
@@ -112,8 +157,8 @@ export default function Onboarding() {
           {step === 1 && (
             <div className="space-y-6">
               <div className="text-center space-y-2">
-                <Users className="w-12 h-12 text-indigo-600 mx-auto" />
-                <p className="text-gray-600">
+                <Users className="w-12 h-12 text-indigo-400 mx-auto" />
+                <p className="text-gray-300">
                   Are you a student or a teacher?
                 </p>
               </div>
@@ -122,10 +167,10 @@ export default function Onboarding() {
                 <Button
                   onClick={() => handleRoleSelection('student')}
                   variant="outline"
-                  className="w-full h-20 text-lg font-semibold border-2 hover:bg-indigo-50 hover:border-indigo-600"
+                  className="w-full h-20 text-lg font-semibold border-2 hover:bg-zinc-800 hover:border-indigo-600 text-gray-200 border-zinc-700"
                 >
                   <div className="flex flex-col items-center gap-1">
-                    <BookOpen className="w-8 h-8" />
+                    <BookOpen className="w-8 h-8 text-indigo-400" />
                     <span>I'm a Student</span>
                   </div>
                 </Button>
@@ -133,10 +178,10 @@ export default function Onboarding() {
                 <Button
                   onClick={() => handleRoleSelection('teacher')}
                   variant="outline"
-                  className="w-full h-20 text-lg font-semibold border-2 hover:bg-purple-50 hover:border-purple-600"
+                  className="w-full h-20 text-lg font-semibold border-2 hover:bg-zinc-800 hover:border-purple-600 text-gray-200 border-zinc-700"
                 >
                   <div className="flex flex-col items-center gap-1">
-                    <GraduationCap className="w-8 h-8" />
+                    <GraduationCap className="w-8 h-8 text-purple-400" />
                     <span>I'm a Teacher</span>
                   </div>
                 </Button>
@@ -148,14 +193,14 @@ export default function Onboarding() {
           {step === 2 && (
             <form onSubmit={handleFinalSubmit} className="space-y-6">
               <div className="text-center mb-4">
-                <p className="text-sm text-gray-600">
-                  Setting up as: <span className="font-semibold text-indigo-600">{roleType === 'teacher' ? 'Teacher' : 'Student'}</span>
+                <p className="text-sm text-gray-300">
+                  Setting up as: <span className="font-semibold text-indigo-400">{roleType === 'teacher' ? 'Teacher' : 'Student'}</span>
                 </p>
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="school" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <School className="w-5 h-5 text-indigo-600" />
+                <Label htmlFor="school" className="text-lg font-semibold text-gray-200 flex items-center gap-2">
+                  <School className="w-5 h-5 text-indigo-400" />
                   School Name
                 </Label>
                 <div className="relative">
@@ -169,7 +214,7 @@ export default function Onboarding() {
                       }}
                       onFocus={() => setShowSchoolDropdown(true)}
                       placeholder="Type or select your school"
-                      className="h-14 text-lg border-2 pr-10"
+                      className="h-14 text-lg border-2 pr-10 bg-zinc-800 text-gray-100 placeholder:text-gray-400 border-zinc-700 focus:border-indigo-500"
                       required
                     />
                     <ChevronDown 
@@ -178,15 +223,15 @@ export default function Onboarding() {
                   </div>
                   
                   {showSchoolDropdown && filteredSchools.length > 0 && (
-                    <div className="absolute z-50 w-full mt-2 bg-white border-2 border-gray-200 rounded-xl shadow-xl max-h-64 overflow-y-auto">
+                    <div className="absolute z-50 w-full mt-2 bg-zinc-800 border-2 border-zinc-700 rounded-xl shadow-xl max-h-64 overflow-y-auto">
                       {filteredSchools.map((school) => (
                         <button
                           key={school}
                           type="button"
                           onClick={() => handleSchoolSelect(school)}
-                          className="w-full px-4 py-3 text-left hover:bg-indigo-50 transition-colors border-b border-gray-100 last:border-b-0"
+                          className="w-full px-4 py-3 text-left hover:bg-zinc-700 transition-colors border-b border-zinc-700 last:border-b-0"
                         >
-                          <span className="text-gray-900">{school}</span>
+                          <span className="text-gray-100">{school}</span>
                         </button>
                       ))}
                     </div>
@@ -195,15 +240,15 @@ export default function Onboarding() {
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="grade" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <Award className="w-5 h-5 text-indigo-600" />
+                <Label htmlFor="grade" className="text-lg font-semibold text-gray-200 flex items-center gap-2">
+                  <Award className="w-5 h-5 text-indigo-400" />
                   Grade Level {roleType === 'teacher' ? '(Teaching)' : ''}
                 </Label>
                 <Select value={grade} onValueChange={setGrade} required>
-                  <SelectTrigger className="h-14 text-lg border-2">
+                  <SelectTrigger className="h-14 text-lg border-2 bg-zinc-800 text-gray-100 placeholder:text-gray-400 border-zinc-700 focus:border-indigo-500">
                     <SelectValue placeholder="Select grade" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-zinc-800 border-zinc-700 text-gray-100">
                     <SelectItem value="5">Grade 5</SelectItem>
                     <SelectItem value="6">Grade 6</SelectItem>
                     <SelectItem value="7">Grade 7</SelectItem>
@@ -217,15 +262,15 @@ export default function Onboarding() {
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="class" className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                  <Users className="w-5 h-5 text-indigo-600" />
+                <Label htmlFor="class" className="text-lg font-semibold text-gray-200 flex items-center gap-2">
+                  <Users className="w-5 h-5 text-indigo-400" />
                   Class Section {roleType === 'teacher' ? '(Teaching)' : ''}
                 </Label>
                 <Select value={classSection} onValueChange={setClassSection} required>
-                  <SelectTrigger className="h-14 text-lg border-2">
+                  <SelectTrigger className="h-14 text-lg border-2 bg-zinc-800 text-gray-100 placeholder:text-gray-400 border-zinc-700 focus:border-indigo-500">
                     <SelectValue placeholder="Select class" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-zinc-800 border-zinc-700 text-gray-100">
                     <SelectItem value="A">Class A</SelectItem>
                     <SelectItem value="B">Class B</SelectItem>
                     <SelectItem value="C">Class C</SelectItem>
@@ -238,7 +283,7 @@ export default function Onboarding() {
               <Button
                 type="submit"
                 disabled={!schoolName || !grade || !classSection || updateMutation.isPending}
-                className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-xl hover:shadow-2xl transition-all"
+                className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 shadow-xl hover:shadow-2xl transition-all text-white"
               >
                 {updateMutation.isPending ? (
                   <>
@@ -257,7 +302,7 @@ export default function Onboarding() {
                   setStep(1);
                   setRoleType("");
                 }}
-                className="w-full"
+                className="w-full text-gray-400 hover:bg-zinc-800 hover:text-gray-200"
                 disabled={updateMutation.isPending}
               >
                 Back
