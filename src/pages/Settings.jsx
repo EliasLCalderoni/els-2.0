@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,6 +19,7 @@ export default function Settings() {
   const [showEditForm, setShowEditForm] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState("dark");
   const [selectedBackground, setSelectedBackground] = useState("");
+  const [blurBackground, setBlurBackground] = useState(false);
   
   const queryClient = useQueryClient();
 
@@ -32,6 +35,7 @@ export default function Settings() {
       setClassSection(user.class_section || "");
       setSelectedTheme(user.theme || "dark");
       setSelectedBackground(user.background_image || "");
+      setBlurBackground(user.blur_background || false);
     }
   }, [user]);
 
@@ -148,6 +152,11 @@ export default function Settings() {
     themeUpdateMutation.mutate({ background_image: bgUrl });
   };
 
+  const handleBlurToggle = (checked) => {
+    setBlurBackground(checked);
+    themeUpdateMutation.mutate({ blur_background: checked });
+  };
+
   const handleSchoolSelect = (school) => {
     setSchoolName(school);
     setShowSchoolDropdown(false);
@@ -177,7 +186,19 @@ export default function Settings() {
   }
 
   return (
-    <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+    <div 
+      className="min-h-screen p-6 md:p-8 relative overflow-hidden" 
+      style={{ 
+        backgroundColor: style.bg,
+        backgroundImage: selectedBackground ? `url(${selectedBackground})` : 'none',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
+      }}
+    >
+      {selectedBackground && blurBackground && (
+        <div className="absolute inset-0 z-0 backdrop-blur-md" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}></div>
+      )}
       <div className="max-w-2xl mx-auto relative z-10">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>Settings</h1>
@@ -230,7 +251,7 @@ export default function Settings() {
             </p>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-4 mb-6">
               {backgroundOptions[theme].map((bg) => (
                 <button
                   key={bg.name}
@@ -267,6 +288,25 @@ export default function Settings() {
                 </button>
               ))}
             </div>
+
+            {/* Blur Background Toggle */}
+            {selectedBackground && (
+              <div className="flex items-center justify-between p-4 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
+                <div className="flex-1">
+                  <Label htmlFor="blur-toggle" className="text-base font-medium cursor-pointer" style={{ color: style.text }}>
+                    Blur Background
+                  </Label>
+                  <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
+                    Apply a blur effect to the background image for better readability
+                  </p>
+                </div>
+                <Switch
+                  id="blur-toggle"
+                  checked={blurBackground}
+                  onCheckedChange={handleBlurToggle}
+                />
+              </div>
+            )}
           </CardContent>
         </Card>
 

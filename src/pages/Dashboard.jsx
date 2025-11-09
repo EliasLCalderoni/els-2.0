@@ -1,4 +1,3 @@
-
 import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -38,6 +37,7 @@ export default function Dashboard() {
 
   const theme = user?.theme || 'dark';
   const backgroundImage = user?.background_image || '';
+  const blurBackground = user?.blur_background || false;
 
   const themeStyles = {
     dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
@@ -70,14 +70,18 @@ export default function Dashboard() {
         <>
           <div 
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url(${backgroundImage})` }}
+            style={{ 
+              backgroundImage: `url(${backgroundImage})`,
+              filter: blurBackground ? 'blur(8px)' : 'none',
+              transform: blurBackground ? 'scale(1.1)' : 'none'
+            }}
           />
           <div className="absolute inset-0 bg-black/60" />
         </>
       )}
 
       {/* Rose vine background - only in dark mode */}
-      {theme === 'dark' && (
+      {theme === 'dark' && !backgroundImage && (
         <div className="absolute inset-0 opacity-10 pointer-events-none">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <path d="M 0,100 Q 200,50 400,100 T 800,100" stroke="#dc2626" strokeWidth="2" fill="none" opacity="0.3"/>
