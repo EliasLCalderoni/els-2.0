@@ -2,10 +2,15 @@ import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
 import HomeworkList from "../components/homework/HomeworkList";
+import TeacherHomeworkList from "../components/homework/TeacherHomeworkList";
+import CreateHomeworkModal from "../components/homework/CreateHomeworkModal";
 
 export default function Homework() {
   const [activeTab, setActiveTab] = useState("all");
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: user } = useQuery({
@@ -19,9 +24,12 @@ export default function Homework() {
     initialData: [],
   });
 
-  const homework = allHomework.filter(hw => 
-    hw.grade === user?.grade && hw.class_section === user?.class_section
-  );
+  const isTeacher = user?.role_type === 'teacher';
+
+  // Filter homework based on user type
+  const homework = isTeacher 
+    ? allHomework.filter(hw => hw.grade === user?.grade && hw.class_section === user?.class_section)
+    : allHomework.filter(hw => hw.grade === user?.grade && hw.class_section === user?.class_section);
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Homework.update(id, data),
@@ -59,11 +67,28 @@ export default function Homework() {
       )}
 
       <div className="max-w-6xl mx-auto relative z-10">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>Homework</h1>
-          <p style={{ color: style.textSecondary }}>
-            Assignments for Grade {user?.grade}, Class {user?.class_section}
-          </p>
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>
+              {isTeacher ? 'Manage Homework' : 'Homework'}
+            </h1>
+            <p style={{ color: style.textSecondary }}>
+              {isTeacher 
+                ? `Assignments for Grade ${user?.grade}, Class ${user?.class_section}` 
+                : `Assignments for Grade ${user?.grade}, Class ${user?.class_section}`
+              }
+            </p>
+          </div>
+          
+          {isTeacher && (
+            <Button
+              onClick={() => setShowCreateModal(true)}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              Assign Homework
+            </Button>
+          )}
         </div>
 
         <div className="mb-6">
@@ -77,13 +102,31 @@ export default function Homework() {
           </Tabs>
         </div>
 
-        <HomeworkList 
-          homework={filteredHomework}
-          onStatusChange={(id, status) => updateMutation.mutate({ id, data: { status } })}
-          isLoading={isLoading}
+        {isTeacher ? (
+          <TeacherHomeworkList 
+            homework={filteredHomework}
+            isLoading={isLoading}
+            theme={theme}
+          />
+        ) : (
+          <HomeworkList 
+            homework={filteredHomework}
+            onStatusChange={(id, status) => updateMutation.mutate({ id, data: { status } })}
+            isLoading={isLoading}
+            theme={theme}
+          />
+        )}
+      </div>
+
+      {isTeacher && (
+        <CreateHomeworkModal
+          open={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+          grade={user?.grade}
+          classSection={user?.class_section}
           theme={theme}
         />
-      </div>
+      )}
     </div>
   );
 }
