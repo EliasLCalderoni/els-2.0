@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, LogOut, Settings } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, LogOut, Settings, Users } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -31,11 +31,19 @@ export default function Layout({ children, currentPageName }) {
   }
 
   const theme = user?.theme || 'dark';
+  const isTeacher = user?.role_type === 'teacher';
 
-  const navigationItems = [
+  const studentNavigation = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
     { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
   ];
+
+  const teacherNavigation = [
+    { title: "Dashboard", url: createPageUrl("TeacherDashboard"), icon: Users },
+    { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
+  ];
+
+  const navigationItems = isTeacher ? teacherNavigation : studentNavigation;
 
   const handleLogout = async () => {
     if (confirm('Are you sure you want to logout?')) {
