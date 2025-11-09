@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch"; // Added Switch import
 import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
@@ -17,7 +19,8 @@ export default function Settings() {
   const [showEditForm, setShowEditForm] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState("dark");
   const [selectedBackground, setSelectedBackground] = useState("");
-  
+  const [blurEnabled, setBlurEnabled] = useState(false); // Added blurEnabled state
+
   const queryClient = useQueryClient();
 
   const { data: user, isLoading } = useQuery({
@@ -32,6 +35,7 @@ export default function Settings() {
       setClassSection(user.class_section || "");
       setSelectedTheme(user.theme || "dark");
       setSelectedBackground(user.background_image || "");
+      setBlurEnabled(user.blur_background || false); // Set blurEnabled from user data
     }
   }, [user]);
 
@@ -61,41 +65,48 @@ export default function Settings() {
       {
         name: "Single Rose",
         url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/dccb9b6ff_perfect.jpg",
-        description: "Elegant single red rose"
+        description: "Elegant single red rose",
+        colors: { topRight: "#1a0a0a", bottomLeft: "#4a1515", center: "#2a0f0f" }
       },
       {
         name: "Rose Vines",
         url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/b19b0f50c_download1.jpg",
-        description: "Red roses on thorny vines"
+        description: "Red roses on thorny vines",
+        colors: { topRight: "#0f0a0a", bottomLeft: "#3a1212", center: "#1f0d0d" }
       },
       {
         name: "Minimal",
         url: "",
-        description: "Simple dark background"
+        description: "Simple dark background",
+        colors: null
       }
     ],
     medium: [
       {
         name: "Resting Knight",
         url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/19dcedbe9_NostalgicLofiMusicforStillnessandRecovery.jpg",
-        description: "Knight resting in flower field"
+        description: "Knight resting in flower field",
+        colors: { topRight: "#5a7a9a", bottomLeft: "#d4c4a4", center: "#8a9a7a" }
       },
       {
         name: "Minimal",
         url: "",
-        description: "Simple grey background"
+        description: "Simple grey background",
+        colors: null
       }
     ],
     light: [
       {
         name: "Divine Angel",
         url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/d14af314b_82ngelWallpapers_Freedownload_BestCollection.jpg",
-        description: "Majestic angel with golden wings"
+        description: "Majestic angel with golden wings",
+        colors: { topRight: "#a4c4e4", bottomLeft: "#f4e4c4", center: "#d4d4d4" }
       },
       {
         name: "Minimal",
         url: "",
-        description: "Simple light background"
+        description: "Simple light background",
+        colors: null
       }
     ]
   };
@@ -124,7 +135,7 @@ export default function Settings() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
+
     if (!schoolName || !grade || !classSection) {
       toast.error("Please fill in all fields");
       return;
@@ -140,12 +151,21 @@ export default function Settings() {
   const handleThemeChange = (theme) => {
     setSelectedTheme(theme);
     setSelectedBackground("");
-    themeUpdateMutation.mutate({ theme, background_image: "" });
+    setBlurEnabled(false); // Reset blur when theme changes
+    themeUpdateMutation.mutate({ theme, background_image: "", blur_background: false, bg_gradient_colors: null }); // Pass blur and gradient colors to reset
   };
 
-  const handleBackgroundChange = (bgUrl) => {
+  const handleBackgroundChange = (bgUrl, colors) => { // Added 'colors' parameter
     setSelectedBackground(bgUrl);
-    themeUpdateMutation.mutate({ background_image: bgUrl });
+    themeUpdateMutation.mutate({
+      background_image: bgUrl,
+      bg_gradient_colors: colors // Pass colors to mutation
+    });
+  };
+
+  const handleBlurToggle = (checked) => { // New function to handle blur toggle
+    setBlurEnabled(checked);
+    themeUpdateMutation.mutate({ blur_background: checked });
   };
 
   const handleSchoolSelect = (school) => {
@@ -229,12 +249,12 @@ export default function Settings() {
               Choose a background for your {theme} theme
             </p>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               {backgroundOptions[theme].map((bg) => (
                 <button
                   key={bg.name}
-                  onClick={() => handleBackgroundChange(bg.url)}
+                  onClick={() => handleBackgroundChange(bg.url, bg.colors)}
                   className={`relative group rounded-lg overflow-hidden border-2 transition-all ${
                     selectedBackground === bg.url ? 'ring-2 ring-red-500 border-red-500' : ''
                   }`}
@@ -267,6 +287,24 @@ export default function Settings() {
                 </button>
               ))}
             </div>
+
+            {selectedBackground && ( // Conditionally render blur toggle
+              <div className="flex items-center justify-between p-4 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
+                <div>
+                  <Label htmlFor="blur-toggle" className="text-base font-medium" style={{ color: style.text }}>
+                    Blur Background
+                  </Label>
+                  <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
+                    Apply a blur effect to the background image
+                  </p>
+                </div>
+                <Switch
+                  id="blur-toggle"
+                  checked={blurEnabled}
+                  onCheckedChange={handleBlurToggle}
+                />
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -352,12 +390,12 @@ export default function Settings() {
                         style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}
                         required
                       />
-                      <ChevronDown 
+                      <ChevronDown
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 pointer-events-none"
                         style={{ color: style.textSecondary }}
                       />
                     </div>
-                    
+
                     {showSchoolDropdown && filteredSchools.length > 0 && (
                       <div className="absolute z-50 w-full mt-2 border-2 rounded-xl shadow-xl max-h-64 overflow-y-auto" style={{ backgroundColor: style.card, borderColor: style.border }}>
                         {filteredSchools.map((school) => (

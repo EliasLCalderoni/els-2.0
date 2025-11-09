@@ -31,6 +31,7 @@ export default function Layout({ children, currentPageName }) {
   }
 
   const theme = user?.theme || 'dark';
+  const gradientColors = user?.bg_gradient_colors;
 
   const navigationItems = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
@@ -45,8 +46,8 @@ export default function Layout({ children, currentPageName }) {
 
   const themeStyles = {
     dark: {
-      bg: '#0a0a0a',
-      sidebar: '#1a1a1a',
+      bg: gradientColors ? gradientColors.center : '#0a0a0a',
+      sidebar: gradientColors ? gradientColors.topRight : '#1a1a1a',
       card: '#1a1a1a',
       border: '#3f3f46',
       text: '#ffffff',
@@ -55,8 +56,8 @@ export default function Layout({ children, currentPageName }) {
       accentHover: '#dc2626'
     },
     medium: {
-      bg: '#27272a',
-      sidebar: '#3f3f46',
+      bg: gradientColors ? gradientColors.center : '#27272a',
+      sidebar: gradientColors ? gradientColors.topRight : '#3f3f46',
       card: '#3f3f46',
       border: '#71717a',
       text: '#fafafa',
@@ -65,8 +66,8 @@ export default function Layout({ children, currentPageName }) {
       accentHover: '#ef4444'
     },
     light: {
-      bg: '#f9fafb',
-      sidebar: '#ffffff',
+      bg: gradientColors ? gradientColors.center : '#f9fafb',
+      sidebar: gradientColors ? gradientColors.topRight : '#ffffff',
       card: '#ffffff',
       border: '#d1d5db',
       text: '#111827',
@@ -77,6 +78,15 @@ export default function Layout({ children, currentPageName }) {
   };
 
   const style = themeStyles[theme];
+
+  // Create gradient background
+  const bgGradient = gradientColors 
+    ? `linear-gradient(135deg, ${gradientColors.topRight} 0%, ${gradientColors.center} 50%, ${gradientColors.bottomLeft} 100%)`
+    : style.bg;
+
+  const sidebarGradient = gradientColors
+    ? `linear-gradient(180deg, ${gradientColors.topRight} 0%, ${gradientColors.center} 100%)`
+    : style.sidebar;
 
   return (
     <SidebarProvider>
@@ -92,7 +102,6 @@ export default function Layout({ children, currentPageName }) {
           --theme-accent-hover: ${style.accentHover};
         }
         
-        /* Override Tailwind border classes with theme colors */
         [data-theme="${theme}"] .border-b {
           border-bottom-color: ${style.border} !important;
         }
@@ -103,9 +112,9 @@ export default function Layout({ children, currentPageName }) {
           border-right-color: ${style.border} !important;
         }
       `}</style>
-      <div className="min-h-screen flex w-full" style={{ backgroundColor: style.bg }} data-theme={theme}>
-        <Sidebar className="border-r" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
-          <SidebarHeader className="p-6" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
+      <div className="min-h-screen flex w-full" style={{ background: bgGradient }} data-theme={theme}>
+        <Sidebar className="border-r" style={{ background: sidebarGradient, borderColor: style.border }}>
+          <SidebarHeader className="p-6" style={{ background: 'transparent', borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl flex items-center justify-center shadow-lg shadow-red-900/50">
                 <GraduationCap className="w-6 h-6 text-white" />
@@ -117,7 +126,7 @@ export default function Layout({ children, currentPageName }) {
             </div>
           </SidebarHeader>
           
-          <SidebarContent className="p-3 flex flex-col h-full" style={{ backgroundColor: style.sidebar }}>
+          <SidebarContent className="p-3 flex flex-col h-full" style={{ background: 'transparent' }}>
             <SidebarGroup className="flex-1">
               <SidebarGroupContent>
                 <SidebarMenu>
@@ -131,7 +140,7 @@ export default function Layout({ children, currentPageName }) {
                         `}
                         style={{
                           color: location.pathname === item.url ? style.accent : style.textSecondary,
-                          backgroundColor: location.pathname === item.url ? (theme === 'light' ? '#fee2e2' : style.card) : 'transparent'
+                          backgroundColor: location.pathname === item.url ? (theme === 'light' ? '#fee2e2' : 'rgba(255,255,255,0.1)') : 'transparent'
                         }}
                       >
                         <Link to={item.url} className="flex items-center gap-3 px-4 py-3">
@@ -157,7 +166,7 @@ export default function Layout({ children, currentPageName }) {
                       `}
                       style={{
                         color: location.pathname === createPageUrl("Settings") ? style.accent : style.textSecondary,
-                        backgroundColor: location.pathname === createPageUrl("Settings") ? (theme === 'light' ? '#fee2e2' : style.card) : 'transparent'
+                        backgroundColor: location.pathname === createPageUrl("Settings") ? (theme === 'light' ? '#fee2e2' : 'rgba(255,255,255,0.1)') : 'transparent'
                       }}
                     >
                       <Link to={createPageUrl("Settings")} className="flex items-center gap-3 px-4 py-3">
@@ -185,8 +194,8 @@ export default function Layout({ children, currentPageName }) {
           </SidebarContent>
         </Sidebar>
 
-        <main className="flex-1 flex flex-col" style={{ backgroundColor: style.bg }}>
-          <header className="px-6 py-4 md:hidden sticky top-0 z-10" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
+        <main className="flex-1 flex flex-col" style={{ background: 'transparent' }}>
+          <header className="px-6 py-4 md:hidden sticky top-0 z-10" style={{ background: sidebarGradient, borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-4">
               <SidebarTrigger className="p-2 rounded-lg transition-colors duration-200" style={{ color: style.textSecondary }} />
               <div className="flex items-center gap-2">

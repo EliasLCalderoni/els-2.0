@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -45,6 +46,7 @@ export default function Homework() {
 
   const theme = user?.theme || 'dark';
   const backgroundImage = user?.background_image || '';
+  const blurBackground = user?.blur_background || false;
   
   const themeStyles = {
     dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
@@ -54,13 +56,16 @@ export default function Homework() {
   const style = themeStyles[theme];
 
   return (
-    <div className="min-h-screen p-4 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+    <div className="min-h-screen p-4 md:p-8 relative overflow-hidden" style={{ backgroundColor: 'transparent' }}>
       {/* Background Image */}
       {backgroundImage && (
         <>
           <div 
             className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url(${backgroundImage})` }}
+            style={{ 
+              backgroundImage: `url(${backgroundImage})`,
+              filter: blurBackground ? 'blur(8px)' : 'none'
+            }}
           />
           <div className="absolute inset-0 bg-black/60" />
         </>
