@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -7,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Sun, Moon, Sparkles } from "lucide-react";
+import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Settings() {
@@ -17,6 +16,7 @@ export default function Settings() {
   const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState("dark");
+  const [selectedBackground, setSelectedBackground] = useState("");
   
   const queryClient = useQueryClient();
 
@@ -31,6 +31,7 @@ export default function Settings() {
       setGrade(user.grade || "");
       setClassSection(user.class_section || "");
       setSelectedTheme(user.theme || "dark");
+      setSelectedBackground(user.background_image || "");
     }
   }, [user]);
 
@@ -55,6 +56,50 @@ export default function Settings() {
     school.toLowerCase().includes(schoolName.toLowerCase())
   );
 
+  const backgroundOptions = {
+    dark: [
+      {
+        name: "Single Rose",
+        url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/dccb9b6ff_perfect.jpg",
+        description: "Elegant single red rose"
+      },
+      {
+        name: "Rose Vines",
+        url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/b19b0f50c_download1.jpg",
+        description: "Red roses on thorny vines"
+      },
+      {
+        name: "Minimal",
+        url: "",
+        description: "Simple dark background"
+      }
+    ],
+    medium: [
+      {
+        name: "Resting Knight",
+        url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/19dcedbe9_NostalgicLofiMusicforStillnessandRecovery.jpg",
+        description: "Knight resting in flower field"
+      },
+      {
+        name: "Minimal",
+        url: "",
+        description: "Simple grey background"
+      }
+    ],
+    light: [
+      {
+        name: "Divine Angel",
+        url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/d14af314b_82ngelWallpapers_Freedownload_BestCollection.jpg",
+        description: "Majestic angel with golden wings"
+      },
+      {
+        name: "Minimal",
+        url: "",
+        description: "Simple light background"
+      }
+    ]
+  };
+
   const updateMutation = useMutation({
     mutationFn: async (data) => {
       await base44.auth.updateMe(data);
@@ -68,8 +113,8 @@ export default function Settings() {
   });
 
   const themeUpdateMutation = useMutation({
-    mutationFn: async (theme) => {
-      await base44.auth.updateMe({ theme });
+    mutationFn: async (data) => {
+      await base44.auth.updateMe(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
@@ -94,7 +139,13 @@ export default function Settings() {
 
   const handleThemeChange = (theme) => {
     setSelectedTheme(theme);
-    themeUpdateMutation.mutate(theme);
+    setSelectedBackground("");
+    themeUpdateMutation.mutate({ theme, background_image: "" });
+  };
+
+  const handleBackgroundChange = (bgUrl) => {
+    setSelectedBackground(bgUrl);
+    themeUpdateMutation.mutate({ background_image: bgUrl });
   };
 
   const handleSchoolSelect = (school) => {
@@ -127,11 +178,6 @@ export default function Settings() {
 
   return (
     <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
-      {/* Angel background */}
-      <div className="absolute inset-0 opacity-[0.03] pointer-events-none flex items-center justify-center">
-        <div className="text-[50rem] leading-none">👼</div>
-      </div>
-
       <div className="max-w-2xl mx-auto relative z-10">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>Settings</h1>
@@ -147,30 +193,79 @@ export default function Settings() {
             <div className="grid grid-cols-3 gap-4">
               <button
                 onClick={() => handleThemeChange('light')}
-                className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 transition-all ${selectedTheme === 'light' ? 'border-red-500' : ''}`}
+                className={`p-4 rounded-lg border-2 transition-all ${selectedTheme === 'light' ? 'ring-2 ring-red-500' : ''}`}
                 style={{ borderColor: selectedTheme === 'light' ? '#ef4444' : style.border, backgroundColor: selectedTheme === 'light' ? (theme === 'light' ? '#fee2e2' : style.bg) : 'transparent' }}
               >
-                <Sun className="w-8 h-8 mb-2" style={{ color: selectedTheme === 'light' ? '#ef4444' : style.textSecondary }}/>
-                <p className="text-sm font-medium" style={{ color: selectedTheme === 'light' ? '#ef4444' : style.text }}>Light</p>
+                <div className="w-full h-20 rounded bg-white border border-gray-200 mb-2"></div>
+                <p className="text-sm font-medium" style={{ color: style.text }}>Light</p>
               </button>
 
               <button
                 onClick={() => handleThemeChange('medium')}
-                className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 transition-all ${selectedTheme === 'medium' ? 'border-red-500' : ''}`}
+                className={`p-4 rounded-lg border-2 transition-all ${selectedTheme === 'medium' ? 'ring-2 ring-red-500' : ''}`}
                 style={{ borderColor: selectedTheme === 'medium' ? '#ef4444' : style.border, backgroundColor: selectedTheme === 'medium' ? (theme === 'light' ? '#fee2e2' : style.bg) : 'transparent' }}
               >
-                <Sparkles className="w-8 h-8 mb-2" style={{ color: selectedTheme === 'medium' ? '#ef4444' : style.textSecondary }}/>
-                <p className="text-sm font-medium" style={{ color: selectedTheme === 'medium' ? '#ef4444' : style.text }}>Medium</p>
+                <div className="w-full h-20 rounded bg-zinc-700 mb-2"></div>
+                <p className="text-sm font-medium" style={{ color: style.text }}>Medium</p>
               </button>
 
               <button
                 onClick={() => handleThemeChange('dark')}
-                className={`flex flex-col items-center justify-center p-4 rounded-lg border-2 transition-all ${selectedTheme === 'dark' ? 'border-red-500' : ''}`}
+                className={`p-4 rounded-lg border-2 transition-all ${selectedTheme === 'dark' ? 'ring-2 ring-red-500' : ''}`}
                 style={{ borderColor: selectedTheme === 'dark' ? '#ef4444' : style.border, backgroundColor: selectedTheme === 'dark' ? (theme === 'light' ? '#fee2e2' : style.bg) : 'transparent' }}
               >
-                <Moon className="w-8 h-8 mb-2" style={{ color: selectedTheme === 'dark' ? '#ef4444' : style.textSecondary }}/>
-                <p className="text-sm font-medium" style={{ color: selectedTheme === 'dark' ? '#ef4444' : style.text }}>Dark</p>
+                <div className="w-full h-20 rounded bg-black mb-2"></div>
+                <p className="text-sm font-medium" style={{ color: style.text }}>Dark</p>
               </button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Background Selector */}
+        <Card className="border shadow-xl mb-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <CardHeader>
+            <CardTitle className="text-xl" style={{ color: style.text }}>Background Wallpaper</CardTitle>
+            <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
+              Choose a background for your {theme} theme
+            </p>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-2 gap-4">
+              {backgroundOptions[theme].map((bg) => (
+                <button
+                  key={bg.name}
+                  onClick={() => handleBackgroundChange(bg.url)}
+                  className={`relative group rounded-lg overflow-hidden border-2 transition-all ${
+                    selectedBackground === bg.url ? 'ring-2 ring-red-500 border-red-500' : ''
+                  }`}
+                  style={{ borderColor: selectedBackground === bg.url ? '#ef4444' : style.border }}
+                >
+                  <div className="aspect-video relative">
+                    {bg.url ? (
+                      <img
+                        src={bg.url}
+                        alt={bg.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: style.bg }}>
+                        <p className="text-sm" style={{ color: style.textSecondary }}>No Background</p>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3" style={{ backgroundColor: style.card }}>
+                    <p className="text-sm font-medium" style={{ color: style.text }}>{bg.name}</p>
+                    <p className="text-xs mt-0.5" style={{ color: style.textSecondary }}>{bg.description}</p>
+                  </div>
+                  {selectedBackground === bg.url && (
+                    <div className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1">
+                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                  )}
+                </button>
+              ))}
             </div>
           </CardContent>
         </Card>
@@ -228,8 +323,8 @@ export default function Settings() {
                   <Button
                     onClick={() => setShowEditForm(true)}
                     variant="outline"
-                    className="w-full h-12 text-base font-medium border-2 hover:bg-gray-50"
-                    style={{ borderColor: style.border, color: style.text, backgroundColor: style.card }}
+                    className="w-full h-12 text-base font-medium border-2"
+                    style={{ borderColor: style.border, color: style.text }}
                   >
                     Change School, Grade and Class
                   </Button>
@@ -238,8 +333,8 @@ export default function Settings() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-3">
-                  <Label htmlFor="school" className="text-base font-semibold" style={{ color: style.text }}>
-                    <School className="w-5 h-5 text-red-600 inline-block align-middle mr-2" />
+                  <Label htmlFor="school" className="text-base font-semibold flex items-center gap-2" style={{ color: style.text }}>
+                    <School className="w-5 h-5 text-red-600" />
                     School Name
                   </Label>
                   <div className="relative">
@@ -254,11 +349,11 @@ export default function Settings() {
                         onFocus={() => setShowSchoolDropdown(true)}
                         placeholder="Type or select your school"
                         className="h-12 text-base border-2 pr-10"
+                        style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}
                         required
-                        style={{ borderColor: style.border, backgroundColor: style.card, color: style.text }}
                       />
                       <ChevronDown 
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none"
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 pointer-events-none"
                         style={{ color: style.textSecondary }}
                       />
                     </div>
@@ -270,8 +365,8 @@ export default function Settings() {
                             key={school}
                             type="button"
                             onClick={() => handleSchoolSelect(school)}
-                            className="w-full px-4 py-3 text-left hover:bg-gray-50 transition-colors border-b last:border-b-0"
-                            style={{ borderColor: style.border, color: style.text }}
+                            className="w-full px-4 py-3 text-left hover:opacity-80 transition-colors border-b last:border-b-0"
+                            style={{ borderColor: style.border }}
                           >
                             <span style={{ color: style.text }}>{school}</span>
                           </button>
@@ -282,42 +377,42 @@ export default function Settings() {
                 </div>
 
                 <div className="space-y-3">
-                  <Label htmlFor="grade" className="text-base font-semibold" style={{ color: style.text }}>
-                    <Award className="w-5 h-5 text-red-600 inline-block align-middle mr-2" />
+                  <Label htmlFor="grade" className="text-base font-semibold flex items-center gap-2" style={{ color: style.text }}>
+                    <Award className="w-5 h-5 text-red-600" />
                     Grade Level
                   </Label>
                   <Select value={grade} onValueChange={setGrade} required>
-                    <SelectTrigger className="h-12 text-base border-2" style={{ borderColor: style.border, backgroundColor: style.card, color: style.text }}>
+                    <SelectTrigger className="h-12 text-base border-2" style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
                       <SelectValue placeholder="Select your grade" />
                     </SelectTrigger>
                     <SelectContent style={{ backgroundColor: style.card, borderColor: style.border }}>
-                      <SelectItem value="5" style={{ color: style.text }}>Grade 5</SelectItem>
-                      <SelectItem value="6" style={{ color: style.text }}>Grade 6</SelectItem>
-                      <SelectItem value="7" style={{ color: style.text }}>Grade 7</SelectItem>
-                      <SelectItem value="8" style={{ color: style.text }}>Grade 8</SelectItem>
-                      <SelectItem value="9" style={{ color: style.text }}>Grade 9</SelectItem>
-                      <SelectItem value="10" style={{ color: style.text }}>Grade 10</SelectItem>
-                      <SelectItem value="11" style={{ color: style.text }}>Grade 11</SelectItem>
-                      <SelectItem value="12" style={{ color: style.text }}>Grade 12</SelectItem>
+                      <SelectItem value="5">Grade 5</SelectItem>
+                      <SelectItem value="6">Grade 6</SelectItem>
+                      <SelectItem value="7">Grade 7</SelectItem>
+                      <SelectItem value="8">Grade 8</SelectItem>
+                      <SelectItem value="9">Grade 9</SelectItem>
+                      <SelectItem value="10">Grade 10</SelectItem>
+                      <SelectItem value="11">Grade 11</SelectItem>
+                      <SelectItem value="12">Grade 12</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-3">
-                  <Label htmlFor="class" className="text-base font-semibold" style={{ color: style.text }}>
-                    <Users className="w-5 h-5 text-red-600 inline-block align-middle mr-2" />
+                  <Label htmlFor="class" className="text-base font-semibold flex items-center gap-2" style={{ color: style.text }}>
+                    <Users className="w-5 h-5 text-red-600" />
                     Class Section
                   </Label>
                   <Select value={classSection} onValueChange={setClassSection} required>
-                    <SelectTrigger className="h-12 text-base border-2" style={{ borderColor: style.border, backgroundColor: style.card, color: style.text }}>
+                    <SelectTrigger className="h-12 text-base border-2" style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
                       <SelectValue placeholder="Select your class" />
                     </SelectTrigger>
                     <SelectContent style={{ backgroundColor: style.card, borderColor: style.border }}>
-                      <SelectItem value="A" style={{ color: style.text }}>Class A</SelectItem>
-                      <SelectItem value="B" style={{ color: style.text }}>Class B</SelectItem>
-                      <SelectItem value="C" style={{ color: style.text }}>Class C</SelectItem>
-                      <SelectItem value="D" style={{ color: style.text }}>Class D</SelectItem>
-                      <SelectItem value="E" style={{ color: style.text }}>Class E</SelectItem>
+                      <SelectItem value="A">Class A</SelectItem>
+                      <SelectItem value="B">Class B</SelectItem>
+                      <SelectItem value="C">Class C</SelectItem>
+                      <SelectItem value="D">Class D</SelectItem>
+                      <SelectItem value="E">Class E</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -329,7 +424,6 @@ export default function Settings() {
                     onClick={handleCancelEdit}
                     disabled={updateMutation.isPending}
                     className="flex-1 h-12 text-base font-medium"
-                    style={{ borderColor: style.border, color: style.text, backgroundColor: style.card }}
                   >
                     Cancel
                   </Button>

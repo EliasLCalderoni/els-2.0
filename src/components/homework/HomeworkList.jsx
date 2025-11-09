@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,9 +11,16 @@ import { format, differenceInDays } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 
-export default function HomeworkList({ homework, onStatusChange, isLoading }) {
+export default function HomeworkList({ homework, onStatusChange, isLoading, theme = 'dark' }) {
   const [uploadingId, setUploadingId] = useState(null);
   const queryClient = useQueryClient();
+
+  const themeStyles = {
+    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
+    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
+    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  };
+  const style = themeStyles[theme];
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Homework.update(id, data),
@@ -63,11 +71,11 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
     return (
       <div className="space-y-4">
         {[...Array(3)].map((_, i) => (
-          <Card key={i} className="border-none shadow-xl bg-[#1a1a1a]">
+          <Card key={i} className="border-none shadow-xl" style={{ backgroundColor: style.card }}>
             <CardContent className="p-6">
-              <Skeleton className="h-6 w-3/4 mb-4 bg-zinc-800" />
-              <Skeleton className="h-4 w-1/2 mb-2 bg-zinc-800" />
-              <Skeleton className="h-4 w-1/3 bg-zinc-800" />
+              <Skeleton className="h-6 w-3/4 mb-4" style={{ backgroundColor: style.border }} />
+              <Skeleton className="h-4 w-1/2 mb-2" style={{ backgroundColor: style.border }} />
+              <Skeleton className="h-4 w-1/3" style={{ backgroundColor: style.border }} />
             </CardContent>
           </Card>
         ))}
@@ -77,9 +85,9 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
 
   if (homework.length === 0) {
     return (
-      <Card className="border border-zinc-800 shadow-xl bg-[#1a1a1a]">
+      <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
         <CardContent className="p-12 text-center">
-          <p className="text-zinc-400 text-lg">
+          <p className="text-lg" style={{ color: style.textSecondary }}>
             No homework found. You're all caught up!
           </p>
         </CardContent>
@@ -94,12 +102,12 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
         const isOverdue = daysUntil < 0 && hw.status !== 'completed';
 
         return (
-          <Card key={hw.id} className="border border-zinc-800 bg-[#1a1a1a] shadow-xl hover:shadow-2xl transition-all duration-300">
+          <Card key={hw.id} className="border shadow-xl hover:shadow-2xl transition-all duration-300" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-6">
               <div className="flex items-start justify-between mb-4">
                 <div className="flex-1">
                   <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-xl font-semibold text-white">
+                    <h3 className="text-xl font-semibold" style={{ color: style.text }}>
                       {hw.title}
                     </h3>
                     <Badge className={getPriorityColor(hw.priority)}>
@@ -109,13 +117,13 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
                       {hw.status.replace('_', ' ')}
                     </Badge>
                   </div>
-                  <p className="text-sm text-zinc-400 mb-2">{hw.class_name}</p>
+                  <p className="text-sm mb-2" style={{ color: style.textSecondary }}>{hw.class_name}</p>
                   {hw.description && (
-                    <p className="text-zinc-300 mb-3">{hw.description}</p>
+                    <p className="mb-3" style={{ color: style.text }}>{hw.description}</p>
                   )}
                   {hw.content_text && (
-                    <div className="mt-3 p-3 bg-[#2a2a2a] rounded-lg border border-zinc-800">
-                      <p className="text-sm text-zinc-300 whitespace-pre-wrap">{hw.content_text}</p>
+                    <div className="mt-3 p-3 rounded-lg border" style={{ backgroundColor: theme === 'light' ? '#f3f4f6' : style.bg, borderColor: style.border }}>
+                      <p className="text-sm whitespace-pre-wrap" style={{ color: style.text }}>{hw.content_text}</p>
                     </div>
                   )}
                 </div>
@@ -123,7 +131,7 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
 
               {/* File Upload Section */}
               {hw.status !== 'completed' && (
-                <div className="mb-4 p-4 bg-[#2a2a2a] rounded-lg border border-zinc-800">
+                <div className="mb-4 p-4 rounded-lg border" style={{ backgroundColor: theme === 'light' ? '#f3f4f6' : style.bg, borderColor: style.border }}>
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex-1">
                       {hw.file_url ? (
@@ -153,21 +161,22 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
                             type="file"
                             onChange={(e) => handleFileUpload(e, hw.id)}
                             disabled={uploadingId === hw.id}
-                            className="cursor-pointer bg-[#1a1a1a] border-zinc-700 text-zinc-300"
+                            className="cursor-pointer"
+                            style={{ backgroundColor: style.card, borderColor: style.border, color: style.textSecondary }}
                           />
-                          <Upload className="w-5 h-5 text-zinc-500" />
+                          <Upload className="w-5 h-5" style={{ color: style.textSecondary }} />
                         </div>
                       )}
                     </div>
                   </div>
                   {uploadingId === hw.id && (
-                    <p className="text-sm text-zinc-500 mt-2">Uploading...</p>
+                    <p className="text-sm mt-2" style={{ color: style.textSecondary }}>Uploading...</p>
                   )}
                 </div>
               )}
 
               {hw.file_url && hw.status === 'completed' && (
-                <div className="mb-4 p-4 bg-[#2a2a2a] rounded-lg border border-zinc-800">
+                <div className="mb-4 p-4 rounded-lg border" style={{ backgroundColor: theme === 'light' ? '#f3f4f6' : style.bg, borderColor: style.border }}>
                   <div className="flex items-center gap-3">
                     <FileText className="w-5 h-5 text-red-400" />
                     <a 
@@ -184,8 +193,8 @@ export default function HomeworkList({ homework, onStatusChange, isLoading }) {
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="w-4 h-4 text-zinc-500" />
-                  <span className={isOverdue ? 'text-red-400 font-medium' : 'text-zinc-400'}>
+                  <Calendar className="w-4 h-4" style={{ color: style.textSecondary }} />
+                  <span className={isOverdue ? 'text-red-400 font-medium' : ''} style={{ color: isOverdue ? undefined : style.textSecondary }}>
                     Due {format(new Date(hw.due_date), 'MMM d, yyyy')}
                     {isOverdue && ' (Overdue)'}
                     {daysUntil === 0 && ' (Today)'}

@@ -1,3 +1,4 @@
+
 import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -36,6 +37,7 @@ export default function Dashboard() {
   );
 
   const theme = user?.theme || 'dark';
+  const backgroundImage = user?.background_image || '';
 
   const themeStyles = {
     dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
@@ -63,6 +65,17 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+      {/* Background Image */}
+      {backgroundImage && (
+        <>
+          <div 
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: `url(${backgroundImage})` }}
+          />
+          <div className="absolute inset-0 bg-black/60" />
+        </>
+      )}
+
       {/* Rose vine background - only in dark mode */}
       {theme === 'dark' && (
         <div className="absolute inset-0 opacity-10 pointer-events-none">
