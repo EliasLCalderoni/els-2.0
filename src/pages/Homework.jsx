@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -27,7 +26,6 @@ export default function Homework() {
 
   const isTeacher = user?.role_type === 'teacher';
 
-  // Filter homework based on user type
   const homework = isTeacher 
     ? allHomework.filter(hw => hw.grade === user?.grade && hw.class_section === user?.class_section)
     : allHomework.filter(hw => hw.grade === user?.grade && hw.class_section === user?.class_section);

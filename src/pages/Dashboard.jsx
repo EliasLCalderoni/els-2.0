@@ -1,8 +1,7 @@
-
 import React, { useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate }1 from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import { format } from "date-fns";
