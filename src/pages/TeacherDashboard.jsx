@@ -1,14 +1,14 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, User, ClipboardList, Brain, MessageSquare, Plus } from "lucide-react";
+import { Loader2, User, Brain, MessageSquare, Calendar as CalendarIcon, Plus } from "lucide-react";
 import StudentProgressView from "../components/teacher/StudentProgressView";
 import QuizManager from "../components/teacher/QuizManager";
 import AnnouncementManager from "../components/teacher/AnnouncementManager";
+import ScheduleManager from "../components/teacher/ScheduleManager";
 
 export default function TeacherDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -18,16 +18,9 @@ export default function TeacherDashboard() {
     queryFn: () => base44.auth.me(),
   });
 
-  const { data: homework } = useQuery({
-    queryKey: ['homework'],
-    queryFn: () => base44.entities.Homework.list('-due_date'),
-    initialData: [],
-    enabled: !!user,
-  });
-
-  const { data: quizzes } = useQuery({
-    queryKey: ['quizzes'],
-    queryFn: () => base44.entities.Quiz.list('-created_date'),
+  const { data: schedule } = useQuery({
+    queryKey: ['schedule'],
+    queryFn: () => base44.entities.Schedule.list(),
     initialData: [],
     enabled: !!user,
   });
@@ -58,9 +51,23 @@ export default function TeacherDashboard() {
     );
   }
 
-  const myHomework = homework.filter(hw => hw.grade === user?.grade && hw.class_section === user?.class_section);
-  const myQuizzes = quizzes.filter(q => q.grade === user?.grade && q.class_section === user?.class_section);
-  const myAnnouncements = announcements.filter(a => a.grade === user?.grade && a.class_section === user?.class_section);
+  const mySchedule = schedule.filter(s => s.teacher_email === user?.email);
+  const myAnnouncements = announcements.filter(a => 
+    a.teacher_email === user?.email && 
+    (a.broadcast_type === 'school' || (a.grade === user?.grade && a.class_section === user?.class_section))
+  );
+
+  // Group schedule by day
+  const scheduleByDay = {
+    Monday: mySchedule.filter(s => s.day_of_week === 'Monday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Tuesday: mySchedule.filter(s => s.day_of_week === 'Tuesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Wednesday: mySchedule.filter(s => s.day_of_week === 'Wednesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Thursday: mySchedule.filter(s => s.day_of_week === 'Thursday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Friday: mySchedule.filter(s => s.day_of_week === 'Friday').sort((a, b) => a.start_time.localeCompare(b.start_time))
+  };
+
+  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const totalClasses = mySchedule.length;
 
   return (
     <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
@@ -92,8 +99,12 @@ export default function TeacherDashboard() {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="shadow-xl border" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <TabsTrigger value="overview" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
-              <ClipboardList className="w-4 h-4 mr-2" />
+              <CalendarIcon className="w-4 h-4 mr-2" />
               Overview
+            </TabsTrigger>
+            <TabsTrigger value="schedule" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
+              <CalendarIcon className="w-4 h-4 mr-2" />
+              My Schedule
             </TabsTrigger>
             <TabsTrigger value="progress" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
               <User className="w-4 h-4 mr-2" />
@@ -114,8 +125,8 @@ export default function TeacherDashboard() {
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardContent className="p-6">
                   <div className="space-y-2">
-                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Active Assignments</p>
-                    <p className="text-3xl font-semibold" style={{ color: style.text }}>{myHomework.length}</p>
+                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Classes This Week</p>
+                    <p className="text-3xl font-semibold" style={{ color: style.text }}>{totalClasses}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -123,8 +134,10 @@ export default function TeacherDashboard() {
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardContent className="p-6">
                   <div className="space-y-2">
-                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Active Quizzes</p>
-                    <p className="text-3xl font-semibold text-indigo-400">{myQuizzes.filter(q => q.status === 'published').length}</p>
+                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Today's Classes</p>
+                    <p className="text-3xl font-semibold text-indigo-400">
+                      {scheduleByDay[daysOfWeek[new Date().getDay() - 1]]?.length || 0}
+                    </p>
                   </div>
                 </CardContent>
               </Card>
@@ -142,17 +155,30 @@ export default function TeacherDashboard() {
             <div className="grid md:grid-cols-2 gap-6">
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardHeader>
-                  <CardTitle style={{ color: style.text }}>Recent Assignments</CardTitle>
+                  <CardTitle style={{ color: style.text }}>This Week's Schedule</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {myHomework.length === 0 ? (
-                    <p className="text-center py-8" style={{ color: style.textSecondary }}>No assignments yet</p>
+                  {totalClasses === 0 ? (
+                    <p className="text-center py-8" style={{ color: style.textSecondary }}>No classes scheduled</p>
                   ) : (
-                    <div className="space-y-3">
-                      {myHomework.slice(0, 5).map((hw) => (
-                        <div key={hw.id} className="p-3 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
-                          <p className="font-medium" style={{ color: style.text }}>{hw.title}</p>
-                          <p className="text-sm" style={{ color: style.textSecondary }}>{hw.class_name}</p>
+                    <div className="space-y-4">
+                      {daysOfWeek.slice(0, 3).map((day) => (
+                        <div key={day}>
+                          <h4 className="font-semibold mb-2" style={{ color: style.text }}>{day}</h4>
+                          {scheduleByDay[day].length === 0 ? (
+                            <p className="text-sm" style={{ color: style.textSecondary }}>No classes</p>
+                          ) : (
+                            <div className="space-y-2">
+                              {scheduleByDay[day].map((cls, idx) => (
+                                <div key={idx} className="p-3 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
+                                  <p className="font-medium" style={{ color: style.text }}>{cls.subject}</p>
+                                  <p className="text-sm" style={{ color: style.textSecondary }}>
+                                    {cls.start_time} - {cls.end_time} • Room {cls.room}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -171,8 +197,15 @@ export default function TeacherDashboard() {
                     <div className="space-y-3">
                       {myAnnouncements.slice(0, 5).map((announcement) => (
                         <div key={announcement.id} className="p-3 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
-                          <p className="font-medium" style={{ color: style.text }}>{announcement.title}</p>
-                          <p className="text-sm line-clamp-2" style={{ color: style.textSecondary }}>{announcement.message}</p>
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-medium flex-1" style={{ color: style.text }}>{announcement.title}</p>
+                            {announcement.broadcast_type === 'school' && (
+                              <span className="text-xs px-2 py-1 rounded bg-purple-900 text-purple-100">
+                                School-wide
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-sm line-clamp-2 mt-1" style={{ color: style.textSecondary }}>{announcement.message}</p>
                         </div>
                       ))}
                     </div>
@@ -180,6 +213,10 @@ export default function TeacherDashboard() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          <TabsContent value="schedule">
+            <ScheduleManager user={user} theme={theme} />
           </TabsContent>
 
           <TabsContent value="progress">

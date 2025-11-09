@@ -1,0 +1,266 @@
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery, useMutation, useQueryClient } from "@tantml:react-query";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Plus, Trash2, Clock } from "lucide-react";
+import { toast } from "sonner";
+
+export default function ScheduleManager({ user, theme = 'dark' }) {
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [dayOfWeek, setDayOfWeek] = useState("Monday");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [subject, setSubject] = useState("");
+  const [grade, setGrade] = useState("");
+  const [classSection, setClassSection] = useState("");
+  const [room, setRoom] = useState("");
+
+  const queryClient = useQueryClient();
+
+  const themeStyles = {
+    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
+    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
+    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  };
+  const style = themeStyles[theme];
+
+  const { data: schedule } = useQuery({
+    queryKey: ['schedule'],
+    queryFn: () => base44.entities.Schedule.list(),
+    initialData: [],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data) => base44.entities.Schedule.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schedule'] });
+      toast.success("Class added to schedule!");
+      handleClose();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Schedule.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schedule'] });
+      toast.success("Class removed from schedule!");
+    },
+  });
+
+  const mySchedule = schedule.filter(s => s.teacher_email === user?.email);
+
+  const scheduleByDay = {
+    Monday: mySchedule.filter(s => s.day_of_week === 'Monday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Tuesday: mySchedule.filter(s => s.day_of_week === 'Tuesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Wednesday: mySchedule.filter(s => s.day_of_week === 'Wednesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Thursday: mySchedule.filter(s => s.day_of_week === 'Thursday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Friday: mySchedule.filter(s => s.day_of_week === 'Friday').sort((a, b) => a.start_time.localeCompare(b.start_time))
+  };
+
+  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+  const handleCreate = () => {
+    if (!dayOfWeek || !startTime || !endTime || !subject || !grade || !classSection) {
+      toast.error("Please fill in all required fields");
+      return;
+    }
+
+    createMutation.mutate({
+      teacher_email: user.email,
+      day_of_week: dayOfWeek,
+      start_time: startTime,
+      end_time: endTime,
+      subject,
+      grade,
+      class_section: classSection,
+      room: room || "TBA"
+    });
+  };
+
+  const handleClose = () => {
+    setDayOfWeek("Monday");
+    setStartTime("");
+    setEndTime("");
+    setSubject("");
+    setGrade("");
+    setClassSection("");
+    setRoom("");
+    setShowCreateModal(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold" style={{ color: style.text }}>My Schedule</h2>
+        <Button
+          onClick={() => setShowCreateModal(true)}
+          className="bg-indigo-600 hover:bg-indigo-700 text-white"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          Add Class
+        </Button>
+      </div>
+
+      <div className="grid md:grid-cols-5 gap-4">
+        {daysOfWeek.map((day) => (
+          <Card key={day} className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base" style={{ color: style.text }}>{day}</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {scheduleByDay[day].length === 0 ? (
+                <p className="text-sm text-center py-4" style={{ color: style.textSecondary }}>No classes</p>
+              ) : (
+                scheduleByDay[day].map((cls) => (
+                  <div key={cls.id} className="p-3 rounded-lg border relative group" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <p className="font-semibold text-sm" style={{ color: style.text }}>{cls.subject}</p>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          if (confirm(`Remove ${cls.subject}?`)) {
+                            deleteMutation.mutate(cls.id);
+                          }
+                        }}
+                        className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0 hover:bg-red-900"
+                      >
+                        <Trash2 className="w-3 h-3 text-red-400" />
+                      </Button>
+                    </div>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-1 text-xs" style={{ color: style.textSecondary }}>
+                        <Clock className="w-3 h-3" />
+                        <span>{cls.start_time} - {cls.end_time}</span>
+                      </div>
+                      <p className="text-xs" style={{ color: style.textSecondary }}>
+                        Grade {cls.grade}{cls.class_section}
+                      </p>
+                      <p className="text-xs" style={{ color: style.textSecondary }}>
+                        Room: {cls.room}
+                      </p>
+                    </div>
+                  </div>
+                ))
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Dialog open={showCreateModal} onOpenChange={handleClose}>
+        <DialogContent className="max-w-md" style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <DialogHeader>
+            <DialogTitle style={{ color: style.text }}>Add Class to Schedule</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label style={{ color: style.text }}>Day of Week *</Label>
+              <Select value={dayOfWeek} onValueChange={setDayOfWeek}>
+                <SelectTrigger className="mt-1" style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {daysOfWeek.map((day) => (
+                    <SelectItem key={day} value={day}>{day}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label style={{ color: style.text }}>Start Time *</Label>
+                <Input
+                  type="time"
+                  value={startTime}
+                  onChange={(e) => setStartTime(e.target.value)}
+                  className="mt-1"
+                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+                />
+              </div>
+              <div>
+                <Label style={{ color: style.text }}>End Time *</Label>
+                <Input
+                  type="time"
+                  value={endTime}
+                  onChange={(e) => setEndTime(e.target.value)}
+                  className="mt-1"
+                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label style={{ color: style.text }}>Subject *</Label>
+              <Input
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                placeholder="e.g., Mathematics"
+                className="mt-1"
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label style={{ color: style.text }}>Grade *</Label>
+                <Select value={grade} onValueChange={setGrade}>
+                  <SelectTrigger className="mt-1" style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {['5', '6', '7', '8', '9', '10', '11', '12'].map((g) => (
+                      <SelectItem key={g} value={g}>Grade {g}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label style={{ color: style.text }}>Section *</Label>
+                <Select value={classSection} onValueChange={setClassSection}>
+                  <SelectTrigger className="mt-1" style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
+                    <SelectValue placeholder="Select" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {['A', 'B', 'C', 'D', 'E'].map((s) => (
+                      <SelectItem key={s} value={s}>Class {s}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <Label style={{ color: style.text }}>Room</Label>
+              <Input
+                value={room}
+                onChange={(e) => setRoom(e.target.value)}
+                placeholder="e.g., 101"
+                className="mt-1"
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4">
+              <Button variant="outline" onClick={handleClose}>Cancel</Button>
+              <Button
+                onClick={handleCreate}
+                disabled={createMutation.isPending}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white"
+              >
+                {createMutation.isPending ? "Adding..." : "Add Class"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
