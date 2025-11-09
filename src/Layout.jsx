@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, LogOut, Settings, User } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, LogOut, Settings, User, MessageSquare } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -37,11 +37,13 @@ export default function Layout({ children, currentPageName }) {
   const studentNavigation = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
     { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
+    { title: "Messages", url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
   const teacherNavigation = [
     { title: "Dashboard", url: createPageUrl("TeacherDashboard"), icon: User },
     { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
+    { title: "Messages", url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
   const navigationItems = isTeacher ? teacherNavigation : studentNavigation;
