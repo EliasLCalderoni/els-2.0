@@ -110,16 +110,16 @@ export default function MessageThread({ conversation, currentUser, theme = 'dark
                 <div
                   className={`max-w-[70%] rounded-lg p-4 ${
                     isCurrentUser
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-indigo-600'
                       : theme === 'light'
-                        ? 'bg-gray-100 border'
+                        ? 'bg-gray-200 border border-gray-300'
                         : 'bg-zinc-800 border border-zinc-700'
                   }`}
                 >
-                  <p className="text-sm mb-2 whitespace-pre-wrap">
+                  <p className={`text-sm mb-2 whitespace-pre-wrap ${isCurrentUser ? 'text-white' : ''}`} style={{ color: isCurrentUser ? '#ffffff' : style.text }}>
                     {msg.content}
                   </p>
-                  <p className={`text-xs ${isCurrentUser ? 'text-indigo-200' : ''}`} style={{ color: isCurrentUser ? undefined : style.textSecondary }}>
+                  <p className={`text-xs ${isCurrentUser ? 'text-indigo-100' : ''}`} style={{ color: isCurrentUser ? '#c7d2fe' : style.textSecondary }}>
                     {format(new Date(msg.created_date), 'MMM d, h:mm a')}
                   </p>
                 </div>

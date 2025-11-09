@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -170,16 +171,16 @@ export default function QuizManager({ user, theme = 'dark' }) {
                   <p className="text-sm mb-2" style={{ color: style.textSecondary }}>{quiz.subject}</p>
                   <div className="flex flex-wrap gap-2">
                     <Badge className={
-                      quiz.status === 'published' ? 'bg-green-900 text-green-100' :
-                      quiz.status === 'closed' ? 'bg-red-900 text-red-100' :
-                      'bg-yellow-900 text-yellow-100'
+                      quiz.status === 'published' ? 'bg-green-700 text-green-100 border-green-600' :
+                      quiz.status === 'closed' ? 'bg-red-800 text-red-100 border-red-700' :
+                      'bg-yellow-700 text-yellow-100 border-yellow-600'
                     }>
                       {quiz.status}
                     </Badge>
-                    <Badge variant="outline" style={{ borderColor: style.border, color: style.textSecondary }}>
+                    <Badge variant="outline" className="text-white border-zinc-600">
                       {quiz.questions?.length || 0} questions
                     </Badge>
-                    <Badge variant="outline" style={{ borderColor: style.border, color: style.textSecondary }}>
+                    <Badge variant="outline" className="text-white border-zinc-600">
                       {quiz.total_points} pts
                     </Badge>
                   </div>
@@ -209,7 +210,7 @@ export default function QuizManager({ user, theme = 'dark' }) {
                   size="sm"
                   variant="outline"
                   onClick={() => handleEdit(quiz)}
-                  style={{ borderColor: style.border, color: style.text }}
+                  className="border-zinc-600 text-white hover:bg-zinc-700"
                 >
                   <Edit className="w-4 h-4 mr-1" />
                   Edit
@@ -222,7 +223,7 @@ export default function QuizManager({ user, theme = 'dark' }) {
                       deleteMutation.mutate(quiz.id);
                     }
                   }}
-                  className="bg-red-900 hover:bg-red-800"
+                  className="bg-red-900 hover:bg-red-800 text-white"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>

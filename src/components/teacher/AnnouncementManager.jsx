@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -58,8 +59,8 @@ export default function AnnouncementManager({ user, theme = 'dark' }) {
     },
   });
 
-  const myAnnouncements = announcements.filter(a => 
-    a.grade === user?.grade && 
+  const myAnnouncements = announcements.filter(a =>
+    a.grade === user?.grade &&
     a.class_section === user?.class_section
   );
 
@@ -97,11 +98,11 @@ export default function AnnouncementManager({ user, theme = 'dark' }) {
 
   const getPriorityColor = (priority) => {
     switch (priority) {
-      case 'urgent': return 'bg-red-900 text-red-100';
-      case 'high': return 'bg-orange-900 text-orange-100';
-      case 'medium': return 'bg-blue-900 text-blue-100';
-      case 'low': return 'bg-gray-700 text-gray-300';
-      default: return 'bg-gray-700 text-gray-300';
+      case 'urgent': return 'bg-red-800 text-red-100 border-red-700';
+      case 'high': return 'bg-orange-800 text-orange-100 border-orange-700';
+      case 'medium': return 'bg-blue-800 text-blue-100 border-blue-700';
+      case 'low': return 'bg-gray-700 text-gray-200 border-gray-600';
+      default: return 'bg-gray-700 text-gray-200 border-gray-600';
     }
   };
 
@@ -153,7 +154,7 @@ export default function AnnouncementManager({ user, theme = 'dark' }) {
                   size="sm"
                   variant="outline"
                   onClick={() => handleTogglePin(announcement)}
-                  style={{ borderColor: style.border, color: style.text }}
+                  className="border-zinc-600 text-white hover:bg-zinc-700"
                 >
                   {announcement.is_pinned ? (
                     <>
@@ -175,7 +176,7 @@ export default function AnnouncementManager({ user, theme = 'dark' }) {
                       deleteMutation.mutate(announcement.id);
                     }
                   }}
-                  className="bg-red-900 hover:bg-red-800"
+                  className="bg-red-900 hover:bg-red-800 text-white"
                 >
                   <Trash2 className="w-4 h-4 mr-1" />
                   Delete

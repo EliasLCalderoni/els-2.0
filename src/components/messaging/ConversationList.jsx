@@ -32,12 +32,14 @@ export default function ConversationList({
                 onClick={() => onSelectConversation(conv)}
                 className={`w-full p-4 rounded-lg border-2 transition-all text-left ${
                   isSelected
-                    ? 'border-indigo-600 bg-indigo-950/50'
-                    : 'border-transparent hover:bg-opacity-50'
+                    ? 'border-indigo-600'
+                    : 'border-transparent hover:opacity-80'
                 }`}
                 style={{
                   backgroundColor: isSelected 
-                    ? undefined 
+                    ? theme === 'light' 
+                      ? '#eef2ff'
+                      : '#312e81'
                     : theme === 'light' 
                       ? '#f9fafb' 
                       : style.bg
@@ -51,23 +53,23 @@ export default function ConversationList({
                     <div className="flex items-center justify-between mb-1">
                       <h3 
                         className={`font-semibold truncate ${isUnread ? 'font-bold' : ''}`}
-                        style={{ color: style.text }}
+                        style={{ color: isSelected && theme === 'light' ? '#312e81' : style.text }}
                       >
                         {conv.otherPartyName}
                       </h3>
                       {isUnread && (
-                        <Badge className="bg-red-600 text-white text-xs">
+                        <Badge className="bg-red-600 text-white text-xs ml-2">
                           {conv.unreadCount}
                         </Badge>
                       )}
                     </div>
                     <p 
                       className={`text-sm truncate ${isUnread ? 'font-medium' : ''}`}
-                      style={{ color: style.textSecondary }}
+                      style={{ color: isSelected && theme === 'light' ? '#4338ca' : style.textSecondary }}
                     >
                       {conv.latestMessage.content}
                     </p>
-                    <p className="text-xs mt-1" style={{ color: style.textSecondary }}>
+                    <p className="text-xs mt-1" style={{ color: isSelected && theme === 'light' ? '#6366f1' : style.textSecondary }}>
                       {format(new Date(conv.latestMessage.created_date), 'MMM d, h:mm a')}
                     </p>
                   </div>

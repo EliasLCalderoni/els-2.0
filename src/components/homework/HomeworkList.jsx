@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -87,7 +86,7 @@ export default function HomeworkList({ homework, onStatusChange, isLoading, them
     return (
       <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
         <CardContent className="p-12 text-center">
-          <p className="text-lg" style={{ color: style.textSecondary }}>
+          <p className="text-lg" style={{ color: style.text }}>
             No homework found. You're all caught up!
           </p>
         </CardContent>
@@ -150,7 +149,7 @@ export default function HomeworkList({ homework, onStatusChange, isLoading, them
                             size="sm"
                             onClick={() => handleRemoveFile(hw.id)}
                             disabled={uploadingId === hw.id}
-                            className="text-zinc-400 hover:text-white"
+                            style={{ color: style.textSecondary }}
                           >
                             <X className="w-4 h-4" />
                           </Button>
@@ -162,7 +161,7 @@ export default function HomeworkList({ homework, onStatusChange, isLoading, them
                             onChange={(e) => handleFileUpload(e, hw.id)}
                             disabled={uploadingId === hw.id}
                             className="cursor-pointer"
-                            style={{ backgroundColor: style.card, borderColor: style.border, color: style.textSecondary }}
+                            style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}
                           />
                           <Upload className="w-5 h-5" style={{ color: style.textSecondary }} />
                         </div>
@@ -194,7 +193,7 @@ export default function HomeworkList({ homework, onStatusChange, isLoading, them
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="w-4 h-4" style={{ color: style.textSecondary }} />
-                  <span className={isOverdue ? 'text-red-400 font-medium' : ''} style={{ color: isOverdue ? undefined : style.textSecondary }}>
+                  <span className={isOverdue ? 'text-red-400 font-medium' : ''} style={{ color: isOverdue ? '#f87171' : style.textSecondary }}>
                     Due {format(new Date(hw.due_date), 'MMM d, yyyy')}
                     {isOverdue && ' (Overdue)'}
                     {daysUntil === 0 && ' (Today)'}
