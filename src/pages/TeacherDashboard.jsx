@@ -1,10 +1,11 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Users, ClipboardList, Brain, MessageSquare, Plus } from "lucide-react";
+import { Loader2, User, ClipboardList, Brain, MessageSquare, Plus } from "lucide-react";
 import StudentProgressView from "../components/teacher/StudentProgressView";
 import QuizManager from "../components/teacher/QuizManager";
 import AnnouncementManager from "../components/teacher/AnnouncementManager";
@@ -95,7 +96,7 @@ export default function TeacherDashboard() {
               Overview
             </TabsTrigger>
             <TabsTrigger value="progress" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
-              <Users className="w-4 h-4 mr-2" />
+              <User className="w-4 h-4 mr-2" />
               Student Progress
             </TabsTrigger>
             <TabsTrigger value="quizzes" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>

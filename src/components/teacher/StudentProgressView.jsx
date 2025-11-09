@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -53,14 +54,14 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
     },
   });
 
-  const students = allUsers.filter(u => 
-    u.role_type === 'student' && 
-    u.grade === user?.grade && 
+  const students = allUsers.filter(u =>
+    u.role_type === 'student' &&
+    u.grade === user?.grade &&
     u.class_section === user?.class_section
   );
 
-  const myHomework = homework.filter(hw => 
-    hw.grade === user?.grade && 
+  const myHomework = homework.filter(hw =>
+    hw.grade === user?.grade &&
     hw.class_section === user?.class_section
   );
 
@@ -71,7 +72,7 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
     const avgGrade = studentRecords.length > 0
       ? studentRecords.reduce((sum, pr) => sum + (pr.grade || 0), 0) / studentRecords.length
       : 0;
-    
+
     return {
       completed,
       total,
@@ -100,7 +101,7 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
       <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
         <CardHeader>
           <CardTitle className="flex items-center gap-2" style={{ color: style.text }}>
-            <Users className="w-5 h-5" />
+            <User className="w-5 h-5" />
             Student Overview
           </CardTitle>
         </CardHeader>
@@ -238,7 +239,7 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
                             </div>
                           )}
                         </div>
-                        
+
                         {record.status === 'completed' && (record.grade === undefined || record.grade === null) && (
                           <div className="mt-3 space-y-3 pt-3 border-t" style={{ borderColor: style.border }}>
                             <div>
