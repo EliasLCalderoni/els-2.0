@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle } from "lucide-react";
+import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X } from "lucide-react";
 import { toast } from "sonner";
 
 export default function Settings() {
@@ -20,6 +19,7 @@ export default function Settings() {
   const [selectedTheme, setSelectedTheme] = useState("dark");
   const [selectedBackground, setSelectedBackground] = useState("");
   const [blurBackground, setBlurBackground] = useState(false);
+  const [uploadingBackground, setUploadingBackground] = useState(false);
   
   const queryClient = useQueryClient();
 
@@ -60,50 +60,6 @@ export default function Settings() {
     school.toLowerCase().includes(schoolName.toLowerCase())
   );
 
-  const backgroundOptions = {
-    dark: [
-      {
-        name: "Single Rose",
-        url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/dccb9b6ff_perfect.jpg",
-        description: "Elegant single red rose"
-      },
-      {
-        name: "Rose Vines",
-        url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/b19b0f50c_download1.jpg",
-        description: "Red roses on thorny vines"
-      },
-      {
-        name: "Minimal",
-        url: "",
-        description: "Simple dark background"
-      }
-    ],
-    medium: [
-      {
-        name: "Resting Knight",
-        url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/19dcedbe9_NostalgicLofiMusicforStillnessandRecovery.jpg",
-        description: "Knight resting in flower field"
-      },
-      {
-        name: "Minimal",
-        url: "",
-        description: "Simple grey background"
-      }
-    ],
-    light: [
-      {
-        name: "Divine Angel",
-        url: "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/68fbed1966985bd4f9e08c7d/d14af314b_82ngelWallpapers_Freedownload_BestCollection.jpg",
-        description: "Majestic angel with golden wings"
-      },
-      {
-        name: "Minimal",
-        url: "",
-        description: "Simple light background"
-      }
-    ]
-  };
-
   const updateMutation = useMutation({
     mutationFn: async (data) => {
       await base44.auth.updateMe(data);
@@ -143,13 +99,30 @@ export default function Settings() {
 
   const handleThemeChange = (theme) => {
     setSelectedTheme(theme);
-    setSelectedBackground("");
-    themeUpdateMutation.mutate({ theme, background_image: "" });
+    themeUpdateMutation.mutate({ theme });
   };
 
-  const handleBackgroundChange = (bgUrl) => {
-    setSelectedBackground(bgUrl);
-    themeUpdateMutation.mutate({ background_image: bgUrl });
+  const handleBackgroundUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingBackground(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      setSelectedBackground(file_url);
+      themeUpdateMutation.mutate({ background_image: file_url });
+      toast.success("Background uploaded!");
+    } catch (error) {
+      toast.error("Failed to upload background");
+    } finally {
+      setUploadingBackground(false);
+    }
+  };
+
+  const handleRemoveBackground = () => {
+    setSelectedBackground("");
+    themeUpdateMutation.mutate({ background_image: "" });
+    toast.success("Background removed!");
   };
 
   const handleBlurToggle = (checked) => {
@@ -242,69 +215,67 @@ export default function Settings() {
           </CardContent>
         </Card>
 
-        {/* Background Selector */}
+        {/* Background Upload */}
         <Card className="border shadow-xl mb-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
           <CardHeader>
-            <CardTitle className="text-xl" style={{ color: style.text }}>Background Wallpaper</CardTitle>
+            <CardTitle className="text-xl" style={{ color: style.text }}>Custom Background</CardTitle>
             <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
-              Choose a background for your {theme} theme
+              Upload your own background image
             </p>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              {backgroundOptions[theme].map((bg) => (
-                <button
-                  key={bg.name}
-                  onClick={() => handleBackgroundChange(bg.url)}
-                  className={`relative group rounded-lg overflow-hidden border-2 transition-all ${
-                    selectedBackground === bg.url ? 'ring-2 ring-red-500 border-red-500' : ''
-                  }`}
-                  style={{ borderColor: selectedBackground === bg.url ? '#ef4444' : style.border }}
-                >
-                  <div className="aspect-video relative">
-                    {bg.url ? (
-                      <img
-                        src={bg.url}
-                        alt={bg.name}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: style.bg }}>
-                        <p className="text-sm" style={{ color: style.textSecondary }}>No Background</p>
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-3" style={{ backgroundColor: style.card }}>
-                    <p className="text-sm font-medium" style={{ color: style.text }}>{bg.name}</p>
-                    <p className="text-xs mt-0.5" style={{ color: style.textSecondary }}>{bg.description}</p>
-                  </div>
-                  {selectedBackground === bg.url && (
-                    <div className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1">
-                      <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Blur Background Toggle */}
-            {selectedBackground && (
-              <div className="flex items-center justify-between p-4 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
-                <div className="flex-1">
-                  <Label htmlFor="blur-toggle" className="text-base font-medium cursor-pointer" style={{ color: style.text }}>
-                    Blur Background
-                  </Label>
-                  <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
-                    Apply a blur effect to the background image for better readability
-                  </p>
+            {selectedBackground ? (
+              <div className="space-y-4">
+                <div className="relative aspect-video rounded-lg overflow-hidden border-2" style={{ borderColor: style.border }}>
+                  <img
+                    src={selectedBackground}
+                    alt="Current background"
+                    className="w-full h-full object-cover"
+                  />
+                  <Button
+                    onClick={handleRemoveBackground}
+                    className="absolute top-2 right-2 bg-red-600 hover:bg-red-700 text-white"
+                    size="sm"
+                  >
+                    <X className="w-4 h-4 mr-1" />
+                    Remove
+                  </Button>
                 </div>
-                <Switch
-                  id="blur-toggle"
-                  checked={blurBackground}
-                  onCheckedChange={handleBlurToggle}
+
+                {/* Blur Toggle */}
+                <div className="flex items-center justify-between p-4 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
+                  <div className="flex-1">
+                    <Label htmlFor="blur-toggle" className="text-base font-medium cursor-pointer" style={{ color: style.text }}>
+                      Blur Background
+                    </Label>
+                    <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
+                      Apply a blur effect to the background image for better readability
+                    </p>
+                  </div>
+                  <Switch
+                    id="blur-toggle"
+                    checked={blurBackground}
+                    onCheckedChange={handleBlurToggle}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="border-2 border-dashed rounded-lg p-8 text-center" style={{ borderColor: style.border }}>
+                <Upload className="w-12 h-12 mx-auto mb-4" style={{ color: style.textSecondary }} />
+                <p className="mb-4" style={{ color: style.text }}>
+                  {uploadingBackground ? "Uploading..." : "Upload a background image"}
+                </p>
+                <Input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleBackgroundUpload}
+                  disabled={uploadingBackground}
+                  className="max-w-xs mx-auto"
+                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                 />
+                <p className="text-sm mt-4" style={{ color: style.textSecondary }}>
+                  Recommended: High resolution images (1920x1080 or higher)
+                </p>
               </div>
             )}
           </CardContent>
