@@ -6,8 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { GraduationCap, School, Award, Loader2, Users, ChevronDown, BookOpen, Brain, Eye, Headphones, Hand, FileText } from "lucide-react";
 
 export default function Onboarding() {
@@ -18,8 +16,6 @@ export default function Onboarding() {
   const [classSection, setClassSection] = useState("");
   const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
   const [learningStyle, setLearningStyle] = useState("");
-  const [selectedSubjects, setSelectedSubjects] = useState([]);
-  const [quizAnswers, setQuizAnswers] = useState({});
 
   const heidelbergSchools = [
     "Heidelberg College",
@@ -41,21 +37,6 @@ export default function Onboarding() {
   const filteredSchools = heidelbergSchools.filter(school =>
     school.toLowerCase().includes(schoolName.toLowerCase())
   );
-
-  const availableSubjects = [
-    "Mathematics",
-    "English",
-    "Science",
-    "History",
-    "Geography",
-    "Physics",
-    "Chemistry",
-    "Biology",
-    "Literature",
-    "Computer Science",
-    "Art",
-    "Music"
-  ];
 
   const learningStyles = [
     {
@@ -84,67 +65,12 @@ export default function Onboarding() {
     }
   ];
 
-  const quizQuestions = {
-    Mathematics: [
-      {
-        id: "math1",
-        question: "What is the value of x in: 2x + 5 = 15?",
-        options: ["5", "10", "7.5", "20"],
-        correct: "5",
-        difficulty: "intermediate"
-      },
-      {
-        id: "math2",
-        question: "What is the area of a circle with radius 5?",
-        options: ["25π", "10π", "5π", "50π"],
-        correct: "25π",
-        difficulty: "intermediate"
-      }
-    ],
-    Science: [
-      {
-        id: "sci1",
-        question: "What is the process by which plants make food?",
-        options: ["Respiration", "Photosynthesis", "Digestion", "Fermentation"],
-        correct: "Photosynthesis",
-        difficulty: "beginner"
-      },
-      {
-        id: "sci2",
-        question: "What is the chemical symbol for water?",
-        options: ["H2O", "CO2", "O2", "H2O2"],
-        correct: "H2O",
-        difficulty: "beginner"
-      }
-    ],
-    English: [
-      {
-        id: "eng1",
-        question: "What is a metaphor?",
-        options: [
-          "A direct comparison using 'like' or 'as'",
-          "A comparison without using 'like' or 'as'",
-          "An exaggeration",
-          "Giving human qualities to non-human things"
-        ],
-        correct: "A comparison without using 'like' or 'as'",
-        difficulty: "intermediate"
-      },
-      {
-        id: "eng2",
-        question: "Identify the verb in: 'She quickly ran to school.'",
-        options: ["She", "quickly", "ran", "school"],
-        correct: "ran",
-        difficulty: "beginner"
-      }
-    ]
-  };
-
   const updateMutation = useMutation({
     mutationFn: async (data) => {
       await base44.auth.updateMe(data);
     },
     onSuccess: () => {
+      localStorage.setItem("onboarded", "true");
       window.location.href = "/";
     },
   });
@@ -159,7 +85,7 @@ export default function Onboarding() {
     if (!schoolName || !grade || !classSection) return;
     
     if (roleType === 'teacher') {
-      // Teachers skip learning style and quiz
+      // Teachers skip learning style
       updateMutation.mutate({
         school_name: schoolName,
         grade: grade,
@@ -175,51 +101,14 @@ export default function Onboarding() {
 
   const handleLearningStyleSubmit = () => {
     if (!learningStyle) return;
-    setStep(4);
-  };
-
-  const handleSubjectsSubmit = () => {
-    if (selectedSubjects.length === 0) return;
-    setStep(5);
-  };
-
-  const handleQuizSubmit = () => {
-    // Calculate knowledge assessment
-    const knowledgeAssessment = {};
     
-    selectedSubjects.forEach(subject => {
-      const subjectQuestions = quizQuestions[subject] || [];
-      let correctAnswers = 0;
-      
-      subjectQuestions.forEach(q => {
-        if (quizAnswers[q.id] === q.correct) {
-          correctAnswers++;
-        }
-      });
-      
-      const score = subjectQuestions.length > 0 
-        ? (correctAnswers / subjectQuestions.length) * 100 
-        : 0;
-      
-      let level = "beginner";
-      if (score >= 70) level = "advanced";
-      else if (score >= 40) level = "intermediate";
-      
-      knowledgeAssessment[subject] = {
-        level,
-        quiz_score: score,
-        completed_at: new Date().toISOString()
-      };
-    });
-
+    // Complete setup for students
     updateMutation.mutate({
       school_name: schoolName,
       grade: grade,
       class_section: classSection,
       role_type: roleType,
       learning_style: learningStyle,
-      subjects_of_interest: selectedSubjects,
-      knowledge_assessment: knowledgeAssessment,
       is_verified: true
     });
   };
@@ -227,26 +116,6 @@ export default function Onboarding() {
   const handleSchoolSelect = (school) => {
     setSchoolName(school);
     setShowSchoolDropdown(false);
-  };
-
-  const toggleSubject = (subject) => {
-    setSelectedSubjects(prev => 
-      prev.includes(subject) 
-        ? prev.filter(s => s !== subject)
-        : [...prev, subject]
-    );
-  };
-
-  const handleQuizAnswer = (questionId, answer) => {
-    setQuizAnswers(prev => ({ ...prev, [questionId]: answer }));
-  };
-
-  const getQuizProgress = () => {
-    const totalQuestions = selectedSubjects.reduce((acc, subject) => 
-      acc + (quizQuestions[subject]?.length || 0), 0
-    );
-    const answeredQuestions = Object.keys(quizAnswers).length;
-    return { answered: answeredQuestions, total: totalQuestions };
   };
 
   return (
@@ -302,14 +171,12 @@ export default function Onboarding() {
               {step === 1 && "Choose your role"}
               {step === 2 && "Enter your class details"}
               {step === 3 && "What's your learning style?"}
-              {step === 4 && "Select your subjects"}
-              {step === 5 && "Quick knowledge check"}
             </p>
           </div>
 
           {/* Step Indicator */}
           <div className="flex justify-center gap-2">
-            {[1, 2, 3, 4, 5].map((i) => (
+            {[1, 2, 3].map((i) => (
               <div
                 key={i}
                 className={`w-2 h-2 rounded-full transition-all ${
@@ -478,7 +345,7 @@ export default function Onboarding() {
             </form>
           )}
 
-          {/* Step 3: Learning Style */}
+          {/* Step 3: Learning Style (Students Only) */}
           {step === 3 && (
             <div className="space-y-6">
               <div className="text-center space-y-2">
@@ -524,140 +391,7 @@ export default function Onboarding() {
 
               <Button
                 onClick={handleLearningStyleSubmit}
-                disabled={!learningStyle}
-                className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white"
-              >
-                Continue
-              </Button>
-
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setStep(2)}
-                className="w-full text-gray-400 hover:bg-zinc-800 hover:text-gray-200"
-              >
-                Back
-              </Button>
-            </div>
-          )}
-
-          {/* Step 4: Select Subjects */}
-          {step === 4 && (
-            <div className="space-y-6">
-              <div className="text-center space-y-2">
-                <BookOpen className="w-12 h-12 text-indigo-400 mx-auto" />
-                <p className="text-gray-300">
-                  Which subjects are you most interested in?
-                </p>
-                <p className="text-sm text-gray-400">
-                  Select at least one subject to continue
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                {availableSubjects.map((subject) => (
-                  <button
-                    key={subject}
-                    onClick={() => toggleSubject(subject)}
-                    className={`p-4 rounded-xl border-2 transition-all ${
-                      selectedSubjects.includes(subject)
-                        ? 'border-indigo-600 bg-indigo-950/50'
-                        : 'border-zinc-700 hover:border-zinc-600 hover:bg-zinc-800'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className={`font-medium ${selectedSubjects.includes(subject) ? 'text-indigo-400' : 'text-gray-300'}`}>
-                        {subject}
-                      </span>
-                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
-                        selectedSubjects.includes(subject)
-                          ? 'bg-indigo-600 border-indigo-600'
-                          : 'border-zinc-600'
-                      }`}>
-                        {selectedSubjects.includes(subject) && (
-                          <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                          </svg>
-                        )}
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
-              <Button
-                onClick={handleSubjectsSubmit}
-                disabled={selectedSubjects.length === 0}
-                className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white"
-              >
-                Continue to Quiz
-              </Button>
-
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setStep(3)}
-                className="w-full text-gray-400 hover:bg-zinc-800 hover:text-gray-200"
-              >
-                Back
-              </Button>
-            </div>
-          )}
-
-          {/* Step 5: Knowledge Quiz */}
-          {step === 5 && (
-            <div className="space-y-6">
-              <div className="text-center space-y-2">
-                <Brain className="w-12 h-12 text-indigo-400 mx-auto" />
-                <p className="text-gray-300">
-                  Quick knowledge check
-                </p>
-                <p className="text-sm text-gray-400">
-                  This helps us understand your current level and recommend appropriate content
-                </p>
-              </div>
-
-              <div className="space-y-6">
-                {selectedSubjects.map((subject) => {
-                  const questions = quizQuestions[subject] || [];
-                  if (questions.length === 0) return null;
-
-                  return (
-                    <div key={subject} className="space-y-4">
-                      <h3 className="text-lg font-semibold text-indigo-400">{subject}</h3>
-                      {questions.map((question) => (
-                        <div key={question.id} className="p-4 rounded-xl border-2 border-zinc-700 bg-zinc-800/50">
-                          <p className="text-gray-200 mb-3">{question.question}</p>
-                          <RadioGroup
-                            value={quizAnswers[question.id] || ""}
-                            onValueChange={(value) => handleQuizAnswer(question.id, value)}
-                          >
-                            {question.options.map((option, idx) => (
-                              <div key={idx} className="flex items-center space-x-2 p-2 rounded hover:bg-zinc-700/50">
-                                <RadioGroupItem value={option} id={`${question.id}-${idx}`} />
-                                <Label htmlFor={`${question.id}-${idx}`} className="text-gray-300 cursor-pointer flex-1">
-                                  {option}
-                                </Label>
-                              </div>
-                            ))}
-                          </RadioGroup>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center justify-between p-4 rounded-lg bg-zinc-800 border border-zinc-700">
-                <span className="text-gray-300">Quiz Progress</span>
-                <span className="text-indigo-400 font-semibold">
-                  {getQuizProgress().answered} / {getQuizProgress().total} answered
-                </span>
-              </div>
-
-              <Button
-                onClick={handleQuizSubmit}
-                disabled={getQuizProgress().answered < getQuizProgress().total || updateMutation.isPending}
+                disabled={!learningStyle || updateMutation.isPending}
                 className="w-full h-16 text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white"
               >
                 {updateMutation.isPending ? (
@@ -673,7 +407,7 @@ export default function Onboarding() {
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => setStep(4)}
+                onClick={() => setStep(2)}
                 className="w-full text-gray-400 hover:bg-zinc-800 hover:text-gray-200"
                 disabled={updateMutation.isPending}
               >
