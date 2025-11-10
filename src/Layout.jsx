@@ -1,24 +1,3 @@
-import { Navigate } from "react-router-dom";
-
-function Layout({ children }) {
-  // ✅ Put this at the top of the function
-  const userOnboarded = localStorage.getItem("onboarded");
-
-  // Check if someone is trying to access dashboards without onboarding
-  const path = window.location.pathname;
-  if (!userOnboarded && (path.includes("teacherdashboard") || path.includes("studentdashboard"))) {
-    return <Navigate to="/onboarding" />;
-  }
-
-  // Normal page render
-  return (
-    <>
-      {children}
-    </>
-  );
-}
-
-export default Layout;
 
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
