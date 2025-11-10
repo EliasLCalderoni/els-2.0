@@ -26,6 +26,14 @@ export default function Layout({ children, currentPageName }) {
     queryFn: () => base44.auth.me(),
   });
 
+// ✅ Onboarding guard: block dashboard access if user hasn't completed onboarding
+const userOnboarded = localStorage.getItem("onboarded");
+const path = window.location.pathname;
+
+if (!userOnboarded && (path.includes("teacherdashboard") || path.includes("studentdashboard"))) {
+  return <Navigate to="/onboarding" />;
+}
+
   // Don't show sidebar on Onboarding page
   if (currentPageName === "Onboarding") {
     return <>{children}</>;
