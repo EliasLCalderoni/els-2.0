@@ -7,9 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X, Languages } from "lucide-react";
+import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X } from "lucide-react";
 import { toast } from "sonner";
-import { useTranslation } from "@/utils/translations";
 
 export default function Settings() {
   const [schoolName, setSchoolName] = useState("");
@@ -21,7 +20,6 @@ export default function Settings() {
   const [selectedBackground, setSelectedBackground] = useState("");
   const [blurBackground, setBlurBackground] = useState(false);
   const [uploadingBackground, setUploadingBackground] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState("de");
   
   const queryClient = useQueryClient();
 
@@ -29,8 +27,6 @@ export default function Settings() {
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
-
-  const { t } = useTranslation(user?.language || 'de');
 
   useEffect(() => {
     if (user) {
@@ -40,7 +36,6 @@ export default function Settings() {
       setSelectedTheme(user.theme || "dark");
       setSelectedBackground(user.background_image || "");
       setBlurBackground(user.blur_background || false);
-      setSelectedLanguage(user.language || "de");
     }
   }, [user]);
 
@@ -72,7 +67,7 @@ export default function Settings() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
       queryClient.invalidateQueries({ queryKey: ['homework'] });
-      toast.success(t('settingsUpdated'));
+      toast.success("Settings updated successfully!");
       setShowEditForm(false);
     },
   });
@@ -83,7 +78,7 @@ export default function Settings() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['currentUser'] });
-      toast.success(t('themeUpdated'));
+      toast.success("Theme updated!");
     },
   });
 
@@ -107,12 +102,6 @@ export default function Settings() {
     themeUpdateMutation.mutate({ theme });
   };
 
-  const handleLanguageChange = (language) => {
-    setSelectedLanguage(language);
-    themeUpdateMutation.mutate({ language });
-    toast.success(t('languageUpdated'));
-  };
-
   const handleBackgroundUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -122,7 +111,7 @@ export default function Settings() {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       setSelectedBackground(file_url);
       themeUpdateMutation.mutate({ background_image: file_url });
-      toast.success(t('backgroundUploaded'));
+      toast.success("Background uploaded!");
     } catch (error) {
       toast.error("Failed to upload background");
     } finally {
@@ -133,7 +122,7 @@ export default function Settings() {
   const handleRemoveBackground = () => {
     setSelectedBackground("");
     themeUpdateMutation.mutate({ background_image: "" });
-    toast.success(t('backgroundRemoved'));
+    toast.success("Background removed!");
   };
 
   const handleBlurToggle = (checked) => {
@@ -185,45 +174,14 @@ export default function Settings() {
       )}
       <div className="max-w-2xl mx-auto relative z-10">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>{t('settingsTitle')}</h1>
-          <p style={{ color: style.textSecondary }}>{t('settingsDescription')}</p>
+          <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>Settings</h1>
+          <p style={{ color: style.textSecondary }}>Manage your account settings and preferences</p>
         </div>
-
-        {/* Language Selector */}
-        <Card className="border shadow-xl mb-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
-          <CardHeader>
-            <CardTitle className="text-xl flex items-center gap-2" style={{ color: style.text }}>
-              <Languages className="w-5 h-5" />
-              {t('languagePreference')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 gap-4">
-              <button
-                onClick={() => handleLanguageChange('de')}
-                className={`p-4 rounded-lg border-2 transition-all ${selectedLanguage === 'de' ? 'ring-2 ring-red-500' : ''}`}
-                style={{ borderColor: selectedLanguage === 'de' ? '#ef4444' : style.border, backgroundColor: selectedLanguage === 'de' ? (theme === 'light' ? '#fee2e2' : style.bg) : 'transparent' }}
-              >
-                <div className="text-4xl mb-2">🇩🇪</div>
-                <p className="text-sm font-medium" style={{ color: style.text }}>{t('german')}</p>
-              </button>
-
-              <button
-                onClick={() => handleLanguageChange('en')}
-                className={`p-4 rounded-lg border-2 transition-all ${selectedLanguage === 'en' ? 'ring-2 ring-red-500' : ''}`}
-                style={{ borderColor: selectedLanguage === 'en' ? '#ef4444' : style.border, backgroundColor: selectedLanguage === 'en' ? (theme === 'light' ? '#fee2e2' : style.bg) : 'transparent' }}
-              >
-                <div className="text-4xl mb-2">🇬🇧</div>
-                <p className="text-sm font-medium" style={{ color: style.text }}>{t('english')}</p>
-              </button>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* Theme Selector */}
         <Card className="border shadow-xl mb-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
           <CardHeader>
-            <CardTitle className="text-xl" style={{ color: style.text }}>{t('themePreference')}</CardTitle>
+            <CardTitle className="text-xl" style={{ color: style.text }}>Theme Preference</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-3 gap-4">
@@ -233,7 +191,7 @@ export default function Settings() {
                 style={{ borderColor: selectedTheme === 'light' ? '#ef4444' : style.border, backgroundColor: selectedTheme === 'light' ? (theme === 'light' ? '#fee2e2' : style.bg) : 'transparent' }}
               >
                 <div className="w-full h-20 rounded bg-white border border-gray-200 mb-2"></div>
-                <p className="text-sm font-medium" style={{ color: style.text }}>{t('lightTheme')}</p>
+                <p className="text-sm font-medium" style={{ color: style.text }}>Light</p>
               </button>
 
               <button
@@ -242,7 +200,7 @@ export default function Settings() {
                 style={{ borderColor: selectedTheme === 'medium' ? '#ef4444' : style.border, backgroundColor: selectedTheme === 'medium' ? (theme === 'light' ? '#fee2e2' : style.bg) : 'transparent' }}
               >
                 <div className="w-full h-20 rounded bg-zinc-700 mb-2"></div>
-                <p className="text-sm font-medium" style={{ color: style.text }}>{t('mediumTheme')}</p>
+                <p className="text-sm font-medium" style={{ color: style.text }}>Medium</p>
               </button>
 
               <button
@@ -251,7 +209,7 @@ export default function Settings() {
                 style={{ borderColor: selectedTheme === 'dark' ? '#ef4444' : style.border, backgroundColor: selectedTheme === 'dark' ? (theme === 'light' ? '#fee2e2' : style.bg) : 'transparent' }}
               >
                 <div className="w-full h-20 rounded bg-black mb-2"></div>
-                <p className="text-sm font-medium" style={{ color: style.text }}>{t('darkTheme')}</p>
+                <p className="text-sm font-medium" style={{ color: style.text }}>Dark</p>
               </button>
             </div>
           </CardContent>
@@ -260,9 +218,9 @@ export default function Settings() {
         {/* Background Upload */}
         <Card className="border shadow-xl mb-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
           <CardHeader>
-            <CardTitle className="text-xl" style={{ color: style.text }}>{t('customBackground')}</CardTitle>
+            <CardTitle className="text-xl" style={{ color: style.text }}>Custom Background</CardTitle>
             <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
-              {t('customBackgroundDesc')}
+              Upload your own background image
             </p>
           </CardHeader>
           <CardContent>
@@ -271,7 +229,7 @@ export default function Settings() {
                 <div className="relative aspect-video rounded-lg overflow-hidden border-2" style={{ borderColor: style.border }}>
                   <img
                     src={selectedBackground}
-                    alt={t('currentBackground')}
+                    alt="Current background"
                     className="w-full h-full object-cover"
                   />
                   <Button
@@ -280,7 +238,7 @@ export default function Settings() {
                     size="sm"
                   >
                     <X className="w-4 h-4 mr-1" />
-                    {t('remove')}
+                    Remove
                   </Button>
                 </div>
 
@@ -288,10 +246,10 @@ export default function Settings() {
                 <div className="flex items-center justify-between p-4 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
                   <div className="flex-1">
                     <Label htmlFor="blur-toggle" className="text-base font-medium cursor-pointer" style={{ color: style.text }}>
-                      {t('blurBackground')}
+                      Blur Background
                     </Label>
                     <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
-                      {t('blurBackgroundDesc')}
+                      Apply a blur effect to the background image for better readability
                     </p>
                   </div>
                   <Switch
@@ -305,7 +263,7 @@ export default function Settings() {
               <div className="border-2 border-dashed rounded-lg p-8 text-center" style={{ borderColor: style.border }}>
                 <Upload className="w-12 h-12 mx-auto mb-4" style={{ color: style.textSecondary }} />
                 <p className="mb-4" style={{ color: style.text }}>
-                  {uploadingBackground ? t('uploading') : t('uploadBackground')}
+                  {uploadingBackground ? "Uploading..." : "Upload a background image"}
                 </p>
                 <Input
                   type="file"
@@ -316,7 +274,7 @@ export default function Settings() {
                   style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                 />
                 <p className="text-sm mt-4" style={{ color: style.textSecondary }}>
-                  {t('recommendedResolution')}
+                  Recommended: High resolution images (1920x1080 or higher)
                 </p>
               </div>
             )}
@@ -325,7 +283,7 @@ export default function Settings() {
 
         <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
           <CardHeader>
-            <CardTitle className="text-xl" style={{ color: style.text }}>{t('academicInfo')}</CardTitle>
+            <CardTitle className="text-xl" style={{ color: style.text }}>Academic Information</CardTitle>
           </CardHeader>
           <CardContent>
             {!showEditForm ? (
@@ -335,7 +293,7 @@ export default function Settings() {
                     <div>
                       <p className="text-sm font-medium flex items-center gap-2" style={{ color: style.textSecondary }}>
                         <School className="w-4 h-4" />
-                        {t('schoolName')}
+                        School Name
                       </p>
                       <p className="text-base mt-1" style={{ color: style.text }}>{user?.school_name}</p>
                     </div>
@@ -345,9 +303,9 @@ export default function Settings() {
                     <div>
                       <p className="text-sm font-medium flex items-center gap-2" style={{ color: style.textSecondary }}>
                         <Award className="w-4 h-4" />
-                        {t('gradeLevel')}
+                        Grade Level
                       </p>
-                      <p className="text-base mt-1" style={{ color: style.text }}>{t('grade')} {user?.grade}</p>
+                      <p className="text-base mt-1" style={{ color: style.text }}>Grade {user?.grade}</p>
                     </div>
                   </div>
 
@@ -355,9 +313,9 @@ export default function Settings() {
                     <div>
                       <p className="text-sm font-medium flex items-center gap-2" style={{ color: style.textSecondary }}>
                         <Users className="w-4 h-4" />
-                        {t('classSection')}
+                        Class Section
                       </p>
-                      <p className="text-base mt-1" style={{ color: style.text }}>{t('class')} {user?.class_section}</p>
+                      <p className="text-base mt-1" style={{ color: style.text }}>Class {user?.class_section}</p>
                     </div>
                   </div>
                 </div>
@@ -366,9 +324,9 @@ export default function Settings() {
                   <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg">
                     <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
                     <div className="flex-1">
-                      <p className="text-sm font-medium text-amber-900">{t('importantNotice')}</p>
+                      <p className="text-sm font-medium text-amber-900">Important Notice</p>
                       <p className="text-sm text-amber-700 mt-1">
-                        {t('changeWarning')}
+                        Changing your school, grade, or class will update which homework assignments you can see. Only change these if you've switched classes.
                       </p>
                     </div>
                   </div>
@@ -379,7 +337,7 @@ export default function Settings() {
                     className="w-full h-12 text-base font-medium border-2"
                     style={{ borderColor: style.border, color: style.text }}
                   >
-                    {t('changeSchoolGradeClass')}
+                    Change School, Grade and Class
                   </Button>
                 </div>
               </div>
@@ -388,7 +346,7 @@ export default function Settings() {
                 <div className="space-y-3">
                   <Label htmlFor="school" className="text-base font-semibold flex items-center gap-2" style={{ color: style.text }}>
                     <School className="w-5 h-5 text-red-600" />
-                    {t('schoolName')}
+                    School Name
                   </Label>
                   <div className="relative">
                     <div className="relative">
@@ -400,7 +358,7 @@ export default function Settings() {
                           setShowSchoolDropdown(true);
                         }}
                         onFocus={() => setShowSchoolDropdown(true)}
-                        placeholder={t('typeOrSelectSchool')}
+                        placeholder="Type or select your school"
                         className="h-12 text-base border-2 pr-10"
                         style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}
                         required
@@ -432,21 +390,21 @@ export default function Settings() {
                 <div className="space-y-3">
                   <Label htmlFor="grade" className="text-base font-semibold flex items-center gap-2" style={{ color: style.text }}>
                     <Award className="w-5 h-5 text-red-600" />
-                    {t('gradeLevel')}
+                    Grade Level
                   </Label>
                   <Select value={grade} onValueChange={setGrade} required>
                     <SelectTrigger className="h-12 text-base border-2" style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
-                      <SelectValue placeholder={t('selectGrade')} />
+                      <SelectValue placeholder="Select your grade" />
                     </SelectTrigger>
                     <SelectContent style={{ backgroundColor: style.card, borderColor: style.border }}>
-                      <SelectItem value="5">{t('grade')} 5</SelectItem>
-                      <SelectItem value="6">{t('grade')} 6</SelectItem>
-                      <SelectItem value="7">{t('grade')} 7</SelectItem>
-                      <SelectItem value="8">{t('grade')} 8</SelectItem>
-                      <SelectItem value="9">{t('grade')} 9</SelectItem>
-                      <SelectItem value="10">{t('grade')} 10</SelectItem>
-                      <SelectItem value="11">{t('grade')} 11</SelectItem>
-                      <SelectItem value="12">{t('grade')} 12</SelectItem>
+                      <SelectItem value="5">Grade 5</SelectItem>
+                      <SelectItem value="6">Grade 6</SelectItem>
+                      <SelectItem value="7">Grade 7</SelectItem>
+                      <SelectItem value="8">Grade 8</SelectItem>
+                      <SelectItem value="9">Grade 9</SelectItem>
+                      <SelectItem value="10">Grade 10</SelectItem>
+                      <SelectItem value="11">Grade 11</SelectItem>
+                      <SelectItem value="12">Grade 12</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -454,18 +412,18 @@ export default function Settings() {
                 <div className="space-y-3">
                   <Label htmlFor="class" className="text-base font-semibold flex items-center gap-2" style={{ color: style.text }}>
                     <Users className="w-5 h-5 text-red-600" />
-                    {t('classSection')}
+                    Class Section
                   </Label>
                   <Select value={classSection} onValueChange={setClassSection} required>
                     <SelectTrigger className="h-12 text-base border-2" style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
-                      <SelectValue placeholder={t('selectClass')} />
+                      <SelectValue placeholder="Select your class" />
                     </SelectTrigger>
                     <SelectContent style={{ backgroundColor: style.card, borderColor: style.border }}>
-                      <SelectItem value="A">{t('class')} A</SelectItem>
-                      <SelectItem value="B">{t('class')} B</SelectItem>
-                      <SelectItem value="C">{t('class')} C</SelectItem>
-                      <SelectItem value="D">{t('class')} D</SelectItem>
-                      <SelectItem value="E">{t('class')} E</SelectItem>
+                      <SelectItem value="A">Class A</SelectItem>
+                      <SelectItem value="B">Class B</SelectItem>
+                      <SelectItem value="C">Class C</SelectItem>
+                      <SelectItem value="D">Class D</SelectItem>
+                      <SelectItem value="E">Class E</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -478,7 +436,7 @@ export default function Settings() {
                     disabled={updateMutation.isPending}
                     className="flex-1 h-12 text-base font-medium"
                   >
-                    {t('cancel')}
+                    Cancel
                   </Button>
                   <Button
                     type="submit"
@@ -488,12 +446,12 @@ export default function Settings() {
                     {updateMutation.isPending ? (
                       <>
                         <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        {t('loading')}
+                        Saving...
                       </>
                     ) : (
                       <>
                         <Save className="w-5 h-5 mr-2" />
-                        {t('save')}
+                        Save Changes
                       </>
                     )}
                   </Button>
@@ -505,27 +463,25 @@ export default function Settings() {
 
         <Card className="border shadow-xl mt-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
           <CardHeader>
-            <CardTitle className="text-xl" style={{ color: style.text }}>{t('accountInfo')}</CardTitle>
+            <CardTitle className="text-xl" style={{ color: style.text }}>Account Information</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex justify-between items-center py-3 border-b" style={{ borderColor: style.border }}>
               <div>
-                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>{t('email')}</p>
+                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Email</p>
                 <p className="text-base" style={{ color: style.text }}>{user?.email}</p>
               </div>
             </div>
             <div className="flex justify-between items-center py-3 border-b" style={{ borderColor: style.border }}>
               <div>
-                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>{t('fullName')}</p>
+                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Full Name</p>
                 <p className="text-base" style={{ color: style.text }}>{user?.full_name}</p>
               </div>
             </div>
             <div className="flex justify-between items-center py-3">
               <div>
-                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>{t('role')}</p>
-                <p className="text-base capitalize" style={{ color: style.text }}>
-                  {user?.role_type === 'teacher' ? t('teacher') : t('student')}
-                </p>
+                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Role</p>
+                <p className="text-base capitalize" style={{ color: style.text }}>{user?.role_type || 'Student'}</p>
               </div>
             </div>
           </CardContent>
