@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const [expandedHomework, setExpandedHomework] = useState(false);
+  const [expandedPending, setExpandedPending] = useState(false);
   const [selectedHomework, setSelectedHomework] = useState(null);
 
   const { data: user, isLoading: userLoading } = useQuery({
@@ -96,12 +96,59 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
-            <CardContent className="p-6">
-              <div className="space-y-2">
-                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Pending</p>
-                <p className="text-3xl font-semibold text-red-400">{pendingHomework.length}</p>
-              </div>
+          {/* Expandable Pending Card */}
+          <Card className="border shadow-xl md:col-span-2" style={{ backgroundColor: style.card, borderColor: style.border }}>
+            <CardContent className="p-0">
+              <button
+                onClick={() => setExpandedPending(!expandedPending)}
+                className="w-full p-6 flex items-center justify-between hover:opacity-80 transition-opacity"
+              >
+                <div className="space-y-2 text-left">
+                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Pending Assignments</p>
+                  <p className="text-3xl font-semibold text-red-400">{pendingHomework.length}</p>
+                </div>
+                {expandedPending ? (
+                  <ChevronUp className="w-6 h-6" style={{ color: style.textSecondary }} />
+                ) : (
+                  <ChevronDown className="w-6 h-6" style={{ color: style.textSecondary }} />
+                )}
+              </button>
+
+              {expandedPending && (
+                <div className="px-6 pb-6 border-t" style={{ borderColor: style.border }}>
+                  {pendingHomework.length === 0 ? (
+                    <div className="py-12 text-center">
+                      <p style={{ color: style.textSecondary }}>All assignments completed! 🎉</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 mt-4">
+                      {pendingHomework.map((hw) => (
+                        <button
+                          key={hw.id}
+                          onClick={() => setSelectedHomework(hw)}
+                          className="w-full text-left p-3 rounded-lg border hover:opacity-80 transition-all"
+                          style={{ 
+                            borderColor: style.border, 
+                            backgroundColor: theme === 'dark' ? '#0f0f0f' : theme === 'medium' ? '#27272a' : '#f9fafb' 
+                          }}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="font-medium flex-1" style={{ color: style.text }}>{hw.title}</span>
+                            <div className="flex items-center gap-2">
+                              {hw.priority === 'high' && (
+                                <Badge className="bg-red-900 text-red-100 text-xs">High</Badge>
+                              )}
+                              <span className="text-xs whitespace-nowrap" style={{ color: style.textSecondary }}>
+                                {format(new Date(hw.due_date), 'MMM d')}
+                              </span>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -114,69 +161,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         </div>
-
-        {/* Pending Homework Collapsible Section */}
-        <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
-          <CardContent className="p-0">
-            <button
-              onClick={() => setExpandedHomework(!expandedHomework)}
-              className="w-full p-6 flex items-center justify-between hover:opacity-80 transition-opacity"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-red-900/30">
-                  <FileText className="w-5 h-5 text-red-400" />
-                </div>
-                <div className="text-left">
-                  <h2 className="text-lg font-semibold" style={{ color: style.text }}>Pending Assignments</h2>
-                  <p className="text-sm mt-0.5" style={{ color: style.textSecondary }}>
-                    {pendingHomework.length} assignment{pendingHomework.length !== 1 ? 's' : ''} to complete
-                  </p>
-                </div>
-              </div>
-              {expandedHomework ? (
-                <ChevronUp className="w-6 h-6" style={{ color: style.textSecondary }} />
-              ) : (
-                <ChevronDown className="w-6 h-6" style={{ color: style.textSecondary }} />
-              )}
-            </button>
-
-            {expandedHomework && (
-              <div className="px-6 pb-6 border-t" style={{ borderColor: style.border }}>
-                {pendingHomework.length === 0 ? (
-                  <div className="py-12 text-center">
-                    <p style={{ color: style.textSecondary }}>All assignments completed! 🎉</p>
-                  </div>
-                ) : (
-                  <div className="space-y-2 mt-4">
-                    {pendingHomework.map((hw) => (
-                      <button
-                        key={hw.id}
-                        onClick={() => setSelectedHomework(hw)}
-                        className="w-full text-left p-3 rounded-lg border hover:opacity-80 transition-all"
-                        style={{ 
-                          borderColor: style.border, 
-                          backgroundColor: theme === 'dark' ? '#0f0f0f' : theme === 'medium' ? '#27272a' : '#f9fafb' 
-                        }}
-                      >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="font-medium flex-1" style={{ color: style.text }}>{hw.title}</span>
-                          <div className="flex items-center gap-2">
-                            {hw.priority === 'high' && (
-                              <Badge className="bg-red-900 text-red-100 text-xs">High</Badge>
-                            )}
-                            <span className="text-xs whitespace-nowrap" style={{ color: style.textSecondary }}>
-                              {format(new Date(hw.due_date), 'MMM d')}
-                            </span>
-                          </div>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </CardContent>
-        </Card>
       </div>
 
       {/* Homework Detail Modal */}
