@@ -52,10 +52,7 @@ export default function TeacherDashboard() {
   }
 
   const mySchedule = schedule.filter(s => s.teacher_email === user?.email);
-  const myAnnouncements = announcements.filter(a => 
-    a.teacher_email === user?.email && 
-    (a.broadcast_type === 'school' || (a.grade === user?.grade && a.class_section === user?.class_section))
-  );
+  const myAnnouncements = announcements.filter(a => a.teacher_email === user?.email);
 
   // Group schedule by day
   const scheduleByDay = {
@@ -92,7 +89,7 @@ export default function TeacherDashboard() {
             Teacher Dashboard
           </h1>
           <p style={{ color: style.textSecondary }}>
-            Grade {user?.grade}, Class {user?.class_section}
+            Manage all classes
           </p>
         </div>
 
