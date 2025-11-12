@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Trash2, Clock, Upload, Image as ImageIcon } from "lucide-react";
+import { Plus, Trash2, Clock, Upload, Image as ImageIcon, Trash } from "lucide-react";
 import { toast } from "sonner";
 
 export default function ScheduleManager({ user, theme = 'dark' }) {
@@ -51,6 +51,17 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schedule'] });
       toast.success("Class removed from schedule!");
+    },
+  });
+
+  const deleteAllMutation = useMutation({
+    mutationFn: async () => {
+      const mySchedule = schedule.filter(s => s.teacher_email === user?.email);
+      await Promise.all(mySchedule.map(s => base44.entities.Schedule.delete(s.id)));
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schedule'] });
+      toast.success("All classes removed from schedule!");
     },
   });
 
@@ -175,7 +186,18 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-2xl font-bold" style={{ color: style.text }}>My Schedule</h2>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap">
+          {mySchedule.length > 0 && (
+            <Button
+              onClick={() => deleteAllMutation.mutate()}
+              disabled={deleteAllMutation.isPending}
+              variant="outline"
+              className="border-2 border-red-600 text-red-400 hover:bg-red-900/20"
+            >
+              <Trash className="w-5 h-5 mr-2" />
+              Delete All
+            </Button>
+          )}
           <Button
             onClick={() => setShowUploadModal(true)}
             variant="outline"
@@ -212,11 +234,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => {
-                          if (confirm(`Remove ${cls.subject}?`)) {
-                            deleteMutation.mutate(cls.id);
-                          }
-                        }}
+                        onClick={() => deleteMutation.mutate(cls.id)}
                         className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0 hover:bg-red-900"
                       >
                         <Trash2 className="w-3 h-3 text-red-400" />
