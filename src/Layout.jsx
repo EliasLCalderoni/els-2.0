@@ -4,6 +4,17 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare } from "lucide-react";
+
+// Helper function to calculate contrasting text color
+const getContrastColor = (hexColor) => {
+  if (!hexColor) return '#ffffff';
+  const hex = hexColor.replace('#', '');
+  const r = parseInt(hex.substr(0, 2), 16);
+  const g = parseInt(hex.substr(2, 2), 16);
+  const b = parseInt(hex.substr(4, 2), 16);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.5 ? '#000000' : '#ffffff';
+};
 import {
   Sidebar,
   SidebarContent,
@@ -95,7 +106,17 @@ export default function Layout({ children, currentPageName }) {
     }
   };
 
-  const style = themeStyles[theme];
+  // Use custom colors if available, otherwise use theme defaults
+  const style = user?.custom_colors ? {
+    bg: user.custom_colors.primary,
+    sidebar: user.custom_colors.sidebar,
+    card: user.custom_colors.card,
+    border: '#3f3f46',
+    text: getContrastColor(user.custom_colors.sidebar),
+    textSecondary: getContrastColor(user.custom_colors.sidebar) === '#ffffff' ? '#a1a1aa' : '#6b7280',
+    accent: user.custom_colors.accent,
+    accentHover: user.custom_colors.accent
+  } : themeStyles[theme];
 
   return (
     <SidebarProvider>

@@ -7,8 +7,23 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X } from "lucide-react";
+import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X, Palette, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+
+// Helper function to calculate contrasting text color
+const getContrastColor = (hexColor) => {
+  if (!hexColor) return '#ffffff';
+  // Remove # if present
+  const hex = hexColor.replace('#', '');
+  // Convert to RGB
+  const r = parseInt(hex.substr(0, 2), 16);
+  const g = parseInt(hex.substr(2, 2), 16);
+  const b = parseInt(hex.substr(4, 2), 16);
+  // Calculate luminance
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  // Return black for light backgrounds, white for dark backgrounds
+  return luminance > 0.5 ? '#000000' : '#ffffff';
+};
 
 export default function Settings() {
   const [schoolName, setSchoolName] = useState("");
@@ -20,6 +35,14 @@ export default function Settings() {
   const [selectedBackground, setSelectedBackground] = useState("");
   const [blurBackground, setBlurBackground] = useState(false);
   const [uploadingBackground, setUploadingBackground] = useState(false);
+  
+  // Custom color states
+  const [customColors, setCustomColors] = useState({
+    primary: '#0a0a0a',
+    card: '#1a1a1a',
+    accent: '#ef4444',
+    sidebar: '#1a1a1a'
+  });
   
   const queryClient = useQueryClient();
 
@@ -36,6 +59,11 @@ export default function Settings() {
       setSelectedTheme(user.theme || "dark");
       setSelectedBackground(user.background_image || "");
       setBlurBackground(user.blur_background || false);
+      
+      // Load custom colors if they exist
+      if (user.custom_colors) {
+        setCustomColors(user.custom_colors);
+      }
     }
   }, [user]);
 
@@ -130,6 +158,26 @@ export default function Settings() {
     themeUpdateMutation.mutate({ blur_background: checked });
   };
 
+  const handleColorChange = (colorKey, value) => {
+    const newColors = { ...customColors, [colorKey]: value };
+    setCustomColors(newColors);
+  };
+
+  const handleSaveColors = () => {
+    themeUpdateMutation.mutate({ custom_colors: customColors });
+  };
+
+  const handleResetColors = () => {
+    const defaultColors = {
+      primary: theme === 'dark' ? '#0a0a0a' : theme === 'medium' ? '#27272a' : '#f9fafb',
+      card: theme === 'dark' ? '#1a1a1a' : theme === 'medium' ? '#3f3f46' : '#ffffff',
+      accent: '#ef4444',
+      sidebar: theme === 'dark' ? '#1a1a1a' : theme === 'medium' ? '#3f3f46' : '#ffffff'
+    };
+    setCustomColors(defaultColors);
+    themeUpdateMutation.mutate({ custom_colors: defaultColors });
+  };
+
   const handleSchoolSelect = (school) => {
     setSchoolName(school);
     setShowSchoolDropdown(false);
@@ -148,7 +196,17 @@ export default function Settings() {
     medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
     light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
   };
-  const style = themeStyles[theme];
+  
+  // Use custom colors if available, otherwise use theme defaults
+  const style = user?.custom_colors ? {
+    bg: user.custom_colors.primary,
+    card: user.custom_colors.card,
+    sidebar: user.custom_colors.sidebar,
+    border: '#3f3f46',
+    text: getContrastColor(user.custom_colors.card),
+    textSecondary: getContrastColor(user.custom_colors.card) === '#ffffff' ? '#a1a1aa' : '#6b7280',
+    accent: user.custom_colors.accent
+  } : themeStyles[theme];
 
   if (isLoading) {
     return (
@@ -211,6 +269,132 @@ export default function Settings() {
                 <div className="w-full h-20 rounded bg-black mb-2"></div>
                 <p className="text-sm font-medium" style={{ color: style.text }}>Dark</p>
               </button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Color Customization */}
+        <Card className="border shadow-xl mb-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <CardHeader>
+            <CardTitle className="text-xl flex items-center gap-2" style={{ color: style.text }}>
+              <Palette className="w-5 h-5" />
+              Custom Colors
+            </CardTitle>
+            <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
+              Personalize your app with custom colors
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <Label htmlFor="primary-color" className="text-base font-medium" style={{ color: style.text }}>
+                  Primary Background
+                </Label>
+                <div className="flex gap-3 items-center">
+                  <Input
+                    id="primary-color"
+                    type="color"
+                    value={customColors.primary}
+                    onChange={(e) => handleColorChange('primary', e.target.value)}
+                    className="h-12 w-20 cursor-pointer"
+                  />
+                  <div className="flex-1 p-3 rounded-lg border-2" style={{ backgroundColor: customColors.primary, borderColor: style.border }}>
+                    <p className="text-sm font-medium" style={{ color: getContrastColor(customColors.primary) }}>
+                      Preview Text
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="card-color" className="text-base font-medium" style={{ color: style.text }}>
+                  Card Background
+                </Label>
+                <div className="flex gap-3 items-center">
+                  <Input
+                    id="card-color"
+                    type="color"
+                    value={customColors.card}
+                    onChange={(e) => handleColorChange('card', e.target.value)}
+                    className="h-12 w-20 cursor-pointer"
+                  />
+                  <div className="flex-1 p-3 rounded-lg border-2" style={{ backgroundColor: customColors.card, borderColor: style.border }}>
+                    <p className="text-sm font-medium" style={{ color: getContrastColor(customColors.card) }}>
+                      Preview Text
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="accent-color" className="text-base font-medium" style={{ color: style.text }}>
+                  Accent Color
+                </Label>
+                <div className="flex gap-3 items-center">
+                  <Input
+                    id="accent-color"
+                    type="color"
+                    value={customColors.accent}
+                    onChange={(e) => handleColorChange('accent', e.target.value)}
+                    className="h-12 w-20 cursor-pointer"
+                  />
+                  <div className="flex-1 p-3 rounded-lg border-2" style={{ backgroundColor: customColors.accent, borderColor: style.border }}>
+                    <p className="text-sm font-medium" style={{ color: getContrastColor(customColors.accent) }}>
+                      Preview Text
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="sidebar-color" className="text-base font-medium" style={{ color: style.text }}>
+                  Sidebar Background
+                </Label>
+                <div className="flex gap-3 items-center">
+                  <Input
+                    id="sidebar-color"
+                    type="color"
+                    value={customColors.sidebar}
+                    onChange={(e) => handleColorChange('sidebar', e.target.value)}
+                    className="h-12 w-20 cursor-pointer"
+                  />
+                  <div className="flex-1 p-3 rounded-lg border-2" style={{ backgroundColor: customColors.sidebar, borderColor: style.border }}>
+                    <p className="text-sm font-medium" style={{ color: getContrastColor(customColors.sidebar) }}>
+                      Preview Text
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-4 border-t" style={{ borderColor: style.border }}>
+              <Button
+                onClick={handleResetColors}
+                variant="outline"
+                className="flex-1"
+                disabled={themeUpdateMutation.isPending}
+              >
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Reset to Default
+              </Button>
+              <Button
+                onClick={handleSaveColors}
+                disabled={themeUpdateMutation.isPending}
+                className="flex-1"
+                style={{ backgroundColor: customColors.accent, color: getContrastColor(customColors.accent) }}
+              >
+                {themeUpdateMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4 mr-2" />
+                    Save Colors
+                  </>
+                )}
+              </Button>
             </div>
           </CardContent>
         </Card>
