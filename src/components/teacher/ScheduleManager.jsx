@@ -7,11 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Trash2, Clock } from "lucide-react";
+import { Plus, Trash2, Clock, Upload, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 
 export default function ScheduleManager({ user, theme = 'dark' }) {
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [uploadingSchedule, setUploadingSchedule] = useState(false);
   const [dayOfWeek, setDayOfWeek] = useState("Monday");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -93,17 +95,104 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
     setShowCreateModal(false);
   };
 
+  const handleScheduleImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingSchedule(true);
+    try {
+      // Upload the image first
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      // Use AI to extract schedule from the image
+      const scheduleData = await base44.integrations.Core.InvokeLLM({
+        prompt: `Analyze this school schedule image and extract all the schedule information. 
+        Return a JSON array of schedule entries. Each entry should have:
+        - day_of_week (one of: Monday, Tuesday, Wednesday, Thursday, Friday)
+        - start_time (format: HH:MM, e.g., "09:00")
+        - end_time (format: HH:MM, e.g., "10:00")
+        - subject (the name of the subject/class)
+        - grade (grade level, just the number like "5", "6", etc.)
+        - class_section (just the letter like "A", "B", "C", etc.)
+        - room (room number or location)
+        
+        Be thorough and extract ALL schedule entries from the image. 
+        If any field is not visible or unclear, use reasonable defaults (e.g., room: "TBA").
+        Make sure day_of_week is exactly one of the five weekdays listed above.
+        Make sure times are in 24-hour format.`,
+        file_urls: [file_url],
+        response_json_schema: {
+          type: "object",
+          properties: {
+            schedule: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  day_of_week: { type: "string" },
+                  start_time: { type: "string" },
+                  end_time: { type: "string" },
+                  subject: { type: "string" },
+                  grade: { type: "string" },
+                  class_section: { type: "string" },
+                  room: { type: "string" }
+                },
+                required: ["day_of_week", "start_time", "end_time", "subject", "grade", "class_section"]
+              }
+            }
+          }
+        }
+      });
+
+      if (scheduleData?.schedule && scheduleData.schedule.length > 0) {
+        // Add teacher email to each entry and create them
+        const scheduleEntries = scheduleData.schedule.map(entry => ({
+          ...entry,
+          teacher_email: user.email,
+          room: entry.room || "TBA"
+        }));
+
+        // Bulk create all schedule entries
+        await Promise.all(
+          scheduleEntries.map(entry => base44.entities.Schedule.create(entry))
+        );
+
+        queryClient.invalidateQueries({ queryKey: ['schedule'] });
+        toast.success(`Successfully imported ${scheduleEntries.length} classes from your schedule!`);
+        setShowUploadModal(false);
+      } else {
+        toast.error("Could not extract schedule data from the image. Please try a clearer image.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to process schedule image. Please try again.");
+    } finally {
+      setUploadingSchedule(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-2xl font-bold" style={{ color: style.text }}>My Schedule</h2>
-        <Button
-          onClick={() => setShowCreateModal(true)}
-          className="bg-indigo-600 hover:bg-indigo-700 text-white"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          Add Class
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => setShowUploadModal(true)}
+            variant="outline"
+            className="border-2"
+            style={{ borderColor: style.border, color: style.text }}
+          >
+            <Upload className="w-5 h-5 mr-2" />
+            Upload Schedule Image
+          </Button>
+          <Button
+            onClick={() => setShowCreateModal(true)}
+            className="bg-indigo-600 hover:bg-indigo-700 text-white"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Add Class
+          </Button>
+        </div>
       </div>
 
       <div className="grid md:grid-cols-5 gap-4">
@@ -152,6 +241,43 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
           </Card>
         ))}
       </div>
+
+      <Dialog open={showUploadModal} onOpenChange={() => setShowUploadModal(false)}>
+        <DialogContent className="max-w-md" style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <DialogHeader>
+            <DialogTitle style={{ color: style.text }}>Upload Schedule Image</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="border-2 border-dashed rounded-lg p-8 text-center" style={{ borderColor: style.border }}>
+              <ImageIcon className="w-12 h-12 mx-auto mb-4" style={{ color: style.textSecondary }} />
+              <p className="mb-4" style={{ color: style.text }}>
+                {uploadingSchedule ? "Processing schedule..." : "Upload a photo of your schedule"}
+              </p>
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={handleScheduleImageUpload}
+                disabled={uploadingSchedule}
+                className="cursor-pointer"
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+              />
+              <p className="text-sm mt-4" style={{ color: style.textSecondary }}>
+                AI will automatically extract your classes, times, and rooms
+              </p>
+            </div>
+
+            <div className="p-4 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f3f4f6' : style.bg }}>
+              <p className="text-sm font-semibold mb-2" style={{ color: style.text }}>Tips for best results:</p>
+              <ul className="text-sm space-y-1" style={{ color: style.textSecondary }}>
+                <li>• Make sure the image is clear and well-lit</li>
+                <li>• Include all schedule information visible</li>
+                <li>• Avoid glare or shadows on the schedule</li>
+              </ul>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={showCreateModal} onOpenChange={handleClose}>
         <DialogContent className="max-w-md" style={{ backgroundColor: style.card, borderColor: style.border }}>
