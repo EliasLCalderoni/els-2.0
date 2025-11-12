@@ -13,6 +13,7 @@ import { toast } from "sonner";
 export default function ScheduleManager({ user, theme = 'dark' }) {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showDeleteAllModal, setShowDeleteAllModal] = useState(false);
   const [uploadingSchedule, setUploadingSchedule] = useState(false);
   const [dayOfWeek, setDayOfWeek] = useState("Monday");
   const [startTime, setStartTime] = useState("");
@@ -62,6 +63,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schedule'] });
       toast.success("All classes removed from schedule!");
+      setShowDeleteAllModal(false);
     },
   });
 
@@ -189,8 +191,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
         <div className="flex gap-2 flex-wrap">
           {mySchedule.length > 0 && (
             <Button
-              onClick={() => deleteAllMutation.mutate()}
-              disabled={deleteAllMutation.isPending}
+              onClick={() => setShowDeleteAllModal(true)}
               variant="outline"
               className="border-2 border-red-600 text-red-400 hover:bg-red-900/20"
             >
@@ -259,6 +260,62 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
           </Card>
         ))}
       </div>
+
+      <Dialog open={showDeleteAllModal} onOpenChange={() => setShowDeleteAllModal(false)}>
+        <DialogContent className="max-w-md" style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <DialogHeader>
+            <DialogTitle className="text-2xl" style={{ color: style.text }}>🗑️ Delete All Classes?</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-6 py-4">
+            <div className="text-center space-y-3">
+              <div className="text-6xl">⚠️</div>
+              <p className="text-lg font-semibold" style={{ color: style.text }}>
+                Whoa there! Are you sure?
+              </p>
+              <p style={{ color: style.textSecondary }}>
+                You're about to delete <span className="font-bold text-red-400">{mySchedule.length} classes</span> from your schedule.
+                This action cannot be undone!
+              </p>
+            </div>
+
+            <div className="p-4 rounded-lg border-2 border-red-600/30 bg-red-900/10">
+              <p className="text-sm text-center" style={{ color: style.textSecondary }}>
+                💡 <strong>Tip:</strong> You can delete individual classes by hovering over them and clicking the trash icon
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setShowDeleteAllModal(false)}
+                disabled={deleteAllMutation.isPending}
+                className="flex-1 h-12"
+                style={{ borderColor: style.border }}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={() => deleteAllMutation.mutate()}
+                disabled={deleteAllMutation.isPending}
+                className="flex-1 h-12 bg-red-600 hover:bg-red-700 text-white font-semibold"
+              >
+                {deleteAllMutation.isPending ? (
+                  <>
+                    <Trash className="w-5 h-5 mr-2 animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash className="w-5 h-5 mr-2" />
+                    Yes, Delete All
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={showUploadModal} onOpenChange={() => setShowUploadModal(false)}>
         <DialogContent className="max-w-md" style={{ backgroundColor: style.card, borderColor: style.border }}>
