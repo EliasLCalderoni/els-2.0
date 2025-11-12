@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X, Palette, RotateCcw } from "lucide-react";
+import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X, Palette, RotateCcw, GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 
 // Helper function to calculate contrasting text color
