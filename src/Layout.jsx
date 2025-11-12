@@ -131,7 +131,9 @@ export default function Layout({ children, currentPageName }) {
               </div>
               <div>
                 <h2 className="font-bold text-lg" style={{ color: style.text }}>ELS</h2>
-                <p className="text-xs" style={{ color: style.textSecondary }}>Elevated Learning System</p>
+                <p className="text-xs" style={{ color: style.textSecondary }}>
+                  {isTeacherMode ? 'Teacher Portal' : 'Student Portal'}
+                </p>
               </div>
             </div>
           </SidebarHeader>
