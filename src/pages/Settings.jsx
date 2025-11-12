@@ -36,13 +36,8 @@ export default function Settings() {
   const [blurBackground, setBlurBackground] = useState(false);
   const [uploadingBackground, setUploadingBackground] = useState(false);
   
-  // Custom color states
-  const [customColors, setCustomColors] = useState({
-    primary: '#0a0a0a',
-    card: '#1a1a1a',
-    accent: '#ef4444',
-    sidebar: '#1a1a1a'
-  });
+  // Custom accent color
+  const [accentColor, setAccentColor] = useState('#ef4444');
   
   const queryClient = useQueryClient();
 
@@ -60,9 +55,9 @@ export default function Settings() {
       setSelectedBackground(user.background_image || "");
       setBlurBackground(user.blur_background || false);
       
-      // Load custom colors if they exist
-      if (user.custom_colors) {
-        setCustomColors(user.custom_colors);
+      // Load custom accent color if it exists
+      if (user.accent_color) {
+        setAccentColor(user.accent_color);
       }
     }
   }, [user]);
@@ -158,24 +153,18 @@ export default function Settings() {
     themeUpdateMutation.mutate({ blur_background: checked });
   };
 
-  const handleColorChange = (colorKey, value) => {
-    const newColors = { ...customColors, [colorKey]: value };
-    setCustomColors(newColors);
+  const handleAccentColorChange = (value) => {
+    setAccentColor(value);
   };
 
-  const handleSaveColors = () => {
-    themeUpdateMutation.mutate({ custom_colors: customColors });
+  const handleSaveAccentColor = () => {
+    themeUpdateMutation.mutate({ accent_color: accentColor });
   };
 
-  const handleResetColors = () => {
-    const defaultColors = {
-      primary: theme === 'dark' ? '#0a0a0a' : theme === 'medium' ? '#27272a' : '#f9fafb',
-      card: theme === 'dark' ? '#1a1a1a' : theme === 'medium' ? '#3f3f46' : '#ffffff',
-      accent: '#ef4444',
-      sidebar: theme === 'dark' ? '#1a1a1a' : theme === 'medium' ? '#3f3f46' : '#ffffff'
-    };
-    setCustomColors(defaultColors);
-    themeUpdateMutation.mutate({ custom_colors: defaultColors });
+  const handleResetAccentColor = () => {
+    const defaultAccent = '#ef4444';
+    setAccentColor(defaultAccent);
+    themeUpdateMutation.mutate({ accent_color: defaultAccent });
   };
 
   const handleSchoolSelect = (school) => {
@@ -197,16 +186,8 @@ export default function Settings() {
     light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
   };
   
-  // Use custom colors if available, otherwise use theme defaults
-  const style = user?.custom_colors ? {
-    bg: user.custom_colors.primary,
-    card: user.custom_colors.card,
-    sidebar: user.custom_colors.sidebar,
-    border: '#3f3f46',
-    text: getContrastColor(user.custom_colors.card),
-    textSecondary: getContrastColor(user.custom_colors.card) === '#ffffff' ? '#a1a1aa' : '#6b7280',
-    accent: user.custom_colors.accent
-  } : themeStyles[theme];
+  const style = themeStyles[theme];
+  const accent = user?.accent_color || '#ef4444';
 
   if (isLoading) {
     return (
@@ -273,95 +254,46 @@ export default function Settings() {
           </CardContent>
         </Card>
 
-        {/* Color Customization */}
+        {/* Accent Color Customization */}
         <Card className="border shadow-xl mb-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
           <CardHeader>
             <CardTitle className="text-xl flex items-center gap-2" style={{ color: style.text }}>
               <Palette className="w-5 h-5" />
-              Custom Colors
+              Accent Color
             </CardTitle>
             <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
-              Personalize your app with custom colors
+              Customize the highlight color for icons, buttons, and active elements
             </p>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <Label htmlFor="primary-color" className="text-base font-medium" style={{ color: style.text }}>
-                  Primary Background
-                </Label>
-                <div className="flex gap-3 items-center">
-                  <Input
-                    id="primary-color"
-                    type="color"
-                    value={customColors.primary}
-                    onChange={(e) => handleColorChange('primary', e.target.value)}
-                    className="h-12 w-20 cursor-pointer"
-                  />
-                  <div className="flex-1 p-3 rounded-lg border-2" style={{ backgroundColor: customColors.primary, borderColor: style.border }}>
-                    <p className="text-sm font-medium" style={{ color: getContrastColor(customColors.primary) }}>
-                      Preview Text
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <Label htmlFor="card-color" className="text-base font-medium" style={{ color: style.text }}>
-                  Card Background
-                </Label>
-                <div className="flex gap-3 items-center">
-                  <Input
-                    id="card-color"
-                    type="color"
-                    value={customColors.card}
-                    onChange={(e) => handleColorChange('card', e.target.value)}
-                    className="h-12 w-20 cursor-pointer"
-                  />
-                  <div className="flex-1 p-3 rounded-lg border-2" style={{ backgroundColor: customColors.card, borderColor: style.border }}>
-                    <p className="text-sm font-medium" style={{ color: getContrastColor(customColors.card) }}>
-                      Preview Text
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <Label htmlFor="accent-color" className="text-base font-medium" style={{ color: style.text }}>
-                  Accent Color
-                </Label>
-                <div className="flex gap-3 items-center">
+            <div className="space-y-4">
+              <div className="flex gap-4 items-center">
+                <div className="space-y-2">
+                  <Label htmlFor="accent-color" className="text-base font-medium" style={{ color: style.text }}>
+                    Choose Your Color
+                  </Label>
                   <Input
                     id="accent-color"
                     type="color"
-                    value={customColors.accent}
-                    onChange={(e) => handleColorChange('accent', e.target.value)}
-                    className="h-12 w-20 cursor-pointer"
+                    value={accentColor}
+                    onChange={(e) => handleAccentColorChange(e.target.value)}
+                    className="h-16 w-24 cursor-pointer"
                   />
-                  <div className="flex-1 p-3 rounded-lg border-2" style={{ backgroundColor: customColors.accent, borderColor: style.border }}>
-                    <p className="text-sm font-medium" style={{ color: getContrastColor(customColors.accent) }}>
-                      Preview Text
+                </div>
+                
+                <div className="flex-1 space-y-3">
+                  <div className="p-4 rounded-lg border-2" style={{ backgroundColor: accentColor, borderColor: style.border }}>
+                    <p className="text-lg font-bold" style={{ color: getContrastColor(accentColor) }}>
+                      Active Card Preview
+                    </p>
+                    <p className="text-sm" style={{ color: getContrastColor(accentColor) }}>
+                      This is how selected items will look
                     </p>
                   </div>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <Label htmlFor="sidebar-color" className="text-base font-medium" style={{ color: style.text }}>
-                  Sidebar Background
-                </Label>
-                <div className="flex gap-3 items-center">
-                  <Input
-                    id="sidebar-color"
-                    type="color"
-                    value={customColors.sidebar}
-                    onChange={(e) => handleColorChange('sidebar', e.target.value)}
-                    className="h-12 w-20 cursor-pointer"
-                  />
-                  <div className="flex-1 p-3 rounded-lg border-2" style={{ backgroundColor: customColors.sidebar, borderColor: style.border }}>
-                    <p className="text-sm font-medium" style={{ color: getContrastColor(customColors.sidebar) }}>
-                      Preview Text
-                    </p>
+                  
+                  <div className="flex gap-2 items-center p-3 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
+                    <GraduationCap className="w-6 h-6" style={{ color: accentColor }} />
+                    <span style={{ color: style.text }}>Icon & Logo Color</span>
                   </div>
                 </div>
               </div>
@@ -369,19 +301,19 @@ export default function Settings() {
 
             <div className="flex gap-3 pt-4 border-t" style={{ borderColor: style.border }}>
               <Button
-                onClick={handleResetColors}
+                onClick={handleResetAccentColor}
                 variant="outline"
                 className="flex-1"
                 disabled={themeUpdateMutation.isPending}
               >
                 <RotateCcw className="w-4 h-4 mr-2" />
-                Reset to Default
+                Reset to Red
               </Button>
               <Button
-                onClick={handleSaveColors}
+                onClick={handleSaveAccentColor}
                 disabled={themeUpdateMutation.isPending}
                 className="flex-1"
-                style={{ backgroundColor: customColors.accent, color: getContrastColor(customColors.accent) }}
+                style={{ backgroundColor: accentColor, color: getContrastColor(accentColor) }}
               >
                 {themeUpdateMutation.isPending ? (
                   <>
@@ -391,7 +323,7 @@ export default function Settings() {
                 ) : (
                   <>
                     <Save className="w-4 h-4 mr-2" />
-                    Save Colors
+                    Save Accent Color
                   </>
                 )}
               </Button>

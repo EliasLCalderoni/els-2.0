@@ -80,9 +80,7 @@ export default function Layout({ children, currentPageName }) {
       card: '#1a1a1a',
       border: '#3f3f46',
       text: '#ffffff',
-      textSecondary: '#a1a1aa',
-      accent: '#ef4444',
-      accentHover: '#dc2626'
+      textSecondary: '#a1a1aa'
     },
     medium: {
       bg: '#27272a',
@@ -90,9 +88,7 @@ export default function Layout({ children, currentPageName }) {
       card: '#3f3f46',
       border: '#71717a',
       text: '#fafafa',
-      textSecondary: '#d4d4d8',
-      accent: '#f87171',
-      accentHover: '#ef4444'
+      textSecondary: '#d4d4d8'
     },
     light: {
       bg: '#f9fafb',
@@ -100,23 +96,12 @@ export default function Layout({ children, currentPageName }) {
       card: '#ffffff',
       border: '#d1d5db',
       text: '#111827',
-      textSecondary: '#6b7280',
-      accent: '#dc2626',
-      accentHover: '#b91c1c'
+      textSecondary: '#6b7280'
     }
   };
 
-  // Use custom colors if available, otherwise use theme defaults
-  const style = user?.custom_colors ? {
-    bg: user.custom_colors.primary,
-    sidebar: user.custom_colors.sidebar,
-    card: user.custom_colors.card,
-    border: '#3f3f46',
-    text: getContrastColor(user.custom_colors.sidebar),
-    textSecondary: getContrastColor(user.custom_colors.sidebar) === '#ffffff' ? '#a1a1aa' : '#6b7280',
-    accent: user.custom_colors.accent,
-    accentHover: user.custom_colors.accent
-  } : themeStyles[theme];
+  const style = themeStyles[theme];
+  const accent = user?.accent_color || '#ef4444';
 
   return (
     <SidebarProvider>
@@ -147,8 +132,8 @@ export default function Layout({ children, currentPageName }) {
         <Sidebar className="border-r" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
           <SidebarHeader className="p-6" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-red-600 to-rose-700 rounded-2xl flex items-center justify-center shadow-lg shadow-red-900/50">
-                <GraduationCap className="w-6 h-6 text-white" />
+              <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg" style={{ backgroundColor: accent, boxShadow: `0 10px 15px -3px ${accent}40` }}>
+                <GraduationCap className="w-6 h-6" style={{ color: getContrastColor(accent) }} />
               </div>
               <div>
                 <h2 className="font-bold text-lg" style={{ color: style.text }}>ELS</h2>
@@ -172,8 +157,8 @@ export default function Layout({ children, currentPageName }) {
                           ${location.pathname === item.url ? 'font-medium' : ''}
                         `}
                         style={{
-                          color: location.pathname === item.url ? style.accent : style.textSecondary,
-                          backgroundColor: location.pathname === item.url ? (theme === 'light' ? '#fee2e2' : style.card) : 'transparent'
+                          color: location.pathname === item.url ? getContrastColor(accent) : style.textSecondary,
+                          backgroundColor: location.pathname === item.url ? accent : 'transparent'
                         }}
                       >
                         <Link to={item.url} className="flex items-center gap-3 px-4 py-3">
@@ -198,8 +183,8 @@ export default function Layout({ children, currentPageName }) {
                         ${location.pathname === createPageUrl("Settings") ? 'font-medium' : ''}
                       `}
                       style={{
-                        color: location.pathname === createPageUrl("Settings") ? style.accent : style.textSecondary,
-                        backgroundColor: location.pathname === createPageUrl("Settings") ? (theme === 'light' ? '#fee2e2' : style.card) : 'transparent'
+                        color: location.pathname === createPageUrl("Settings") ? getContrastColor(accent) : style.textSecondary,
+                        backgroundColor: location.pathname === createPageUrl("Settings") ? accent : 'transparent'
                       }}
                     >
                       <Link to={createPageUrl("Settings")} className="flex items-center gap-3 px-4 py-3">
@@ -232,7 +217,7 @@ export default function Layout({ children, currentPageName }) {
             <div className="flex items-center gap-4">
               <SidebarTrigger className="p-2 rounded-lg transition-colors duration-200" style={{ color: style.textSecondary }} />
               <div className="flex items-center gap-2">
-                <GraduationCap className="w-6 h-6 text-red-500" />
+                <GraduationCap className="w-6 h-6" style={{ color: accent }} />
                 <div>
                   <h1 className="text-xl font-bold" style={{ color: style.text }}>ELS</h1>
                   <p className="text-xs" style={{ color: style.textSecondary }}>
