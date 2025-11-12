@@ -121,26 +121,6 @@ export default function Dashboard() {
       <div className="max-w-7xl mx-auto space-y-6 relative z-10">
         <WelcomeCard user={user} />
 
-        {/* Summary Banner */}
-        <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
-          <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-              <div>
-                <p className="text-sm font-medium mb-2" style={{ color: style.textSecondary }}>Total Assignments</p>
-                <p className="text-4xl font-bold" style={{ color: style.text }}>{totalHomework}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium mb-2" style={{ color: style.textSecondary }}>In Progress</p>
-                <p className="text-4xl font-bold" style={{ color: accent }}>{inProgressAssignments.length}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium mb-2" style={{ color: style.textSecondary }}>Completion Rate</p>
-                <p className="text-4xl font-bold text-green-500">{completionRate}%</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Two Column Layout */}
         <div className="grid md:grid-cols-2 gap-6">
           {/* All Assignments Section */}
