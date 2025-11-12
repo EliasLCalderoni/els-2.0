@@ -51,6 +51,17 @@ export default function Homework() {
     light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
   };
   const style = themeStyles[theme];
+  const accent = user?.accent_color || '#ef4444';
+
+  const getContrastColor = (hexColor) => {
+    if (!hexColor) return '#ffffff';
+    const hex = hexColor.replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.5 ? '#000000' : '#ffffff';
+  };
 
   return (
     <div className="min-h-screen p-4 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
@@ -83,7 +94,7 @@ export default function Homework() {
           {isTeacher && (
             <Button
               onClick={() => setShowCreateModal(true)}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              style={{ backgroundColor: accent, color: getContrastColor(accent) }}
             >
               <Plus className="w-5 h-5 mr-2" />
               Assign Homework
@@ -94,10 +105,42 @@ export default function Homework() {
         <div className="mb-6">
           <Tabs value={activeTab} onValueChange={setActiveTab}>
             <TabsList className="shadow-xl border" style={{ backgroundColor: style.card, borderColor: style.border }}>
-              <TabsTrigger value="all" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>All</TabsTrigger>
-              <TabsTrigger value="pending" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>Pending</TabsTrigger>
-              <TabsTrigger value="in_progress" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>In Progress</TabsTrigger>
-              <TabsTrigger value="completed" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>Completed</TabsTrigger>
+              <TabsTrigger 
+                value="all" 
+                style={{ 
+                  color: activeTab === 'all' ? getContrastColor(accent) : style.textSecondary,
+                  backgroundColor: activeTab === 'all' ? accent : 'transparent'
+                }}
+              >
+                All
+              </TabsTrigger>
+              <TabsTrigger 
+                value="pending" 
+                style={{ 
+                  color: activeTab === 'pending' ? getContrastColor(accent) : style.textSecondary,
+                  backgroundColor: activeTab === 'pending' ? accent : 'transparent'
+                }}
+              >
+                Pending
+              </TabsTrigger>
+              <TabsTrigger 
+                value="in_progress" 
+                style={{ 
+                  color: activeTab === 'in_progress' ? getContrastColor(accent) : style.textSecondary,
+                  backgroundColor: activeTab === 'in_progress' ? accent : 'transparent'
+                }}
+              >
+                In Progress
+              </TabsTrigger>
+              <TabsTrigger 
+                value="completed" 
+                style={{ 
+                  color: activeTab === 'completed' ? getContrastColor(accent) : style.textSecondary,
+                  backgroundColor: activeTab === 'completed' ? accent : 'transparent'
+                }}
+              >
+                Completed
+              </TabsTrigger>
             </TabsList>
           </Tabs>
         </div>

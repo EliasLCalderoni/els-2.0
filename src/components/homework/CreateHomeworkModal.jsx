@@ -38,6 +38,31 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
     light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
   };
   const style = themeStyles[theme];
+  
+  // We need to get the accent color from the user
+  const [accentColor, setAccentColor] = React.useState('#ef4444');
+  
+  React.useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        setAccentColor(currentUser?.accent_color || '#ef4444');
+      } catch (error) {
+        // Use default
+      }
+    };
+    fetchUser();
+  }, []);
+
+  const getContrastColor = (hexColor) => {
+    if (!hexColor) return '#ffffff';
+    const hex = hexColor.replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.5 ? '#000000' : '#ffffff';
+  };
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Homework.create(data),
@@ -309,7 +334,7 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
             <Button
               type="submit"
               disabled={createMutation.isPending || uploading}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              style={{ backgroundColor: accentColor, color: getContrastColor(accentColor) }}
             >
               {createMutation.isPending ? (
                 <>

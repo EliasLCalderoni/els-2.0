@@ -34,11 +34,12 @@ export default function Dashboard() {
     light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
   };
   const style = themeStyles[theme];
+  const accent = user?.accent_color || '#ef4444';
 
   if (userLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
-        <Loader2 className="w-8 h-8 animate-spin text-red-500" />
+        <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />
       </div>
     );
   }
@@ -89,10 +90,10 @@ export default function Dashboard() {
               <div className="flex items-center justify-between">
                 <div className="space-y-2 flex-1">
                   <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Pending</p>
-                  <p className="text-3xl font-semibold text-red-400">{pendingHomework.length}</p>
+                  <p className="text-3xl font-semibold" style={{ color: accent }}>{pendingHomework.length}</p>
                 </div>
                 {expandedPending ? (
-                  <ChevronUp className="w-6 h-6 text-red-400" />
+                  <ChevronUp className="w-6 h-6" style={{ color: accent }} />
                 ) : (
                   <ChevronDown className="w-6 h-6" style={{ color: style.textSecondary }} />
                 )}
@@ -135,7 +136,7 @@ export default function Dashboard() {
                         <span className="font-medium flex-1" style={{ color: style.text }}>{hw.title}</span>
                         <div className="flex items-center gap-2">
                           {hw.priority === 'high' && (
-                            <Badge className="bg-red-900 text-red-100 text-xs">High</Badge>
+                            <Badge className="text-xs" style={{ backgroundColor: accent, color: '#ffffff' }}>High</Badge>
                           )}
                           <span className="text-xs whitespace-nowrap" style={{ color: style.textSecondary }}>
                             {format(new Date(hw.due_date), 'MMM d')}
@@ -176,7 +177,7 @@ export default function Dashboard() {
                   {selectedHomework.class_name}
                 </Badge>
                 {selectedHomework.priority === 'high' && (
-                  <Badge className="bg-red-900 text-red-100">High Priority</Badge>
+                  <Badge style={{ backgroundColor: accent, color: '#ffffff' }}>High Priority</Badge>
                 )}
                 <div className="flex items-center gap-1 text-sm" style={{ color: style.textSecondary }}>
                   <Calendar className="w-4 h-4" />
@@ -212,12 +213,13 @@ export default function Dashboard() {
                     borderColor: style.border 
                   }}>
                     <div className="flex items-center gap-3">
-                      <FileText className="w-5 h-5 text-red-400" />
+                      <FileText className="w-5 h-5" style={{ color: accent }} />
                       <a 
                         href={selectedHomework.file_url} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="text-red-400 hover:underline"
+                        className="hover:underline"
+                        style={{ color: accent }}
                       >
                         View attached file
                       </a>

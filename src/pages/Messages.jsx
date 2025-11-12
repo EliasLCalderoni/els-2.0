@@ -38,11 +38,22 @@ export default function Messages() {
     light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
   };
   const style = themeStyles[theme];
+  const accent = user?.accent_color || '#ef4444';
+
+  const getContrastColor = (hexColor) => {
+    if (!hexColor) return '#ffffff';
+    const hex = hexColor.replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.5 ? '#000000' : '#ffffff';
+  };
 
   if (userLoading || messagesLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
-        <Loader2 className="w-8 h-8 animate-spin text-red-500" />
+        <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />
       </div>
     );
   }
@@ -119,7 +130,7 @@ export default function Messages() {
           </div>
           <Button
             onClick={() => setShowNewMessage(true)}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white"
+            style={{ backgroundColor: accent, color: getContrastColor(accent) }}
           >
             <Plus className="w-5 h-5 mr-2" />
             New Message
