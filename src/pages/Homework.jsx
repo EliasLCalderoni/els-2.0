@@ -12,6 +12,9 @@ export default function Homework() {
   const [activeTab, setActiveTab] = useState("all");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const queryClient = useQueryClient();
+  const [currentMode, setCurrentMode] = useState(() => {
+    return localStorage.getItem('userMode') || 'student';
+  });
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
@@ -24,7 +27,7 @@ export default function Homework() {
     initialData: [],
   });
 
-  const isTeacher = user?.role_type === 'teacher';
+  const isTeacher = currentMode === 'teacher';
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Homework.update(id, data),

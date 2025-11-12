@@ -1,9 +1,9 @@
-import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, LogOut, Settings, User, MessageSquare } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -19,14 +19,22 @@ import {
 
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const [currentMode, setCurrentMode] = useState(() => {
+    return localStorage.getItem('userMode') || 'student';
+  });
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
 
+  useEffect(() => {
+    localStorage.setItem('userMode', currentMode);
+  }, [currentMode]);
+
   const theme = user?.theme || 'dark';
-  const isTeacher = user?.role_type === 'teacher';
+  const isTeacherMode = currentMode === 'teacher';
 
   const studentNavigation = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
@@ -40,11 +48,17 @@ export default function Layout({ children, currentPageName }) {
     { title: "Messages", url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
-  const navigationItems = isTeacher ? teacherNavigation : studentNavigation;
+  const navigationItems = isTeacherMode ? teacherNavigation : studentNavigation;
 
-  const handleLogout = async () => {
-    if (confirm('Are you sure you want to logout?')) {
-      window.location.href = createPageUrl("Onboarding");
+  const handleSwitchMode = () => {
+    const newMode = currentMode === 'student' ? 'teacher' : 'student';
+    setCurrentMode(newMode);
+    
+    // Navigate to the appropriate dashboard
+    if (newMode === 'teacher') {
+      navigate(createPageUrl("TeacherDashboard"));
+    } else {
+      navigate(createPageUrl("Dashboard"));
     }
   };
 
@@ -174,13 +188,13 @@ export default function Layout({ children, currentPageName }) {
 
                   <SidebarMenuItem>
                     <SidebarMenuButton 
-                      onClick={handleLogout}
+                      onClick={handleSwitchMode}
                       className="transition-all duration-200 rounded-xl"
                       style={{ color: style.textSecondary }}
                     >
                       <div className="flex items-center gap-3 px-4 py-3">
-                        <LogOut className="w-5 h-5" />
-                        <span>Logout</span>
+                        <RefreshCw className="w-5 h-5" />
+                        <span>Switch to {currentMode === 'student' ? 'Teacher' : 'Student'}</span>
                       </div>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -198,7 +212,9 @@ export default function Layout({ children, currentPageName }) {
                 <GraduationCap className="w-6 h-6 text-red-500" />
                 <div>
                   <h1 className="text-xl font-bold" style={{ color: style.text }}>ELS</h1>
-                  <p className="text-xs" style={{ color: style.textSecondary }}>Elevated Learning System</p>
+                  <p className="text-xs" style={{ color: style.textSecondary }}>
+                    {isTeacherMode ? 'Teacher Portal' : 'Student Portal'}
+                  </p>
                 </div>
               </div>
             </div>

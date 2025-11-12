@@ -12,6 +12,9 @@ import NewMessageModal from "../components/messaging/NewMessageModal";
 export default function Messages() {
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [showNewMessage, setShowNewMessage] = useState(false);
+  const [currentMode, setCurrentMode] = useState(() => {
+    return localStorage.getItem('userMode') || 'student';
+  });
 
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
