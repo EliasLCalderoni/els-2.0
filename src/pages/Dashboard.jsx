@@ -1,16 +1,21 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import WelcomeCard from "../components/dashboard/WelcomeCard";
-import { format } from "date-fns";
+import { format, differenceInDays } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, ChevronDown, ChevronUp, Calendar, FileText, X } from "lucide-react";
+import { Loader2, ChevronDown, ChevronUp, Calendar, BookOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export default function Dashboard() {
-  const [expandedPending, setExpandedPending] = useState(false);
-  const [selectedHomework, setSelectedHomework] = useState(null);
+  const [expandedAssignments, setExpandedAssignments] = useState(false);
+  const [expandedInProgress, setExpandedInProgress] = useState(false);
+  const [assignmentSort, setAssignmentSort] = useState("due_date");
+  const [inProgressSort, setInProgressSort] = useState("due_date");
+
+  const queryClient = useQueryClient();
 
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
@@ -22,6 +27,13 @@ export default function Dashboard() {
     queryKey: ['homework'],
     queryFn: () => base44.entities.Homework.list('-due_date'),
     initialData: [],
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Homework.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['homework'] });
+    },
   });
 
   const theme = user?.theme || 'dark';
@@ -36,6 +48,27 @@ export default function Dashboard() {
   const style = themeStyles[theme];
   const accent = user?.accent_color || '#ef4444';
 
+  const getContrastColor = (hexColor) => {
+    if (!hexColor) return '#ffffff';
+    const hex = hexColor.replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.5 ? '#000000' : '#ffffff';
+  };
+
+  const getDueDateColor = (dueDate) => {
+    const today = new Date();
+    const due = new Date(dueDate);
+    const daysUntil = differenceInDays(due, today);
+    
+    if (daysUntil < 0) return '#dc2626'; // Past due - red
+    if (daysUntil <= 2) return '#dc2626'; // Very close - red
+    if (daysUntil <= 5) return '#f97316'; // Somewhat close - orange
+    return null; // Not close - no special color
+  };
+
   if (userLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
@@ -44,12 +77,29 @@ export default function Dashboard() {
     );
   }
 
-
-
-  const pendingHomework = homework.filter(h => h.status !== 'completed');
+  const allAssignments = homework.filter(h => h.status !== 'completed');
+  const inProgressAssignments = homework.filter(h => h.status === 'in_progress');
   const completedHomework = homework.filter(h => h.status === 'completed');
   const totalHomework = homework.length;
   const completionRate = totalHomework > 0 ? Math.round((completedHomework.length / totalHomework) * 100) : 0;
+
+  const sortAssignments = (assignments, sortBy) => {
+    const sorted = [...assignments];
+    if (sortBy === 'due_date') {
+      sorted.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+    } else if (sortBy === 'priority') {
+      const priorityOrder = { high: 0, medium: 1, low: 2 };
+      sorted.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+    }
+    return sorted;
+  };
+
+  const sortedAllAssignments = sortAssignments(allAssignments, assignmentSort);
+  const sortedInProgress = sortAssignments(inProgressAssignments, inProgressSort);
+
+  const handleStatusChange = (id, newStatus) => {
+    updateMutation.mutate({ id, data: { status: newStatus } });
+  };
 
   return (
     <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
@@ -68,169 +118,251 @@ export default function Dashboard() {
         </>
       )}
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
+      <div className="max-w-7xl mx-auto space-y-6 relative z-10">
         <WelcomeCard user={user} />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
-            <CardContent className="p-6">
-              <div className="space-y-2">
-                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Total Assignments</p>
-                <p className="text-3xl font-semibold" style={{ color: style.text }}>{totalHomework}</p>
+        {/* Summary Banner */}
+        <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+              <div>
+                <p className="text-sm font-medium mb-2" style={{ color: style.textSecondary }}>Total Assignments</p>
+                <p className="text-4xl font-bold" style={{ color: style.text }}>{totalHomework}</p>
               </div>
-            </CardContent>
-          </Card>
+              <div>
+                <p className="text-sm font-medium mb-2" style={{ color: style.textSecondary }}>In Progress</p>
+                <p className="text-4xl font-bold" style={{ color: accent }}>{inProgressAssignments.length}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium mb-2" style={{ color: style.textSecondary }}>Completion Rate</p>
+                <p className="text-4xl font-bold text-green-500">{completionRate}%</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-          <Card 
-            className="border shadow-xl cursor-pointer hover:shadow-2xl transition-shadow" 
-            style={{ backgroundColor: style.card, borderColor: style.border }}
-            onClick={() => setExpandedPending(!expandedPending)}
-          >
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div className="space-y-2 flex-1">
-                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Pending</p>
-                  <p className="text-3xl font-semibold" style={{ color: accent }}>{pendingHomework.length}</p>
+        {/* Two Column Layout */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* All Assignments Section */}
+          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
+            <CardContent className="p-0">
+              <button
+                onClick={() => setExpandedAssignments(!expandedAssignments)}
+                className="w-full p-6 flex items-center justify-between hover:opacity-80 transition-opacity"
+              >
+                <div className="flex items-center gap-3">
+                  <BookOpen className="w-6 h-6" style={{ color: accent }} />
+                  <div className="text-left">
+                    <h2 className="text-xl font-bold" style={{ color: style.text }}>Assignments</h2>
+                    <p className="text-sm" style={{ color: style.textSecondary }}>
+                      {allAssignments.length} pending
+                    </p>
+                  </div>
                 </div>
-                {expandedPending ? (
-                  <ChevronUp className="w-6 h-6" style={{ color: accent }} />
-                ) : (
-                  <ChevronDown className="w-6 h-6" style={{ color: style.textSecondary }} />
-                )}
-              </div>
+                <div className="flex items-center gap-3">
+                  {expandedAssignments && (
+                    <Select value={assignmentSort} onValueChange={setAssignmentSort}>
+                      <SelectTrigger 
+                        className="w-40" 
+                        style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="due_date">Sort by Due Date</SelectItem>
+                        <SelectItem value="priority">Sort by Priority</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {expandedAssignments ? (
+                    <ChevronUp className="w-6 h-6" style={{ color: style.textSecondary }} />
+                  ) : (
+                    <ChevronDown className="w-6 h-6" style={{ color: style.textSecondary }} />
+                  )}
+                </div>
+              </button>
+
+              {expandedAssignments && (
+                <div className="px-6 pb-6 space-y-2 max-h-[500px] overflow-y-auto">
+                  {allAssignments.length === 0 ? (
+                    <div className="py-12 text-center">
+                      <p style={{ color: style.textSecondary }}>No pending assignments! 🎉</p>
+                    </div>
+                  ) : (
+                    sortedAllAssignments.map((hw) => {
+                      const dueDateColor = getDueDateColor(hw.due_date);
+                      return (
+                        <div
+                          key={hw.id}
+                          className="p-4 rounded-lg border transition-all hover:shadow-md"
+                          style={{ 
+                            borderColor: dueDateColor || style.border,
+                            borderWidth: dueDateColor ? '2px' : '1px',
+                            backgroundColor: theme === 'light' ? '#f9fafb' : style.bg
+                          }}
+                        >
+                          <div className="flex items-start justify-between gap-3 mb-2">
+                            <div className="flex-1">
+                              <h3 className="font-semibold text-base mb-1" style={{ color: style.text }}>
+                                {hw.title}
+                              </h3>
+                              <p className="text-xs" style={{ color: style.textSecondary }}>
+                                {hw.class_name}
+                              </p>
+                            </div>
+                            <div className="flex flex-col items-end gap-2">
+                              <div className="flex items-center gap-1 text-sm" style={{ color: dueDateColor || style.textSecondary }}>
+                                <Calendar className="w-4 h-4" />
+                                {format(new Date(hw.due_date), 'MMM d')}
+                              </div>
+                              {hw.status === 'pending' && (
+                                <Button
+                                  size="sm"
+                                  onClick={() => handleStatusChange(hw.id, 'in_progress')}
+                                  style={{ 
+                                    backgroundColor: accent, 
+                                    color: getContrastColor(accent),
+                                    fontSize: '0.75rem',
+                                    height: '28px',
+                                    padding: '0 12px'
+                                  }}
+                                >
+                                  Start
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                          {hw.priority === 'high' && (
+                            <Badge 
+                              className="text-xs mt-1" 
+                              style={{ backgroundColor: '#dc2626', color: '#ffffff' }}
+                            >
+                              High Priority
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
 
+          {/* In Progress Section */}
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
-            <CardContent className="p-6">
-              <div className="space-y-2">
-                <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Completion Rate</p>
-                <p className="text-3xl font-semibold" style={{ color: style.text }}>{completionRate}%</p>
-              </div>
+            <CardContent className="p-0">
+              <button
+                onClick={() => setExpandedInProgress(!expandedInProgress)}
+                className="w-full p-6 flex items-center justify-between hover:opacity-80 transition-opacity"
+              >
+                <div className="flex items-center gap-3">
+                  <div 
+                    className="w-6 h-6 rounded-full flex items-center justify-center"
+                    style={{ backgroundColor: accent }}
+                  >
+                    <div className="w-3 h-3 rounded-full bg-white"></div>
+                  </div>
+                  <div className="text-left">
+                    <h2 className="text-xl font-bold" style={{ color: style.text }}>In Progress</h2>
+                    <p className="text-sm" style={{ color: style.textSecondary }}>
+                      {inProgressAssignments.length} active
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  {expandedInProgress && (
+                    <Select value={inProgressSort} onValueChange={setInProgressSort}>
+                      <SelectTrigger 
+                        className="w-40" 
+                        style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="due_date">Sort by Due Date</SelectItem>
+                        <SelectItem value="priority">Sort by Priority</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                  {expandedInProgress ? (
+                    <ChevronUp className="w-6 h-6" style={{ color: style.textSecondary }} />
+                  ) : (
+                    <ChevronDown className="w-6 h-6" style={{ color: style.textSecondary }} />
+                  )}
+                </div>
+              </button>
+
+              {expandedInProgress && (
+                <div className="px-6 pb-6 space-y-2 max-h-[500px] overflow-y-auto">
+                  {inProgressAssignments.length === 0 ? (
+                    <div className="py-12 text-center">
+                      <p style={{ color: style.textSecondary }}>No assignments in progress</p>
+                      <p className="text-sm mt-2" style={{ color: style.textSecondary }}>
+                        Click "Start" on an assignment to begin
+                      </p>
+                    </div>
+                  ) : (
+                    sortedInProgress.map((hw) => {
+                      const dueDateColor = getDueDateColor(hw.due_date);
+                      return (
+                        <div
+                          key={hw.id}
+                          className="p-4 rounded-lg border transition-all hover:shadow-md"
+                          style={{ 
+                            borderColor: dueDateColor || style.border,
+                            borderWidth: dueDateColor ? '2px' : '1px',
+                            backgroundColor: theme === 'light' ? '#f9fafb' : style.bg
+                          }}
+                        >
+                          <div className="flex items-start justify-between gap-3 mb-2">
+                            <div className="flex-1">
+                              <h3 className="font-semibold text-base mb-1" style={{ color: style.text }}>
+                                {hw.title}
+                              </h3>
+                              <p className="text-xs" style={{ color: style.textSecondary }}>
+                                {hw.class_name}
+                              </p>
+                            </div>
+                            <div className="flex flex-col items-end gap-2">
+                              <div className="flex items-center gap-1 text-sm" style={{ color: dueDateColor || style.textSecondary }}>
+                                <Calendar className="w-4 h-4" />
+                                {format(new Date(hw.due_date), 'MMM d')}
+                              </div>
+                              <Button
+                                size="sm"
+                                onClick={() => handleStatusChange(hw.id, 'completed')}
+                                className="bg-green-600 hover:bg-green-700 text-white"
+                                style={{
+                                  fontSize: '0.75rem',
+                                  height: '28px',
+                                  padding: '0 12px'
+                                }}
+                              >
+                                Complete
+                              </Button>
+                            </div>
+                          </div>
+                          {hw.priority === 'high' && (
+                            <Badge 
+                              className="text-xs mt-1" 
+                              style={{ backgroundColor: '#dc2626', color: '#ffffff' }}
+                            >
+                              High Priority
+                            </Badge>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
-
-        {/* Expanded Pending Homework List */}
-        {expandedPending && (
-          <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
-            <CardContent className="p-6">
-              <h2 className="text-lg font-semibold mb-4" style={{ color: style.text }}>Pending Assignments</h2>
-              {pendingHomework.length === 0 ? (
-                <div className="py-12 text-center">
-                  <p style={{ color: style.textSecondary }}>All assignments completed! 🎉</p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  {pendingHomework.map((hw) => (
-                    <button
-                      key={hw.id}
-                      onClick={() => setSelectedHomework(hw)}
-                      className="w-full text-left p-3 rounded-lg border hover:opacity-80 transition-all"
-                      style={{ 
-                        borderColor: style.border, 
-                        backgroundColor: theme === 'dark' ? '#0f0f0f' : theme === 'medium' ? '#27272a' : '#f9fafb' 
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="font-medium flex-1" style={{ color: style.text }}>{hw.title}</span>
-                        <div className="flex items-center gap-2">
-                          {hw.priority === 'high' && (
-                            <Badge className="text-xs" style={{ backgroundColor: accent, color: '#ffffff' }}>High</Badge>
-                          )}
-                          <span className="text-xs whitespace-nowrap" style={{ color: style.textSecondary }}>
-                            {format(new Date(hw.due_date), 'MMM d')}
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        )}
       </div>
-
-      {/* Homework Detail Modal */}
-      <Dialog open={!!selectedHomework} onOpenChange={() => setSelectedHomework(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" style={{ backgroundColor: style.card, borderColor: style.border }}>
-          <DialogHeader>
-            <div className="flex items-start justify-between gap-4">
-              <DialogTitle className="text-2xl flex-1" style={{ color: style.text }}>
-                {selectedHomework?.title}
-              </DialogTitle>
-              <button
-                onClick={() => setSelectedHomework(null)}
-                className="p-1 rounded-lg hover:bg-opacity-80 transition-colors"
-                style={{ color: style.textSecondary }}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-          </DialogHeader>
-
-          {selectedHomework && (
-            <div className="space-y-6 pt-4">
-              <div className="flex items-center gap-3 flex-wrap">
-                <Badge variant="outline" style={{ borderColor: style.border, color: style.textSecondary }}>
-                  {selectedHomework.class_name}
-                </Badge>
-                {selectedHomework.priority === 'high' && (
-                  <Badge style={{ backgroundColor: accent, color: '#ffffff' }}>High Priority</Badge>
-                )}
-                <div className="flex items-center gap-1 text-sm" style={{ color: style.textSecondary }}>
-                  <Calendar className="w-4 h-4" />
-                  Due {format(new Date(selectedHomework.due_date), 'MMM d, yyyy')}
-                </div>
-              </div>
-
-              {selectedHomework.description && (
-                <div>
-                  <h3 className="text-sm font-semibold mb-2" style={{ color: style.text }}>Description</h3>
-                  <p style={{ color: style.textSecondary }}>{selectedHomework.description}</p>
-                </div>
-              )}
-
-              {selectedHomework.content_text && (
-                <div>
-                  <h3 className="text-sm font-semibold mb-2" style={{ color: style.text }}>Instructions</h3>
-                  <div className="p-4 rounded-lg border whitespace-pre-wrap" style={{ 
-                    backgroundColor: theme === 'light' ? '#f3f4f6' : style.bg, 
-                    borderColor: style.border,
-                    color: style.text 
-                  }}>
-                    {selectedHomework.content_text}
-                  </div>
-                </div>
-              )}
-
-              {selectedHomework.file_url && (
-                <div>
-                  <h3 className="text-sm font-semibold mb-2" style={{ color: style.text }}>Attached File</h3>
-                  <div className="p-4 rounded-lg border" style={{ 
-                    backgroundColor: theme === 'light' ? '#f3f4f6' : style.bg, 
-                    borderColor: style.border 
-                  }}>
-                    <div className="flex items-center gap-3">
-                      <FileText className="w-5 h-5" style={{ color: accent }} />
-                      <a 
-                        href={selectedHomework.file_url} 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="hover:underline"
-                        style={{ color: accent }}
-                      >
-                        View attached file
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
