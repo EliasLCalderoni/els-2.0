@@ -18,11 +18,13 @@ import { Calendar as CalendarIcon, Upload, Loader2, X, FileText } from "lucide-r
 import { format } from "date-fns";
 import { toast } from "sonner";
 
-export default function CreateHomeworkModal({ open, onClose, grade, classSection, theme = 'dark' }) {
+export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [contentText, setContentText] = useState("");
   const [className, setClassName] = useState("");
+  const [grade, setGrade] = useState("");
+  const [classSection, setClassSection] = useState("");
   const [priority, setPriority] = useState("medium");
   const [dueDate, setDueDate] = useState(null);
   const [uploadedFile, setUploadedFile] = useState(null);
@@ -68,7 +70,7 @@ export default function CreateHomeworkModal({ open, onClose, grade, classSection
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    if (!title || !className || !dueDate) {
+    if (!title || !className || !grade || !classSection || !dueDate) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -92,6 +94,8 @@ export default function CreateHomeworkModal({ open, onClose, grade, classSection
     setDescription("");
     setContentText("");
     setClassName("");
+    setGrade("");
+    setClassSection("");
     setPriority("medium");
     setDueDate(null);
     setUploadedFile(null);
@@ -136,6 +140,47 @@ export default function CreateHomeworkModal({ open, onClose, grade, classSection
               style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
               required
             />
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label className="text-base font-semibold" style={{ color: style.text }}>
+                Grade Level <span className="text-red-500">*</span>
+              </Label>
+              <Select value={grade} onValueChange={setGrade}>
+                <SelectTrigger className="h-12 text-base" style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
+                  <SelectValue placeholder="Select grade" />
+                </SelectTrigger>
+                <SelectContent style={{ backgroundColor: style.card, borderColor: style.border }}>
+                  <SelectItem value="5">Grade 5</SelectItem>
+                  <SelectItem value="6">Grade 6</SelectItem>
+                  <SelectItem value="7">Grade 7</SelectItem>
+                  <SelectItem value="8">Grade 8</SelectItem>
+                  <SelectItem value="9">Grade 9</SelectItem>
+                  <SelectItem value="10">Grade 10</SelectItem>
+                  <SelectItem value="11">Grade 11</SelectItem>
+                  <SelectItem value="12">Grade 12</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-base font-semibold" style={{ color: style.text }}>
+                Class Section <span className="text-red-500">*</span>
+              </Label>
+              <Select value={classSection} onValueChange={setClassSection}>
+                <SelectTrigger className="h-12 text-base" style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
+                  <SelectValue placeholder="Select section" />
+                </SelectTrigger>
+                <SelectContent style={{ backgroundColor: style.card, borderColor: style.border }}>
+                  <SelectItem value="A">Class A</SelectItem>
+                  <SelectItem value="B">Class B</SelectItem>
+                  <SelectItem value="C">Class C</SelectItem>
+                  <SelectItem value="D">Class D</SelectItem>
+                  <SelectItem value="E">Class E</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           </div>
 
           <div className="space-y-2">

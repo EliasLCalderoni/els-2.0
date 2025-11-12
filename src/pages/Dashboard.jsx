@@ -1,8 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
-import { createPageUrl } from "@/utils";
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export default function Dashboard() {
-  const navigate = useNavigate();
   const [expandedPending, setExpandedPending] = useState(false);
   const [selectedHomework, setSelectedHomework] = useState(null);
 
@@ -21,22 +18,11 @@ export default function Dashboard() {
     retry: false,
   });
 
-  useEffect(() => {
-    if (!userLoading && user && (!user.school_name || !user.grade || !user.class_section)) {
-      navigate(createPageUrl("Onboarding"));
-    }
-  }, [user, userLoading, navigate]);
-
-  const { data: allHomework } = useQuery({
+  const { data: homework = [] } = useQuery({
     queryKey: ['homework'],
     queryFn: () => base44.entities.Homework.list('-due_date'),
     initialData: [],
-    enabled: !!user?.school_name,
   });
-
-  const homework = allHomework.filter(hw => 
-    hw.grade === user?.grade && hw.class_section === user?.class_section
-  );
 
   const theme = user?.theme || 'dark';
   const backgroundImage = user?.background_image || '';
@@ -57,9 +43,7 @@ export default function Dashboard() {
     );
   }
 
-  if (!user || !user.school_name || !user.grade || !user.class_section) {
-    return null;
-  }
+
 
   const pendingHomework = homework.filter(h => h.status !== 'completed');
   const completedHomework = homework.filter(h => h.status === 'completed');

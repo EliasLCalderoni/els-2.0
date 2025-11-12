@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation, Navigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -24,19 +24,6 @@ export default function Layout({ children, currentPageName }) {
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
-
-  // ✅ Onboarding guard: block dashboard access if user hasn't completed onboarding
-  const userOnboarded = localStorage.getItem("onboarded");
-  const path = window.location.pathname;
-
-  if (!userOnboarded && (path.includes("teacherdashboard") || path.includes("studentdashboard"))) {
-    return <Navigate to="/onboarding" />;
-  }
-
-  // Don't show sidebar on Onboarding page
-  if (currentPageName === "Onboarding") {
-    return <>{children}</>;
-  }
 
   const theme = user?.theme || 'dark';
   const isTeacher = user?.role_type === 'teacher';

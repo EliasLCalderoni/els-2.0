@@ -18,18 +18,13 @@ export default function Homework() {
     queryFn: () => base44.auth.me(),
   });
 
-  const { data: allHomework, isLoading } = useQuery({
+  const { data: homework = [], isLoading } = useQuery({
     queryKey: ['homework'],
     queryFn: () => base44.entities.Homework.list('-due_date'),
     initialData: [],
   });
 
   const isTeacher = user?.role_type === 'teacher';
-
-  // Filter homework based on user type
-  const homework = isTeacher 
-    ? allHomework.filter(hw => hw.grade === user?.grade && hw.class_section === user?.class_section)
-    : allHomework.filter(hw => hw.grade === user?.grade && hw.class_section === user?.class_section);
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Homework.update(id, data),
@@ -78,10 +73,7 @@ export default function Homework() {
               {isTeacher ? 'Manage Homework' : 'Homework'}
             </h1>
             <p style={{ color: style.textSecondary }}>
-              {isTeacher 
-                ? `Assignments for Grade ${user?.grade}, Class ${user?.class_section}` 
-                : `Assignments for Grade ${user?.grade}, Class ${user?.class_section}`
-              }
+              All homework assignments
             </p>
           </div>
           
@@ -127,8 +119,6 @@ export default function Homework() {
         <CreateHomeworkModal
           open={showCreateModal}
           onClose={() => setShowCreateModal(false)}
-          grade={user?.grade}
-          classSection={user?.class_section}
           theme={theme}
         />
       )}
