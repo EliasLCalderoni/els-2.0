@@ -42,6 +42,18 @@ export default function TeacherDashboard() {
     light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
   };
   const style = themeStyles[theme];
+  const accent = user?.accent_color || '#ef4444';
+
+  // Helper function to calculate contrasting text color
+  const getContrastColor = (hexColor) => {
+    if (!hexColor) return '#ffffff';
+    const hex = hexColor.replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16);
+    const g = parseInt(hex.substr(2, 2), 16);
+    const b = parseInt(hex.substr(4, 2), 16);
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    return luminance > 0.5 ? '#000000' : '#ffffff';
+  };
 
   if (userLoading) {
     return (
@@ -95,23 +107,53 @@ export default function TeacherDashboard() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="shadow-xl border" style={{ backgroundColor: style.card, borderColor: style.border }}>
-            <TabsTrigger value="overview" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
+            <TabsTrigger 
+              value="overview" 
+              style={{ 
+                color: activeTab === 'overview' ? getContrastColor(accent) : style.textSecondary,
+                backgroundColor: activeTab === 'overview' ? accent : 'transparent'
+              }}
+            >
               <CalendarIcon className="w-4 h-4 mr-2" />
               Overview
             </TabsTrigger>
-            <TabsTrigger value="schedule" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
+            <TabsTrigger 
+              value="schedule" 
+              style={{ 
+                color: activeTab === 'schedule' ? getContrastColor(accent) : style.textSecondary,
+                backgroundColor: activeTab === 'schedule' ? accent : 'transparent'
+              }}
+            >
               <CalendarIcon className="w-4 h-4 mr-2" />
               My Schedule
             </TabsTrigger>
-            <TabsTrigger value="progress" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
+            <TabsTrigger 
+              value="progress" 
+              style={{ 
+                color: activeTab === 'progress' ? getContrastColor(accent) : style.textSecondary,
+                backgroundColor: activeTab === 'progress' ? accent : 'transparent'
+              }}
+            >
               <User className="w-4 h-4 mr-2" />
               Student Progress
             </TabsTrigger>
-            <TabsTrigger value="quizzes" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
+            <TabsTrigger 
+              value="quizzes" 
+              style={{ 
+                color: activeTab === 'quizzes' ? getContrastColor(accent) : style.textSecondary,
+                backgroundColor: activeTab === 'quizzes' ? accent : 'transparent'
+              }}
+            >
               <Brain className="w-4 h-4 mr-2" />
               Quizzes
             </TabsTrigger>
-            <TabsTrigger value="announcements" className="data-[state=active]:bg-red-900 data-[state=active]:text-white" style={{ color: style.textSecondary }}>
+            <TabsTrigger 
+              value="announcements" 
+              style={{ 
+                color: activeTab === 'announcements' ? getContrastColor(accent) : style.textSecondary,
+                backgroundColor: activeTab === 'announcements' ? accent : 'transparent'
+              }}
+            >
               <MessageSquare className="w-4 h-4 mr-2" />
               Announcements
             </TabsTrigger>
