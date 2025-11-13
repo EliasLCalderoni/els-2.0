@@ -4,6 +4,8 @@ import Settings from './pages/Settings';
 import TeacherDashboard from './pages/TeacherDashboard';
 import Messages from './pages/Messages';
 import StudentSchedule from './pages/StudentSchedule';
+import EmailVerification from './pages/EmailVerification';
+import SchoolSelection from './pages/SchoolSelection';
 import Layout from './Layout.jsx';
 
 
@@ -14,6 +16,8 @@ export const PAGES = {
     "TeacherDashboard": TeacherDashboard,
     "Messages": Messages,
     "StudentSchedule": StudentSchedule,
+    "EmailVerification": EmailVerification,
+    "SchoolSelection": SchoolSelection,
 }
 
 export const pagesConfig = {
