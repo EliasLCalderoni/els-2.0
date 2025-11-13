@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import { format, differenceInDays } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,6 +16,7 @@ export default function Dashboard() {
   const [expandedInProgress, setExpandedInProgress] = useState(false);
   const [assignmentSort, setAssignmentSort] = useState("due_date");
   const [inProgressSort, setInProgressSort] = useState("due_date");
+  const navigate = useNavigate();
 
   const queryClient = useQueryClient();
 
@@ -27,6 +30,7 @@ export default function Dashboard() {
     queryKey: ['homework'],
     queryFn: () => base44.entities.Homework.list('-due_date'),
     initialData: [],
+    enabled: !!user?.is_email_verified && !!user?.onboarding_completed,
   });
 
   const updateMutation = useMutation({
@@ -35,6 +39,15 @@ export default function Dashboard() {
       queryClient.invalidateQueries({ queryKey: ['homework'] });
     },
   });
+
+  // Redirect if not verified/onboarded
+  React.useEffect(() => {
+    if (user && !user.is_email_verified) {
+      navigate(createPageUrl("EmailVerification"));
+    } else if (user && !user.onboarding_completed) {
+      navigate(createPageUrl("SchoolSelection"));
+    }
+  }, [user, navigate]);
 
   const theme = user?.theme || 'dark';
   const backgroundImage = user?.background_image || '';
@@ -63,10 +76,10 @@ export default function Dashboard() {
     const due = new Date(dueDate);
     const daysUntil = differenceInDays(due, today);
     
-    if (daysUntil < 0) return '#dc2626'; // Past due - red
-    if (daysUntil <= 2) return '#dc2626'; // Very close - red
-    if (daysUntil <= 5) return '#f97316'; // Somewhat close - orange
-    return null; // Not close - no special color
+    if (daysUntil < 0) return '#dc2626';
+    if (daysUntil <= 2) return '#dc2626';
+    if (daysUntil <= 5) return '#f97316';
+    return null;
   };
 
   if (userLoading) {
@@ -77,11 +90,17 @@ export default function Dashboard() {
     );
   }
 
-  const allAssignments = homework.filter(h => h.status !== 'completed');
-  const inProgressAssignments = homework.filter(h => h.status === 'in_progress');
-  const completedHomework = homework.filter(h => h.status === 'completed');
-  const totalHomework = homework.length;
-  const completionRate = totalHomework > 0 ? Math.round((completedHomework.length / totalHomework) * 100) : 0;
+  // Filter homework for current user's school, grade, and section
+  const myHomework = homework.filter(hw => 
+    hw.school_id === user?.school_id &&
+    hw.grade === user?.grade &&
+    hw.class_section === user?.class_section
+  );
+
+  const allAssignments = myHomework.filter(h => h.status !== 'completed');
+  const inProgressAssignments = myHomework.filter(h => h.status === 'in_progress');
+  const completedHomework = myHomework.filter(h => h.status === 'completed');
+  const totalHomework = myHomework.length;
 
   const sortAssignments = (assignments, sortBy) => {
     const sorted = [...assignments];
@@ -103,7 +122,6 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
-      {/* Background Image */}
       {backgroundImage && (
         <>
           <div 
@@ -121,9 +139,7 @@ export default function Dashboard() {
       <div className="max-w-7xl mx-auto space-y-6 relative z-10">
         <WelcomeCard user={user} />
 
-        {/* Two Column Layout */}
         <div className="grid md:grid-cols-2 gap-6">
-          {/* All Assignments Section */}
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-0">
               <button
@@ -230,7 +246,6 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* In Progress Section */}
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-0">
               <button
