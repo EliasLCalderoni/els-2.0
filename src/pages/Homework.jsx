@@ -6,8 +6,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronDown, ChevronUp, Calendar, CheckCircle2, Flame, TrendingUp } from "lucide-react";
-import { format, differenceInDays, subWeeks, subMonths, startOfSchoolYear } from "date-fns";
+import { ChevronDown, ChevronUp, Calendar, CheckCircle2, TrendingUp } from "lucide-react";
+import { format, differenceInDays, subWeeks, subMonths } from "date-fns";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 
 export default function Homework() {
