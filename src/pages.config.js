@@ -3,6 +3,7 @@ import Homework from './pages/Homework';
 import Settings from './pages/Settings';
 import TeacherDashboard from './pages/TeacherDashboard';
 import Messages from './pages/Messages';
+import StudentSchedule from './pages/StudentSchedule';
 import Layout from './Layout.jsx';
 
 
@@ -12,6 +13,7 @@ export const PAGES = {
     "Settings": Settings,
     "TeacherDashboard": TeacherDashboard,
     "Messages": Messages,
+    "StudentSchedule": StudentSchedule,
 }
 
 export const pagesConfig = {

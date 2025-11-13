@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon } from "lucide-react";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
@@ -50,6 +50,7 @@ export default function Layout({ children, currentPageName }) {
   const studentNavigation = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
     { title: "Homework", url: createPageUrl("Homework"), icon: BookOpen },
+    { title: "Schedule", url: createPageUrl("StudentSchedule"), icon: CalendarIcon },
     { title: "Messages", url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
