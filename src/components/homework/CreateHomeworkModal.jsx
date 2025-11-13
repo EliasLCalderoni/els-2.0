@@ -1,7 +1,6 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -30,17 +29,8 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
   const [dueDate, setDueDate] = useState(null);
   const [uploadedFile, setUploadedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-  const [teacherNotes, setTeacherNotes] = useState("");
-  const [isRecurring, setIsRecurring] = useState(false);
-  const [recurrencePattern, setRecurrencePattern] = useState("weekly");
-  const [recurrenceEndDate, setRecurrenceEndDate] = useState(null);
 
   const queryClient = useQueryClient();
-
-  const { data: user } = useQuery({
-    queryKey: ['currentUser'],
-    queryFn: () => base44.auth.me(),
-  });
 
   const themeStyles = {
     dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
@@ -48,7 +38,21 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
     light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
   };
   const style = themeStyles[theme];
-  const accent = user?.accent_color || '#ef4444';
+  
+  // We need to get the accent color from the user
+  const [accentColor, setAccentColor] = React.useState('#ef4444');
+  
+  React.useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const currentUser = await base44.auth.me();
+        setAccentColor(currentUser?.accent_color || '#ef4444');
+      } catch (error) {
+        // Use default
+      }
+    };
+    fetchUser();
+  }, []);
 
   const getContrastColor = (hexColor) => {
     if (!hexColor) return '#ffffff';
@@ -96,11 +100,6 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
       return;
     }
 
-    if (isRecurring && !recurrenceEndDate) {
-      toast.error("Please set an end date for recurring assignments");
-      return;
-    }
-
     createMutation.mutate({
       title,
       description,
@@ -111,14 +110,7 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
       priority,
       due_date: format(dueDate, 'yyyy-MM-dd'),
       status: 'pending',
-      file_url: uploadedFile?.url || "",
-      teacher_email: user?.email,
-      teacher_name: user?.full_name,
-      school_id: user?.school_id,
-      teacher_notes: teacherNotes,
-      is_recurring: isRecurring,
-      recurrence_pattern: isRecurring ? recurrencePattern : null,
-      recurrence_end_date: isRecurring && recurrenceEndDate ? format(recurrenceEndDate, 'yyyy-MM-dd') : null
+      file_url: uploadedFile?.url || ""
     });
   };
 
@@ -132,10 +124,6 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
     setPriority("medium");
     setDueDate(null);
     setUploadedFile(null);
-    setTeacherNotes("");
-    setIsRecurring(false);
-    setRecurrencePattern("weekly");
-    setRecurrenceEndDate(null);
     onClose();
   };
 
@@ -248,20 +236,6 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
             />
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="teacherNotes" className="text-base font-semibold" style={{ color: style.text }}>
-              Teacher Notes (Optional)
-            </Label>
-            <Textarea
-              id="teacherNotes"
-              value={teacherNotes}
-              onChange={(e) => setTeacherNotes(e.target.value)}
-              placeholder="Add any additional notes or reminders for students..."
-              className="h-24 text-base"
-              style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
-            />
-          </div>
-
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label className="text-base font-semibold" style={{ color: style.text }}>
@@ -306,66 +280,6 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
             </div>
           </div>
 
-          {/* Recurring Assignment Section */}
-          <div className="space-y-3 p-4 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="isRecurring"
-                checked={isRecurring}
-                onChange={(e) => setIsRecurring(e.target.checked)}
-                className="w-4 h-4"
-                style={{accentColor: accent}}
-              />
-              <Label htmlFor="isRecurring" className="text-base font-semibold cursor-pointer" style={{ color: style.text }}>
-                Make this a recurring assignment
-              </Label>
-            </div>
-
-            {isRecurring && (
-              <div className="grid md:grid-cols-2 gap-4 mt-3">
-                <div className="space-y-2">
-                  <Label className="text-sm" style={{ color: style.text }}>Frequency</Label>
-                  <Select value={recurrencePattern} onValueChange={setRecurrencePattern}>
-                    <SelectTrigger className="h-10 text-base" style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent style={{ backgroundColor: style.card, borderColor: style.border }}>
-                      <SelectItem value="daily">Daily</SelectItem>
-                      <SelectItem value="weekly">Weekly</SelectItem>
-                      <SelectItem value="biweekly">Bi-weekly</SelectItem>
-                      <SelectItem value="monthly">Monthly</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-sm" style={{ color: style.text }}>End Date <span className="text-red-500">*</span></Label>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        className="w-full h-10 text-base justify-start text-left font-normal"
-                        style={{ backgroundColor: style.bg, borderColor: style.border, color: recurrenceEndDate ? style.text : style.textSecondary }}
-                      >
-                        <CalendarIcon className="mr-2 h-4 w-4" />
-                        {recurrenceEndDate ? format(recurrenceEndDate, 'PPP') : 'Select end date'}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" style={{ backgroundColor: style.card, borderColor: style.border }}>
-                      <Calendar
-                        mode="single"
-                        selected={recurrenceEndDate}
-                        onSelect={setRecurrenceEndDate}
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              </div>
-            )}
-          </div>
-
           <div className="space-y-3">
             <Label className="text-base font-semibold" style={{ color: style.text }}>
               Attach File (Optional)
@@ -386,7 +300,6 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
                     size="icon"
                     onClick={() => setUploadedFile(null)}
                     disabled={uploading}
-                    style={{color: style.textSecondary}}
                   >
                     <X className="w-5 h-5" />
                   </Button>
@@ -415,14 +328,13 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
               variant="outline"
               onClick={handleClose}
               disabled={createMutation.isPending || uploading}
-              style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={createMutation.isPending || uploading}
-              style={{ backgroundColor: accent, color: getContrastColor(accent) }}
+              style={{ backgroundColor: accentColor, color: getContrastColor(accentColor) }}
             >
               {createMutation.isPending ? (
                 <>

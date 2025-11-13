@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, UserCheck, Shield } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon } from "lucide-react";
 
+// Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
   if (!hexColor) return '#ffffff';
   const hex = hexColor.replace('#', '');
@@ -14,7 +15,6 @@ const getContrastColor = (hexColor) => {
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   return luminance > 0.5 ? '#000000' : '#ffffff';
 };
-
 import {
   Sidebar,
   SidebarContent,
@@ -31,29 +31,21 @@ import {
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const [currentMode, setCurrentMode] = useState(() => {
+    return localStorage.getItem('userMode') || 'student';
+  });
 
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
 
-  // Handle routing based on verification status
   useEffect(() => {
-    if (!user) return;
-
-    const publicPaths = ['/EmailVerification', '/SchoolSelection', '/TeacherVerificationRequest'];
-    const isPublicPath = publicPaths.some(path => location.pathname.includes(path));
-    
-    if (!user.is_email_verified && !location.pathname.includes('EmailVerification')) {
-      navigate(createPageUrl("EmailVerification"));
-    } else if (user.is_email_verified && !user.onboarding_completed && !location.pathname.includes('SchoolSelection')) {
-      navigate(createPageUrl("SchoolSelection"));
-    }
-  }, [user, location, navigate]);
+    localStorage.setItem('userMode', currentMode);
+  }, [currentMode]);
 
   const theme = user?.theme || 'dark';
-  const roleType = user?.role_type || 'student';
-  const isSuperAdmin = user?.email === 'elias.l.calderoni@gmail.com';
+  const isTeacherMode = currentMode === 'teacher';
 
   const studentNavigation = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
@@ -68,23 +60,19 @@ export default function Layout({ children, currentPageName }) {
     { title: "Messages", url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
-  const principalNavigation = [
-    { title: "Principal Dashboard", url: createPageUrl("PrincipalDashboard"), icon: UserCheck },
-    { title: "Messages", url: createPageUrl("Messages"), icon: MessageSquare },
-  ];
+  const navigationItems = isTeacherMode ? teacherNavigation : studentNavigation;
 
-  const superAdminNavigation = [
-    { title: "Super Admin Panel", url: createPageUrl("SuperAdminPanel"), icon: Shield },
-  ];
-
-  let navigationItems = studentNavigation;
-  if (isSuperAdmin) {
-    navigationItems = superAdminNavigation;
-  } else if (roleType === 'principal') {
-    navigationItems = principalNavigation;
-  } else if (roleType === 'teacher' && user?.is_teacher_verified) {
-    navigationItems = teacherNavigation;
-  }
+  const handleSwitchMode = () => {
+    const newMode = currentMode === 'student' ? 'teacher' : 'student';
+    setCurrentMode(newMode);
+    
+    // Navigate to the appropriate dashboard
+    if (newMode === 'teacher') {
+      navigate(createPageUrl("TeacherDashboard"));
+    } else {
+      navigate(createPageUrl("Dashboard"));
+    }
+  };
 
   const themeStyles = {
     dark: {
@@ -116,19 +104,6 @@ export default function Layout({ children, currentPageName }) {
   const style = themeStyles[theme];
   const accent = user?.accent_color || '#ef4444';
 
-  // Don't show layout on verification pages
-  const noLayoutPaths = ['/EmailVerification', '/SchoolSelection', '/TeacherVerificationRequest', '/SuperAdminPanel', '/PrincipalDashboard'];
-  if (noLayoutPaths.some(path => location.pathname.includes(path))) {
-    return children;
-  }
-
-  const getRoleLabel = () => {
-    if (isSuperAdmin) return 'Super Admin';
-    if (roleType === 'principal') return 'Principal';
-    if (roleType === 'teacher') return 'Teacher Portal';
-    return 'Student Portal';
-  };
-
   return (
     <SidebarProvider>
       <style>{`
@@ -140,8 +115,10 @@ export default function Layout({ children, currentPageName }) {
           --theme-text: ${style.text};
           --theme-text-secondary: ${style.textSecondary};
           --theme-accent: ${style.accent};
+          --theme-accent-hover: ${style.accentHover};
         }
         
+        /* Override Tailwind border classes with theme colors */
         [data-theme="${theme}"] .border-b {
           border-bottom-color: ${style.border} !important;
         }
@@ -162,7 +139,7 @@ export default function Layout({ children, currentPageName }) {
               <div>
                 <h2 className="font-bold text-lg" style={{ color: style.text }}>ELS</h2>
                 <p className="text-xs" style={{ color: style.textSecondary }}>
-                  {getRoleLabel()}
+                  {isTeacherMode ? 'Teacher Portal' : 'Student Portal'}
                 </p>
               </div>
             </div>
@@ -199,41 +176,37 @@ export default function Layout({ children, currentPageName }) {
             <SidebarGroup className="pt-3" style={{ borderTop: `1px solid ${style.border}` }}>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {!isSuperAdmin && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton 
-                        asChild 
-                        className={`
-                          transition-all duration-200 rounded-xl mb-1
-                          ${location.pathname === createPageUrl("Settings") ? 'font-medium' : ''}
-                        `}
-                        style={{
-                          color: location.pathname === createPageUrl("Settings") ? getContrastColor(accent) : style.textSecondary,
-                          backgroundColor: location.pathname === createPageUrl("Settings") ? accent : 'transparent'
-                        }}
-                      >
-                        <Link to={createPageUrl("Settings")} className="flex items-center gap-3 px-4 py-3">
-                          <Settings className="w-5 h-5" />
-                          <span>Settings</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
+                  <SidebarMenuItem>
+                    <SidebarMenuButton 
+                      asChild 
+                      className={`
+                        transition-all duration-200 rounded-xl mb-1
+                        ${location.pathname === createPageUrl("Settings") ? 'font-medium' : ''}
+                      `}
+                      style={{
+                        color: location.pathname === createPageUrl("Settings") ? getContrastColor(accent) : style.textSecondary,
+                        backgroundColor: location.pathname === createPageUrl("Settings") ? accent : 'transparent'
+                      }}
+                    >
+                      <Link to={createPageUrl("Settings")} className="flex items-center gap-3 px-4 py-3">
+                        <Settings className="w-5 h-5" />
+                        <span>Settings</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
 
-                  {roleType === 'student' && !isSuperAdmin && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton 
-                        onClick={() => navigate(createPageUrl("TeacherVerificationRequest"))}
-                        className="transition-all duration-200 rounded-xl"
-                        style={{ color: style.textSecondary }}
-                      >
-                        <div className="flex items-center gap-3 px-4 py-3">
-                          <UserCheck className="w-5 h-5" />
-                          <span>Become a Teacher</span>
-                        </div>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
+                  <SidebarMenuItem>
+                    <SidebarMenuButton 
+                      onClick={handleSwitchMode}
+                      className="transition-all duration-200 rounded-xl"
+                      style={{ color: style.textSecondary }}
+                    >
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <RefreshCw className="w-5 h-5" />
+                        <span>Switch to {currentMode === 'student' ? 'Teacher' : 'Student'}</span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -249,7 +222,7 @@ export default function Layout({ children, currentPageName }) {
                 <div>
                   <h1 className="text-xl font-bold" style={{ color: style.text }}>ELS</h1>
                   <p className="text-xs" style={{ color: style.textSecondary }}>
-                    {getRoleLabel()}
+                    {isTeacherMode ? 'Teacher Portal' : 'Student Portal'}
                   </p>
                 </div>
               </div>
