@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -36,8 +37,8 @@ export default function AcceptInvite() {
   });
 
   const updateUserRoleMutation = useMutation({
-    mutationFn: async (roleType) => {
-      await base44.auth.updateMe({ role_type: roleType });
+    mutationFn: async (userData) => { // userData will be an object { role_type, school_id, school_name }
+      await base44.auth.updateMe(userData);
     },
   });
 
@@ -85,8 +86,12 @@ export default function AcceptInvite() {
         return;
       }
 
-      // Update user role to teacher
-      await updateUserRoleMutation.mutateAsync('teacher');
+      // Update user role to teacher AND assign to school
+      await updateUserRoleMutation.mutateAsync({
+        role_type: 'teacher',
+        school_id: inviteData.school_id,
+        school_name: inviteData.school_name
+      });
 
       // Mark invite as accepted
       await updateInviteMutation.mutateAsync({

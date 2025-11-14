@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -65,8 +66,8 @@ export default function PrincipalManagement() {
     );
   }
 
-  // Access check: Only principals can access
-  if (!currentUser || currentUser.role_type !== 'principal') {
+  // Access check: Only principals and owners can access
+  if (!currentUser || (currentUser.role_type !== 'principal' && currentUser.role_type !== 'owner')) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
         <Card className="border shadow-xl max-w-md w-full" style={{ backgroundColor: style.card, borderColor: style.border }}>
@@ -74,7 +75,7 @@ export default function PrincipalManagement() {
             <Shield className="w-16 h-16 mx-auto mb-4 text-red-500" />
             <h2 className="text-2xl font-bold mb-2" style={{ color: style.text }}>Access Denied</h2>
             <p style={{ color: style.textSecondary }}>
-              This page is restricted to school principals only.
+              This page is restricted to school principals and owners only.
             </p>
           </CardContent>
         </Card>
@@ -100,7 +101,7 @@ export default function PrincipalManagement() {
       const expiresAt = new Date();
       expiresAt.setDate(expiresAt.getDate() + 7);
 
-      // Create invite record
+      // Create invite record - include principal's school info
       await createInviteMutation.mutateAsync({
         teacher_email: teacherEmail,
         teacher_name: teacherName,
@@ -108,6 +109,7 @@ export default function PrincipalManagement() {
         invited_by_principal_name: currentUser.full_name,
         invitation_token: token,
         school_name: currentUser.school_name || "Your School",
+        school_id: currentUser.school_id, // Pass school_id
         expires_at: expiresAt.toISOString(),
       });
 
@@ -145,7 +147,8 @@ ${currentUser.school_name || 'ELS'} Team
     }
   };
 
-  const myInvites = invites.filter(inv => inv.invited_by_principal_id === currentUser.id);
+  // Filter invites to only show those for the current user's school
+  const myInvites = invites.filter(inv => inv.school_id === currentUser.school_id);
 
   const getStatusIcon = (status) => {
     switch(status) {
@@ -171,7 +174,9 @@ ${currentUser.school_name || 'ELS'} Team
             <Shield className="w-8 h-8" style={{ color: accent }} />
             <h1 className="text-3xl font-bold" style={{ color: style.text }}>Teacher Management</h1>
           </div>
-          <p style={{ color: style.textSecondary }}>Invite teachers to join your school</p>
+          <p style={{ color: style.textSecondary }}>
+            Invite teachers to join {currentUser.school_name || 'your school'}
+          </p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6">

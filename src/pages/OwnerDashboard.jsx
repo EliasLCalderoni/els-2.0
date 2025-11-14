@@ -7,13 +7,18 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Shield, Users, Loader2, Search, Crown, GraduationCap, UserCheck } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Shield, Users, Loader2, Search, Crown, GraduationCap, UserCheck, Building2, Plus } from "lucide-react";
 import { toast } from "sonner";
 
 export default function OwnerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState(null);
   const [newRole, setNewRole] = useState("");
+  const [showSchoolDialog, setShowSchoolDialog] = useState(false);
+  const [newSchoolName, setNewSchoolName] = useState("");
+  const [newSchoolAddress, setNewSchoolAddress] = useState("");
+  const [selectedSchoolId, setSelectedSchoolId] = useState("");
 
   const queryClient = useQueryClient();
 
@@ -29,17 +34,42 @@ export default function OwnerDashboard() {
     enabled: !!currentUser,
   });
 
+  const { data: schools = [] } = useQuery({
+    queryKey: ['schools'],
+    queryFn: () => base44.entities.School.list(),
+    initialData: [],
+    enabled: !!currentUser,
+  });
+
+  const createSchoolMutation = useMutation({
+    mutationFn: async (schoolData) => {
+      return await base44.entities.School.create(schoolData);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schools'] });
+      toast.success("School created successfully!");
+      setNewSchoolName("");
+      setNewSchoolAddress("");
+      setShowSchoolDialog(false);
+    },
+  });
+
   const updateUserRoleMutation = useMutation({
-    mutationFn: async ({ userId, roleType }) => {
-      // Note: This requires admin privileges to update other users
-      // Base44 allows admins to update user records
-      await base44.entities.User.update(userId, { role_type: roleType });
+    mutationFn: async ({ userId, roleType, schoolId }) => {
+      const updateData = { role_type: roleType };
+      if (schoolId) {
+        const school = schools.find(s => s.id === schoolId);
+        updateData.school_id = schoolId;
+        updateData.school_name = school?.name;
+      }
+      await base44.entities.User.update(userId, updateData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['allUsers'] });
       toast.success("User role updated successfully!");
       setSelectedUser(null);
       setNewRole("");
+      setSelectedSchoolId("");
     },
     onError: () => {
       toast.error("Failed to update user role");
@@ -73,8 +103,7 @@ export default function OwnerDashboard() {
     );
   }
 
-  // CRITICAL: Owner access check - replace with your actual email
-  const OWNER_EMAIL = "elias.l.calderoni@gmail.com"; // UPDATE THIS WITH YOUR EMAIL
+  const OWNER_EMAIL = "elias.l.calderoni@gmail.com";
   if (!currentUser || currentUser.email !== OWNER_EMAIL) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
@@ -120,9 +149,27 @@ export default function OwnerDashboard() {
       return;
     }
 
+    if ((newRole === 'principal' || newRole === 'teacher') && !selectedSchoolId) {
+      toast.error("Please select a school for this role");
+      return;
+    }
+
     updateUserRoleMutation.mutate({
       userId: selectedUser.id,
-      roleType: newRole
+      roleType: newRole,
+      schoolId: selectedSchoolId
+    });
+  };
+
+  const handleCreateSchool = () => {
+    if (!newSchoolName) {
+      toast.error("Please enter a school name");
+      return;
+    }
+
+    createSchoolMutation.mutate({
+      name: newSchoolName,
+      address: newSchoolAddress,
     });
   };
 
@@ -137,12 +184,80 @@ export default function OwnerDashboard() {
     <div className="min-h-screen p-6 md:p-8" style={{ backgroundColor: style.bg }}>
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <div className="flex items-center gap-3 mb-2">
-            <Crown className="w-8 h-8" style={{ color: accent }} />
-            <h1 className="text-3xl font-bold" style={{ color: style.text }}>Owner Dashboard</h1>
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-3">
+              <Crown className="w-8 h-8" style={{ color: accent }} />
+              <h1 className="text-3xl font-bold" style={{ color: style.text }}>Owner Dashboard</h1>
+            </div>
+            <Button
+              onClick={() => setShowSchoolDialog(true)}
+              style={{ backgroundColor: accent, color: getContrastColor(accent) }}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              New School
+            </Button>
           </div>
-          <p style={{ color: style.textSecondary }}>Manage user roles and system access</p>
+          <p style={{ color: style.textSecondary }}>Manage user roles, schools, and system access</p>
         </div>
+
+        {/* Schools List */}
+        <Card className="border shadow-xl mb-8" style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2" style={{ color: style.text }}>
+              <Building2 className="w-5 h-5" />
+              Schools ({schools.length})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {schools.length === 0 ? (
+              <div className="py-12 text-center">
+                <Building2 className="w-16 h-16 mx-auto mb-4" style={{ color: style.textSecondary }} />
+                <p style={{ color: style.text }}>No schools created yet</p>
+                <p className="text-sm mt-2" style={{ color: style.textSecondary }}>
+                  Create a school to start organizing your users
+                </p>
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {schools.map(school => {
+                  const schoolUsers = allUsers.filter(u => u.school_id === school.id);
+                  const schoolTeachers = schoolUsers.filter(u => u.role_type === 'teacher').length;
+                  const schoolStudents = schoolUsers.filter(u => u.role_type === 'student' || !u.role_type).length;
+                  
+                  return (
+                    <div
+                      key={school.id}
+                      className="p-4 rounded-lg border"
+                      style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}
+                    >
+                      <div className="flex items-start gap-3 mb-3">
+                        <div className="p-2 rounded-lg" style={{ backgroundColor: accent + '20' }}>
+                          <Building2 className="w-5 h-5" style={{ color: accent }} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h3 className="font-semibold truncate" style={{ color: style.text }}>{school.name}</h3>
+                          {school.address && (
+                            <p className="text-xs truncate" style={{ color: style.textSecondary }}>{school.address}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <div className="text-center p-2 rounded" style={{ backgroundColor: theme === 'light' ? '#ffffff' : '#00000040' }}>
+                          <p className="font-bold text-green-500">{schoolTeachers}</p>
+                          <p className="text-xs" style={{ color: style.textSecondary }}>Teachers</p>
+                        </div>
+                        <div className="text-center p-2 rounded" style={{ backgroundColor: theme === 'light' ? '#ffffff' : '#00000040' }}>
+                          <p className="font-bold" style={{ color: style.text }}>{schoolStudents}</p>
+                          <p className="text-xs" style={{ color: style.textSecondary }}>Students</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Stats Cards */}
         <div className="grid md:grid-cols-4 gap-6 mb-8">
@@ -226,7 +341,7 @@ export default function OwnerDashboard() {
                       ringColor: accent
                     }}
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold truncate" style={{ color: style.text }}>
                           {user.full_name || 'Unnamed User'}
@@ -246,6 +361,12 @@ export default function OwnerDashboard() {
                         {user.role_type || 'student'}
                       </Badge>
                     </div>
+                    {user.school_name && (
+                      <div className="flex items-center gap-1 text-xs" style={{ color: style.textSecondary }}>
+                        <Building2 className="w-3 h-3" />
+                        {user.school_name}
+                      </div>
+                    )}
                   </button>
                 ))}
               </div>
@@ -274,17 +395,29 @@ export default function OwnerDashboard() {
                       {selectedUser.full_name || 'Unnamed User'}
                     </p>
                     <p className="text-sm" style={{ color: style.textSecondary }}>{selectedUser.email}</p>
-                    <div className="mt-3">
+                    <div className="mt-3 flex flex-wrap gap-2">
                       <Badge 
-                        className="flex items-center gap-1 w-fit"
+                        className="flex items-center gap-1"
                         style={{ 
                           backgroundColor: getRoleBadgeColor(selectedUser.role_type || 'student'),
                           color: '#ffffff'
                         }}
                       >
                         {getRoleIcon(selectedUser.role_type || 'student')}
-                        Current: {selectedUser.role_type || 'student'}
+                        {selectedUser.role_type || 'student'}
                       </Badge>
+                      {selectedUser.school_name && (
+                        <Badge 
+                          className="flex items-center gap-1"
+                          style={{ 
+                            backgroundColor: accent,
+                            color: getContrastColor(accent)
+                          }}
+                        >
+                          <Building2 className="w-3 h-3" />
+                          {selectedUser.school_name}
+                        </Badge>
+                      )}
                     </div>
                   </div>
 
@@ -307,9 +440,32 @@ export default function OwnerDashboard() {
                     </Select>
                   </div>
 
+                  {(newRole === 'principal' || newRole === 'teacher') && (
+                    <div className="space-y-3">
+                      <Label htmlFor="school-select" style={{ color: style.text }}>
+                        Assign to School:
+                      </Label>
+                      <Select value={selectedSchoolId} onValueChange={setSelectedSchoolId}>
+                        <SelectTrigger 
+                          id="school-select"
+                          style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+                        >
+                          <SelectValue placeholder="Select a school" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {schools.map(school => (
+                            <SelectItem key={school.id} value={school.id}>
+                              {school.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
                   <div className="p-4 rounded-lg bg-amber-50 border border-amber-200">
                     <p className="text-sm text-amber-900">
-                      <strong>Warning:</strong> Changing a user's role will immediately update their access permissions.
+                      <strong>Warning:</strong> Changing a user's role will immediately update their access permissions and school assignment.
                     </p>
                   </div>
 
@@ -319,6 +475,7 @@ export default function OwnerDashboard() {
                       onClick={() => {
                         setSelectedUser(null);
                         setNewRole("");
+                        setSelectedSchoolId("");
                       }}
                       className="flex-1"
                     >
@@ -349,6 +506,68 @@ export default function OwnerDashboard() {
           </Card>
         </div>
       </div>
+
+      {/* Create School Dialog */}
+      <Dialog open={showSchoolDialog} onOpenChange={setShowSchoolDialog}>
+        <DialogContent style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <DialogHeader>
+            <DialogTitle style={{ color: style.text }}>Create New School</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="school-name" style={{ color: style.text }}>School Name *</Label>
+              <Input
+                id="school-name"
+                value={newSchoolName}
+                onChange={(e) => setNewSchoolName(e.target.value)}
+                placeholder="Enter school name"
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="school-address" style={{ color: style.text }}>Address (Optional)</Label>
+              <Input
+                id="school-address"
+                value={newSchoolAddress}
+                onChange={(e) => setNewSchoolAddress(e.target.value)}
+                placeholder="Enter school address"
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+              />
+            </div>
+            <div className="flex gap-3 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowSchoolDialog(false);
+                  setNewSchoolName("");
+                  setNewSchoolAddress("");
+                }}
+                className="flex-1"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleCreateSchool}
+                disabled={!newSchoolName || createSchoolMutation.isPending}
+                className="flex-1"
+                style={{ backgroundColor: accent, color: getContrastColor(accent) }}
+              >
+                {createSchoolMutation.isPending ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create School
+                  </>
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
