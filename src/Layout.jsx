@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus } from "lucide-react";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
@@ -45,7 +45,13 @@ export default function Layout({ children, currentPageName }) {
   }, [currentMode]);
 
   const theme = user?.theme || 'dark';
+  const userRole = user?.role_type || 'student';
   const isTeacherMode = currentMode === 'teacher';
+
+  // Determine if user can access teacher/principal features
+  const canAccessTeacherMode = userRole === 'teacher' || userRole === 'principal' || userRole === 'owner';
+  const isPrincipal = userRole === 'principal' || userRole === 'owner';
+  const isOwner = userRole === 'owner';
 
   const studentNavigation = [
     { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
@@ -60,9 +66,34 @@ export default function Layout({ children, currentPageName }) {
     { title: "Messages", url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
-  const navigationItems = isTeacherMode ? teacherNavigation : studentNavigation;
+  // Add principal/owner specific items
+  const principalNavigation = [
+    ...teacherNavigation,
+    { title: "Manage Teachers", url: createPageUrl("PrincipalManagement"), icon: UserPlus },
+  ];
+
+  const ownerNavigation = [
+    ...principalNavigation,
+    { title: "Owner Dashboard", url: createPageUrl("OwnerDashboard"), icon: Crown },
+  ];
+
+  // Select appropriate navigation based on role and mode
+  let navigationItems = studentNavigation;
+  if (isTeacherMode) {
+    if (isOwner) {
+      navigationItems = ownerNavigation;
+    } else if (isPrincipal) {
+      navigationItems = principalNavigation;
+    } else if (canAccessTeacherMode) {
+      navigationItems = teacherNavigation;
+    }
+  }
 
   const handleSwitchMode = () => {
+    if (!canAccessTeacherMode) {
+      return; // Don't allow switching if not authorized
+    }
+
     const newMode = currentMode === 'student' ? 'teacher' : 'student';
     setCurrentMode(newMode);
     
@@ -139,7 +170,7 @@ export default function Layout({ children, currentPageName }) {
               <div>
                 <h2 className="font-bold text-lg" style={{ color: style.text }}>ELS</h2>
                 <p className="text-xs" style={{ color: style.textSecondary }}>
-                  {isTeacherMode ? 'Teacher Portal' : 'Student Portal'}
+                  {isTeacherMode ? (isOwner ? 'Owner Portal' : isPrincipal ? 'Principal Portal' : 'Teacher Portal') : 'Student Portal'}
                 </p>
               </div>
             </div>
@@ -195,18 +226,20 @@ export default function Layout({ children, currentPageName }) {
                     </SidebarMenuButton>
                   </SidebarMenuItem>
 
-                  <SidebarMenuItem>
-                    <SidebarMenuButton 
-                      onClick={handleSwitchMode}
-                      className="transition-all duration-200 rounded-xl"
-                      style={{ color: style.textSecondary }}
-                    >
-                      <div className="flex items-center gap-3 px-4 py-3">
-                        <RefreshCw className="w-5 h-5" />
-                        <span>Switch to {currentMode === 'student' ? 'Teacher' : 'Student'}</span>
-                      </div>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
+                  {canAccessTeacherMode && (
+                    <SidebarMenuItem>
+                      <SidebarMenuButton 
+                        onClick={handleSwitchMode}
+                        className="transition-all duration-200 rounded-xl"
+                        style={{ color: style.textSecondary }}
+                      >
+                        <div className="flex items-center gap-3 px-4 py-3">
+                          <RefreshCw className="w-5 h-5" />
+                          <span>Switch to {currentMode === 'student' ? 'Teacher' : 'Student'}</span>
+                        </div>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  )}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -222,7 +255,7 @@ export default function Layout({ children, currentPageName }) {
                 <div>
                   <h1 className="text-xl font-bold" style={{ color: style.text }}>ELS</h1>
                   <p className="text-xs" style={{ color: style.textSecondary }}>
-                    {isTeacherMode ? 'Teacher Portal' : 'Student Portal'}
+                    {isTeacherMode ? (isOwner ? 'Owner Portal' : isPrincipal ? 'Principal Portal' : 'Teacher Portal') : 'Student Portal'}
                   </p>
                 </div>
               </div>
