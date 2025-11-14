@@ -74,7 +74,7 @@ export default function OwnerDashboard() {
   }
 
   // CRITICAL: Owner access check - replace with your actual email
-  const OWNER_EMAIL = "your_email@example.com"; // UPDATE THIS WITH YOUR EMAIL
+  const OWNER_EMAIL = "elias.l.calderoni@gmail.com"; // UPDATE THIS WITH YOUR EMAIL
   if (!currentUser || currentUser.email !== OWNER_EMAIL) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
