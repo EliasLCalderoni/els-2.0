@@ -7,7 +7,7 @@ import StudentSchedule from './pages/StudentSchedule';
 import OwnerDashboard from './pages/OwnerDashboard';
 import PrincipalManagement from './pages/PrincipalManagement';
 import AcceptInvite from './pages/AcceptInvite';
-import Layout from './Layout.jsx';
+import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
@@ -25,5 +25,5 @@ export const PAGES = {
 export const pagesConfig = {
     mainPage: "Dashboard",
     Pages: PAGES,
-    Layout: Layout,
+    Layout: __Layout,
 };

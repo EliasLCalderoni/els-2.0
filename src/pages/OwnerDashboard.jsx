@@ -47,7 +47,7 @@ export default function OwnerDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schools'] });
-      toast.success("School created successfully!");
+      toast.success("Schule erfolgreich erstellt!");
       setNewSchoolName("");
       setNewSchoolAddress("");
       setShowSchoolDialog(false);
@@ -66,13 +66,13 @@ export default function OwnerDashboard() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['allUsers'] });
-      toast.success("User role updated successfully!");
+      toast.success("Benutzerrolle erfolgreich aktualisiert!");
       setSelectedUser(null);
       setNewRole("");
       setSelectedSchoolId("");
     },
     onError: () => {
-      toast.error("Failed to update user role");
+      toast.error("Fehler beim Aktualisieren der Benutzerrolle");
     }
   });
 
@@ -110,9 +110,9 @@ export default function OwnerDashboard() {
         <Card className="border shadow-xl max-w-md w-full" style={{ backgroundColor: style.card, borderColor: style.border }}>
           <CardContent className="p-12 text-center">
             <Shield className="w-16 h-16 mx-auto mb-4 text-red-500" />
-            <h2 className="text-2xl font-bold mb-2" style={{ color: style.text }}>Access Denied</h2>
+            <h2 className="text-2xl font-bold mb-2" style={{ color: style.text }}>Zugriff verweigert</h2>
             <p style={{ color: style.textSecondary }}>
-              This page is restricted to the application owner only.
+              Diese Seite ist nur für den Anwendungseigentümer zugänglich.
             </p>
           </CardContent>
         </Card>
@@ -145,12 +145,12 @@ export default function OwnerDashboard() {
 
   const handlePromoteUser = () => {
     if (!selectedUser || !newRole) {
-      toast.error("Please select a user and role");
+      toast.error("Bitte wählen Sie einen Benutzer und eine Rolle aus");
       return;
     }
 
     if ((newRole === 'principal' || newRole === 'teacher') && !selectedSchoolId) {
-      toast.error("Please select a school for this role");
+      toast.error("Bitte wählen Sie eine Schule für diese Rolle aus");
       return;
     }
 
@@ -163,7 +163,7 @@ export default function OwnerDashboard() {
 
   const handleCreateSchool = () => {
     if (!newSchoolName) {
-      toast.error("Please enter a school name");
+      toast.error("Bitte geben Sie einen Schulnamen ein");
       return;
     }
 
@@ -187,17 +187,17 @@ export default function OwnerDashboard() {
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-3">
               <Crown className="w-8 h-8" style={{ color: accent }} />
-              <h1 className="text-3xl font-bold" style={{ color: style.text }}>Owner Dashboard</h1>
+              <h1 className="text-3xl font-bold" style={{ color: style.text }}>Eigentümer Dashboard</h1>
             </div>
             <Button
               onClick={() => setShowSchoolDialog(true)}
               style={{ backgroundColor: accent, color: getContrastColor(accent) }}
             >
               <Plus className="w-4 h-4 mr-2" />
-              New School
+              Neue Schule
             </Button>
           </div>
-          <p style={{ color: style.textSecondary }}>Manage user roles, schools, and system access</p>
+          <p style={{ color: style.textSecondary }}>Benutzerrollen, Schulen und Systemzugriff verwalten</p>
         </div>
 
         {/* Schools List */}
@@ -205,16 +205,16 @@ export default function OwnerDashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2" style={{ color: style.text }}>
               <Building2 className="w-5 h-5" />
-              Schools ({schools.length})
+              Schulen ({schools.length})
             </CardTitle>
           </CardHeader>
           <CardContent>
             {schools.length === 0 ? (
               <div className="py-12 text-center">
                 <Building2 className="w-16 h-16 mx-auto mb-4" style={{ color: style.textSecondary }} />
-                <p style={{ color: style.text }}>No schools created yet</p>
+                <p style={{ color: style.text }}>Noch keine Schulen erstellt</p>
                 <p className="text-sm mt-2" style={{ color: style.textSecondary }}>
-                  Create a school to start organizing your users
+                  Erstellen Sie eine Schule, um Ihre Benutzer zu organisieren
                 </p>
               </div>
             ) : (
@@ -244,11 +244,11 @@ export default function OwnerDashboard() {
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div className="text-center p-2 rounded" style={{ backgroundColor: theme === 'light' ? '#ffffff' : '#00000040' }}>
                           <p className="font-bold text-green-500">{schoolTeachers}</p>
-                          <p className="text-xs" style={{ color: style.textSecondary }}>Teachers</p>
+                          <p className="text-xs" style={{ color: style.textSecondary }}>Lehrer</p>
                         </div>
                         <div className="text-center p-2 rounded" style={{ backgroundColor: theme === 'light' ? '#ffffff' : '#00000040' }}>
                           <p className="font-bold" style={{ color: style.text }}>{schoolStudents}</p>
-                          <p className="text-xs" style={{ color: style.textSecondary }}>Students</p>
+                          <p className="text-xs" style={{ color: style.textSecondary }}>Schüler</p>
                         </div>
                       </div>
                     </div>
@@ -265,7 +265,7 @@ export default function OwnerDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Total Users</p>
+                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Benutzer gesamt</p>
                   <p className="text-3xl font-bold mt-1" style={{ color: style.text }}>{userStats.total}</p>
                 </div>
                 <Users className="w-10 h-10" style={{ color: accent, opacity: 0.5 }} />
@@ -277,7 +277,7 @@ export default function OwnerDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Principals</p>
+                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Schulleiter</p>
                   <p className="text-3xl font-bold mt-1 text-blue-500">{userStats.principals}</p>
                 </div>
                 <Shield className="w-10 h-10 text-blue-500 opacity-50" />
@@ -289,7 +289,7 @@ export default function OwnerDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Teachers</p>
+                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Lehrer</p>
                   <p className="text-3xl font-bold mt-1 text-green-500">{userStats.teachers}</p>
                 </div>
                 <GraduationCap className="w-10 h-10 text-green-500 opacity-50" />
@@ -301,7 +301,7 @@ export default function OwnerDashboard() {
             <CardContent className="p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Students</p>
+                  <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Schüler</p>
                   <p className="text-3xl font-bold mt-1" style={{ color: style.text }}>{userStats.students}</p>
                 </div>
                 <Users className="w-10 h-10" style={{ color: style.textSecondary, opacity: 0.5 }} />
@@ -314,11 +314,11 @@ export default function OwnerDashboard() {
           {/* User List */}
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardHeader>
-              <CardTitle style={{ color: style.text }}>All Users</CardTitle>
+              <CardTitle style={{ color: style.text }}>Alle Benutzer</CardTitle>
               <div className="mt-4 relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4" style={{ color: style.textSecondary }} />
                 <Input
-                  placeholder="Search by email or name..."
+                  placeholder="Suche nach E-Mail oder Name..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
@@ -344,7 +344,7 @@ export default function OwnerDashboard() {
                     <div className="flex items-start justify-between gap-3 mb-2">
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold truncate" style={{ color: style.text }}>
-                          {user.full_name || 'Unnamed User'}
+                          {user.full_name || 'Unbenannter Benutzer'}
                         </p>
                         <p className="text-sm truncate" style={{ color: style.textSecondary }}>
                           {user.email}
@@ -358,7 +358,7 @@ export default function OwnerDashboard() {
                         }}
                       >
                         {getRoleIcon(user.role_type || 'student')}
-                        {user.role_type || 'student'}
+                        {user.role_type === 'student' ? 'schüler' : user.role_type === 'teacher' ? 'lehrer' : user.role_type === 'principal' ? 'schulleiter' : user.role_type}
                       </Badge>
                     </div>
                     {user.school_name && (
@@ -376,23 +376,23 @@ export default function OwnerDashboard() {
           {/* Role Management */}
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardHeader>
-              <CardTitle style={{ color: style.text }}>Manage User Role</CardTitle>
+              <CardTitle style={{ color: style.text }}>Benutzerrolle verwalten</CardTitle>
             </CardHeader>
             <CardContent>
               {!selectedUser ? (
                 <div className="py-12 text-center">
                   <UserCheck className="w-16 h-16 mx-auto mb-4" style={{ color: style.textSecondary }} />
-                  <p className="text-lg mb-2" style={{ color: style.text }}>No user selected</p>
+                  <p className="text-lg mb-2" style={{ color: style.text }}>Kein Benutzer ausgewählt</p>
                   <p style={{ color: style.textSecondary }}>
-                    Select a user from the list to manage their role
+                    Wählen Sie einen Benutzer aus der Liste aus, um seine Rolle zu verwalten
                   </p>
                 </div>
               ) : (
                 <div className="space-y-6">
                   <div className="p-4 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
-                    <p className="text-sm font-medium mb-1" style={{ color: style.textSecondary }}>Selected User</p>
+                    <p className="text-sm font-medium mb-1" style={{ color: style.textSecondary }}>Ausgewählter Benutzer</p>
                     <p className="font-semibold text-lg" style={{ color: style.text }}>
-                      {selectedUser.full_name || 'Unnamed User'}
+                      {selectedUser.full_name || 'Unbenannter Benutzer'}
                     </p>
                     <p className="text-sm" style={{ color: style.textSecondary }}>{selectedUser.email}</p>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -404,7 +404,7 @@ export default function OwnerDashboard() {
                         }}
                       >
                         {getRoleIcon(selectedUser.role_type || 'student')}
-                        {selectedUser.role_type || 'student'}
+                        {selectedUser.role_type === 'student' ? 'schüler' : selectedUser.role_type === 'teacher' ? 'lehrer' : selectedUser.role_type === 'principal' ? 'schulleiter' : selectedUser.role_type}
                       </Badge>
                       {selectedUser.school_name && (
                         <Badge 
@@ -423,19 +423,19 @@ export default function OwnerDashboard() {
 
                   <div className="space-y-3">
                     <Label htmlFor="new-role" style={{ color: style.text }}>
-                      Change Role To:
+                      Rolle ändern zu:
                     </Label>
                     <Select value={newRole} onValueChange={setNewRole}>
                       <SelectTrigger 
                         id="new-role"
                         style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                       >
-                        <SelectValue placeholder="Select new role" />
+                        <SelectValue placeholder="Neue Rolle auswählen" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="student">Student</SelectItem>
-                        <SelectItem value="teacher">Teacher</SelectItem>
-                        <SelectItem value="principal">Principal</SelectItem>
+                        <SelectItem value="student">Schüler</SelectItem>
+                        <SelectItem value="teacher">Lehrer</SelectItem>
+                        <SelectItem value="principal">Schulleiter</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -443,14 +443,14 @@ export default function OwnerDashboard() {
                   {(newRole === 'principal' || newRole === 'teacher') && (
                     <div className="space-y-3">
                       <Label htmlFor="school-select" style={{ color: style.text }}>
-                        Assign to School:
+                        Schule zuweisen:
                       </Label>
                       <Select value={selectedSchoolId} onValueChange={setSelectedSchoolId}>
                         <SelectTrigger 
                           id="school-select"
                           style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                         >
-                          <SelectValue placeholder="Select a school" />
+                          <SelectValue placeholder="Schule auswählen" />
                         </SelectTrigger>
                         <SelectContent>
                           {schools.map(school => (
@@ -465,7 +465,7 @@ export default function OwnerDashboard() {
 
                   <div className="p-4 rounded-lg bg-amber-50 border border-amber-200">
                     <p className="text-sm text-amber-900">
-                      <strong>Warning:</strong> Changing a user's role will immediately update their access permissions and school assignment.
+                      <strong>Warnung:</strong> Das Ändern der Benutzerrolle aktualisiert sofort die Zugriffsberechtigungen und die Schulzuordnung.
                     </p>
                   </div>
 
@@ -479,7 +479,7 @@ export default function OwnerDashboard() {
                       }}
                       className="flex-1"
                     >
-                      Cancel
+                      Abbrechen
                     </Button>
                     <Button
                       onClick={handlePromoteUser}
@@ -490,12 +490,12 @@ export default function OwnerDashboard() {
                       {updateUserRoleMutation.isPending ? (
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                          Updating...
+                          Wird aktualisiert...
                         </>
                       ) : (
                         <>
                           <UserCheck className="w-4 h-4 mr-2" />
-                          Update Role
+                          Rolle aktualisieren
                         </>
                       )}
                     </Button>
@@ -511,26 +511,26 @@ export default function OwnerDashboard() {
       <Dialog open={showSchoolDialog} onOpenChange={setShowSchoolDialog}>
         <DialogContent style={{ backgroundColor: style.card, borderColor: style.border }}>
           <DialogHeader>
-            <DialogTitle style={{ color: style.text }}>Create New School</DialogTitle>
+            <DialogTitle style={{ color: style.text }}>Neue Schule erstellen</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="school-name" style={{ color: style.text }}>School Name *</Label>
+              <Label htmlFor="school-name" style={{ color: style.text }}>Schulname *</Label>
               <Input
                 id="school-name"
                 value={newSchoolName}
                 onChange={(e) => setNewSchoolName(e.target.value)}
-                placeholder="Enter school name"
+                placeholder="Schulname eingeben"
                 style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="school-address" style={{ color: style.text }}>Address (Optional)</Label>
+              <Label htmlFor="school-address" style={{ color: style.text }}>Adresse (Optional)</Label>
               <Input
                 id="school-address"
                 value={newSchoolAddress}
                 onChange={(e) => setNewSchoolAddress(e.target.value)}
-                placeholder="Enter school address"
+                placeholder="Schuladresse eingeben"
                 style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
               />
             </div>
@@ -544,7 +544,7 @@ export default function OwnerDashboard() {
                 }}
                 className="flex-1"
               >
-                Cancel
+                Abbrechen
               </Button>
               <Button
                 onClick={handleCreateSchool}
@@ -555,12 +555,12 @@ export default function OwnerDashboard() {
                 {createSchoolMutation.isPending ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Creating...
+                    Wird erstellt...
                   </>
                 ) : (
                   <>
                     <Plus className="w-4 h-4 mr-2" />
-                    Create School
+                    Schule erstellen
                   </>
                 )}
               </Button>
