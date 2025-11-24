@@ -8,6 +8,7 @@ import { Loader2, ChevronDown, ChevronUp, Calendar, BookOpen } from "lucide-reac
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getTranslation } from "@/components/utils/translations";
 
 export default function Dashboard() {
   const [expandedAssignments, setExpandedAssignments] = useState(false);
@@ -45,6 +46,8 @@ export default function Dashboard() {
   const theme = user?.theme || 'dark';
   const backgroundImage = user?.background_image || '';
   const blurBackground = user?.blur_background || false;
+  const lang = user?.language || 'en';
+  const t = (key) => getTranslation(lang, key);
 
   const themeStyles = {
     dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
@@ -139,9 +142,9 @@ export default function Dashboard() {
                 <div className="flex items-center gap-3">
                   <BookOpen className="w-6 h-6" style={{ color: accent }} />
                   <div className="text-left">
-                    <h2 className="text-xl font-bold" style={{ color: style.text }}>Assignments</h2>
+                    <h2 className="text-xl font-bold" style={{ color: style.text }}>{t('assignments')}</h2>
                     <p className="text-sm" style={{ color: style.textSecondary }}>
-                      {allAssignments.length} pending
+                      {allAssignments.length} {t('pending')}
                     </p>
                   </div>
                 </div>
@@ -173,7 +176,7 @@ export default function Dashboard() {
                 <div className="px-6 pb-6 space-y-2 max-h-[500px] overflow-y-auto">
                   {allAssignments.length === 0 ? (
                     <div className="py-12 text-center">
-                      <p style={{ color: style.textSecondary }}>No pending assignments! 🎉</p>
+                      <p style={{ color: style.textSecondary }}>{t('noPendingAssignments')}</p>
                     </div>
                   ) : (
                     sortedAllAssignments.map((hw) => {
@@ -212,10 +215,10 @@ export default function Dashboard() {
                                     fontSize: '0.75rem',
                                     height: '28px',
                                     padding: '0 12px'
-                                  }}
-                                >
-                                  Start
-                                </Button>
+                                    }}
+                                    >
+                                    {t('start')}
+                                    </Button>
                               )}
                             </div>
                           </div>
@@ -251,9 +254,9 @@ export default function Dashboard() {
                     <div className="w-3 h-3 rounded-full bg-white"></div>
                   </div>
                   <div className="text-left">
-                    <h2 className="text-xl font-bold" style={{ color: style.text }}>In Progress</h2>
+                    <h2 className="text-xl font-bold" style={{ color: style.text }}>{t('inProgress')}</h2>
                     <p className="text-sm" style={{ color: style.textSecondary }}>
-                      {inProgressAssignments.length} active
+                      {inProgressAssignments.length} {t('active')}
                     </p>
                   </div>
                 </div>
@@ -285,9 +288,9 @@ export default function Dashboard() {
                 <div className="px-6 pb-6 space-y-2 max-h-[500px] overflow-y-auto">
                   {inProgressAssignments.length === 0 ? (
                     <div className="py-12 text-center">
-                      <p style={{ color: style.textSecondary }}>No assignments in progress</p>
+                      <p style={{ color: style.textSecondary }}>{t('noAssignmentsInProgress')}</p>
                       <p className="text-sm mt-2" style={{ color: style.textSecondary }}>
-                        Click "Start" on an assignment to begin
+                        {t('clickStartToBegin')}
                       </p>
                     </div>
                   ) : (
@@ -325,10 +328,10 @@ export default function Dashboard() {
                                   fontSize: '0.75rem',
                                   height: '28px',
                                   padding: '0 12px'
-                                }}
-                              >
-                                Complete
-                              </Button>
+                                  }}
+                                  >
+                                  {t('complete')}
+                                  </Button>
                             </div>
                           </div>
                           {hw.priority === 'high' && (
