@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -36,8 +35,14 @@ export default function QuizManager({ user, theme = 'dark' }) {
 
   const { data: quizzes } = useQuery({
     queryKey: ['quizzes'],
-    queryFn: () => base44.entities.Quiz.list('-created_date'),
+    queryFn: async () => {
+      const allQuizzes = await base44.entities.Quiz.list('-created_date');
+      return allQuizzes.filter(q => 
+        !user?.school_id || q.school_id === user.school_id
+      );
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const createMutation = useMutation({

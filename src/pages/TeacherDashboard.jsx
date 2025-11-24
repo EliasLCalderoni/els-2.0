@@ -20,14 +20,24 @@ export default function TeacherDashboard() {
 
   const { data: schedule } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list(),
+    queryFn: async () => {
+      const allSchedule = await base44.entities.Schedule.list();
+      return allSchedule.filter(s => 
+        !user?.school_id || s.school_id === user.school_id
+      );
+    },
     initialData: [],
     enabled: !!user,
   });
 
   const { data: announcements } = useQuery({
     queryKey: ['announcements'],
-    queryFn: () => base44.entities.Announcement.list('-created_date'),
+    queryFn: async () => {
+      const allAnnouncements = await base44.entities.Announcement.list('-created_date');
+      return allAnnouncements.filter(a => 
+        !user?.school_id || a.school_id === user.school_id
+      );
+    },
     initialData: [],
     enabled: !!user,
   });

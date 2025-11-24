@@ -32,8 +32,14 @@ export default function AnnouncementManager({ user, theme = 'dark' }) {
 
   const { data: announcements } = useQuery({
     queryKey: ['announcements'],
-    queryFn: () => base44.entities.Announcement.list('-created_date'),
+    queryFn: async () => {
+      const allAnnouncements = await base44.entities.Announcement.list('-created_date');
+      return allAnnouncements.filter(a => 
+        !user?.school_id || a.school_id === user.school_id
+      );
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const createMutation = useMutation({

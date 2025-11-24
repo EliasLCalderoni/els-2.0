@@ -45,8 +45,14 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
 
   const { data: schedule } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list(),
-    initialData: []
+    queryFn: async () => {
+      const allSchedule = await base44.entities.Schedule.list();
+      return allSchedule.filter(s => 
+        !user?.school_id || s.school_id === user.school_id
+      );
+    },
+    initialData: [],
+    enabled: !!user
   });
 
   const createMutation = useMutation({
@@ -104,7 +110,8 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
       subject,
       grade,
       class_section: classSection,
-      room: room || "TBA"
+      room: room || "TBA",
+      school_id: user?.school_id
     });
   };
 
@@ -169,11 +176,12 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
       });
 
       if (scheduleData?.schedule && scheduleData.schedule.length > 0) {
-        // Add teacher email to each entry and create them
+        // Add teacher email and school_id to each entry and create them
         const scheduleEntries = scheduleData.schedule.map((entry) => ({
           ...entry,
           teacher_email: user.email,
-          room: entry.room || "TBA"
+          room: entry.room || "TBA",
+          school_id: user?.school_id
         }));
 
         // Bulk create all schedule entries
