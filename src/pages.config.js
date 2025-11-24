@@ -7,6 +7,7 @@ import StudentSchedule from './pages/StudentSchedule';
 import OwnerDashboard from './pages/OwnerDashboard';
 import PrincipalManagement from './pages/PrincipalManagement';
 import AcceptInvite from './pages/AcceptInvite';
+import PrincipalDashboard from './pages/PrincipalDashboard';
 import __Layout from './Layout.jsx';
 
 
@@ -20,6 +21,7 @@ export const PAGES = {
     "OwnerDashboard": OwnerDashboard,
     "PrincipalManagement": PrincipalManagement,
     "AcceptInvite": AcceptInvite,
+    "PrincipalDashboard": PrincipalDashboard,
 }
 
 export const pagesConfig = {

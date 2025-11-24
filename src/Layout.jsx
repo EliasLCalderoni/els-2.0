@@ -66,15 +66,15 @@ export default function Layout({ children, currentPageName }) {
     { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
-  // Add principal/owner specific items
+  // Principal navigation - different from teachers
   const principalNavigation = [
-    ...teacherNavigation,
-    { title: t('manageTeachers'), url: createPageUrl("PrincipalManagement"), icon: UserPlus },
+    { title: t('dashboard'), url: createPageUrl("PrincipalManagement"), icon: Shield },
+    { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
   const ownerNavigation = [
-    ...principalNavigation,
     { title: t('ownerDashboard'), url: createPageUrl("OwnerDashboard"), icon: Crown },
+    { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
   // Select appropriate navigation based on role
@@ -257,7 +257,7 @@ export default function Layout({ children, currentPageName }) {
                         <SidebarMenuButton 
                           onClick={() => {
                             setPreviewRole('principal');
-                            navigate(createPageUrl("TeacherDashboard"));
+                            navigate(createPageUrl("PrincipalManagement"));
                           }}
                           className="transition-all duration-200 rounded-xl mb-1"
                           style={{ color: style.textSecondary }}

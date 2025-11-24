@@ -19,6 +19,8 @@ export default function OwnerDashboard() {
   const [newSchoolName, setNewSchoolName] = useState("");
   const [newSchoolAddress, setNewSchoolAddress] = useState("");
   const [selectedSchoolId, setSelectedSchoolId] = useState("");
+  const [userTypeFilter, setUserTypeFilter] = useState("all");
+  const [schoolFilter, setSchoolFilter] = useState("all");
 
   const queryClient = useQueryClient();
 
@@ -120,10 +122,19 @@ export default function OwnerDashboard() {
     );
   }
 
-  const filteredUsers = allUsers.filter(user => 
-    user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    user.full_name?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredUsers = allUsers.filter(user => {
+    const matchesSearch = user.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      user.full_name?.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesType = userTypeFilter === "all" || 
+      (userTypeFilter === "student" && (!user.role_type || user.role_type === "student")) ||
+      (userTypeFilter === "teacher" && user.role_type === "teacher") ||
+      (userTypeFilter === "principal" && user.role_type === "principal");
+    
+    const matchesSchool = schoolFilter === "all" || user.school_id === schoolFilter;
+    
+    return matchesSearch && matchesType && matchesSchool;
+  });
 
   const getRoleIcon = (roleType) => {
     switch(roleType) {
@@ -315,15 +326,41 @@ export default function OwnerDashboard() {
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardHeader>
               <CardTitle style={{ color: style.text }}>Alle Benutzer</CardTitle>
-              <div className="mt-4 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4" style={{ color: style.textSecondary }} />
-                <Input
-                  placeholder="Suche nach E-Mail oder Name..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
-                />
+              <div className="mt-4 space-y-3">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4" style={{ color: style.textSecondary }} />
+                  <Input
+                    placeholder="Suche nach E-Mail oder Name..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10"
+                    style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <Select value={userTypeFilter} onValueChange={setUserTypeFilter}>
+                    <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
+                      <SelectValue placeholder="User Type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Users</SelectItem>
+                      <SelectItem value="student">Students</SelectItem>
+                      <SelectItem value="teacher">Teachers</SelectItem>
+                      <SelectItem value="principal">Principals</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Select value={schoolFilter} onValueChange={setSchoolFilter}>
+                    <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
+                      <SelectValue placeholder="School" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Schools</SelectItem>
+                      {schools.map(school => (
+                        <SelectItem key={school.id} value={school.id}>{school.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </CardHeader>
             <CardContent>
