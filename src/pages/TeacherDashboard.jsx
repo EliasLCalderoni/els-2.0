@@ -9,6 +9,7 @@ import StudentProgressView from "../components/teacher/StudentProgressView";
 import QuizManager from "../components/teacher/QuizManager";
 import AnnouncementManager from "../components/teacher/AnnouncementManager";
 import ScheduleManager from "../components/teacher/ScheduleManager";
+import { getTranslation } from "@/components/utils/translations";
 
 export default function TeacherDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -45,6 +46,8 @@ export default function TeacherDashboard() {
   const theme = user?.theme || 'dark';
   const backgroundImage = user?.background_image || '';
   const blurBackground = user?.blur_background || false;
+  const lang = user?.language || 'en';
+  const t = (key) => getTranslation(lang, key);
 
   const themeStyles = {
     dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
@@ -108,10 +111,10 @@ export default function TeacherDashboard() {
       <div className="max-w-7xl mx-auto space-y-8 relative z-10">
         <div>
           <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>
-            Teacher Dashboard
+            {t('teacherDashboard')}
           </h1>
           <p style={{ color: style.textSecondary }}>
-            Manage all classes
+            {t('manageAllClasses')}
           </p>
         </div>
 
@@ -125,7 +128,7 @@ export default function TeacherDashboard() {
               }}
             >
               <CalendarIcon className="w-4 h-4 mr-2" />
-              Overview
+              {t('overview')}
             </TabsTrigger>
             <TabsTrigger 
               value="schedule" 
@@ -135,7 +138,7 @@ export default function TeacherDashboard() {
               }}
             >
               <CalendarIcon className="w-4 h-4 mr-2" />
-              My Schedule
+              {t('mySchedule')}
             </TabsTrigger>
             <TabsTrigger 
               value="progress" 
@@ -145,7 +148,7 @@ export default function TeacherDashboard() {
               }}
             >
               <User className="w-4 h-4 mr-2" />
-              Student Progress
+              {t('studentProgress')}
             </TabsTrigger>
             <TabsTrigger 
               value="quizzes" 
@@ -155,7 +158,7 @@ export default function TeacherDashboard() {
               }}
             >
               <Brain className="w-4 h-4 mr-2" />
-              Quizzes
+              {t('quizzes')}
             </TabsTrigger>
             <TabsTrigger 
               value="announcements" 
@@ -165,7 +168,7 @@ export default function TeacherDashboard() {
               }}
             >
               <MessageSquare className="w-4 h-4 mr-2" />
-              Announcements
+              {t('announcements')}
             </TabsTrigger>
           </TabsList>
 
@@ -174,7 +177,7 @@ export default function TeacherDashboard() {
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardContent className="p-6">
                   <div className="space-y-2">
-                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Classes This Week</p>
+                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>{t('classesThisWeek')}</p>
                     <p className="text-3xl font-semibold" style={{ color: style.text }}>{totalClasses}</p>
                   </div>
                 </CardContent>
@@ -183,7 +186,7 @@ export default function TeacherDashboard() {
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardContent className="p-6">
                   <div className="space-y-2">
-                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Today's Classes</p>
+                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>{t('todaysClasses')}</p>
                     <p className="text-3xl font-semibold text-indigo-400">
                       {scheduleByDay[daysOfWeek[new Date().getDay() - 1]]?.length || 0}
                     </p>
@@ -194,7 +197,7 @@ export default function TeacherDashboard() {
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardContent className="p-6">
                   <div className="space-y-2">
-                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>Announcements</p>
+                    <p className="text-sm font-medium" style={{ color: style.textSecondary }}>{t('announcements')}</p>
                     <p className="text-3xl font-semibold text-purple-400">{myAnnouncements.length}</p>
                   </div>
                 </CardContent>
@@ -204,25 +207,25 @@ export default function TeacherDashboard() {
             <div className="grid md:grid-cols-2 gap-6">
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardHeader>
-                  <CardTitle style={{ color: style.text }}>This Week's Schedule</CardTitle>
+                  <CardTitle style={{ color: style.text }}>{t('thisWeeksSchedule')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {totalClasses === 0 ? (
-                    <p className="text-center py-8" style={{ color: style.textSecondary }}>No classes scheduled</p>
+                    <p className="text-center py-8" style={{ color: style.textSecondary }}>{t('noClassesScheduled')}</p>
                   ) : (
                     <div className="space-y-4">
                       {daysOfWeek.slice(0, 3).map((day) => (
                         <div key={day}>
-                          <h4 className="font-semibold mb-2" style={{ color: style.text }}>{day}</h4>
+                          <h4 className="font-semibold mb-2" style={{ color: style.text }}>{t(day.toLowerCase())}</h4>
                           {scheduleByDay[day].length === 0 ? (
-                            <p className="text-sm" style={{ color: style.textSecondary }}>No classes</p>
+                            <p className="text-sm" style={{ color: style.textSecondary }}>{t('noClasses')}</p>
                           ) : (
                             <div className="space-y-2">
                               {scheduleByDay[day].map((cls, idx) => (
                                 <div key={idx} className="p-3 rounded-lg border" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
                                   <p className="font-medium" style={{ color: style.text }}>{cls.subject}</p>
                                   <p className="text-sm" style={{ color: style.textSecondary }}>
-                                    {cls.start_time} - {cls.end_time} • Room {cls.room}
+                                    {cls.start_time} - {cls.end_time} • {t('room')} {cls.room}
                                   </p>
                                 </div>
                               ))}
@@ -237,11 +240,11 @@ export default function TeacherDashboard() {
 
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardHeader>
-                  <CardTitle style={{ color: style.text }}>Recent Announcements</CardTitle>
+                  <CardTitle style={{ color: style.text }}>{t('recentAnnouncements')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {myAnnouncements.length === 0 ? (
-                    <p className="text-center py-8" style={{ color: style.textSecondary }}>No announcements yet</p>
+                    <p className="text-center py-8" style={{ color: style.textSecondary }}>{t('noAnnouncementsYet')}</p>
                   ) : (
                     <div className="space-y-3">
                       {myAnnouncements.slice(0, 5).map((announcement) => (
@@ -250,7 +253,7 @@ export default function TeacherDashboard() {
                             <p className="font-medium flex-1" style={{ color: style.text }}>{announcement.title}</p>
                             {announcement.broadcast_type === 'school' && (
                               <span className="text-xs px-2 py-1 rounded bg-purple-900 text-purple-100">
-                                School-wide
+                                {t('schoolWide')}
                               </span>
                             )}
                           </div>

@@ -206,7 +206,7 @@ export default function Layout({ children, currentPageName }) {
                       >
                         <div className="flex items-center gap-3 px-4 py-3">
                           <Crown className="w-5 h-5" />
-                          <span>Back to Owner</span>
+                          <span>{t('backToOwner')}</span>
                         </div>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -219,7 +219,7 @@ export default function Layout({ children, currentPageName }) {
                           style={{ color: style.textSecondary }}
                         >
                           <div className="px-4 py-2">
-                            <p className="text-xs font-medium mb-2" style={{ color: style.textSecondary }}>Preview as:</p>
+                            <p className="text-xs font-medium mb-2" style={{ color: style.textSecondary }}>{t('previewAs')}</p>
                           </div>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -234,7 +234,7 @@ export default function Layout({ children, currentPageName }) {
                         >
                           <div className="flex items-center gap-3 px-4 py-2">
                             <User className="w-4 h-4" />
-                            <span className="text-sm">Student</span>
+                            <span className="text-sm">{t('student')}</span>
                           </div>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -249,7 +249,7 @@ export default function Layout({ children, currentPageName }) {
                         >
                           <div className="flex items-center gap-3 px-4 py-2">
                             <User className="w-4 h-4" />
-                            <span className="text-sm">Teacher</span>
+                            <span className="text-sm">{t('teacher')}</span>
                           </div>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
@@ -264,7 +264,7 @@ export default function Layout({ children, currentPageName }) {
                         >
                           <div className="flex items-center gap-3 px-4 py-2">
                             <Shield className="w-4 h-4" />
-                            <span className="text-sm">Principal</span>
+                            <span className="text-sm">{t('principal')}</span>
                           </div>
                         </SidebarMenuButton>
                       </SidebarMenuItem>
