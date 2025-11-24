@@ -4,7 +4,7 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus } from "lucide-react";
-import { getTranslation } from "@/utils/translations";
+import { getTranslation } from "@/components/utils/translations";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {

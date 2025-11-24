@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X, Palette, RotateCcw, GraduationCap, Languages } from "lucide-react";
 import { toast } from "sonner";
-import { getTranslation } from "@/utils/translations";
+import { getTranslation } from "@/components/utils/translations";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
