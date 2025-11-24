@@ -159,8 +159,8 @@ export default function Dashboard() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="due_date">Sort by Due Date</SelectItem>
-                        <SelectItem value="priority">Sort by Priority</SelectItem>
+                        <SelectItem value="due_date">{t('sortByDueDate')}</SelectItem>
+                        <SelectItem value="priority">{t('sortByPriority')}</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -271,8 +271,8 @@ export default function Dashboard() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="due_date">Sort by Due Date</SelectItem>
-                        <SelectItem value="priority">Sort by Priority</SelectItem>
+                        <SelectItem value="due_date">{t('sortByDueDate')}</SelectItem>
+                        <SelectItem value="priority">{t('sortByPriority')}</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
