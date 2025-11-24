@@ -63,7 +63,6 @@ export default function Layout({ children, currentPageName }) {
 
   const teacherNavigation = [
     { title: t('dashboard'), url: createPageUrl("TeacherDashboard"), icon: User },
-    { title: t('homework'), url: createPageUrl("Homework"), icon: BookOpen },
     { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
@@ -213,48 +212,63 @@ export default function Layout({ children, currentPageName }) {
                     </SidebarMenuItem>
                   )}
                   {isActualOwner && !previewRole && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton 
-                        className="transition-all duration-200 rounded-xl mb-1"
-                        style={{ color: style.textSecondary }}
-                      >
-                        <div className="px-4 py-2">
-                          <p className="text-xs font-medium mb-2" style={{ color: style.textSecondary }}>Preview as:</p>
-                          <div className="flex flex-wrap gap-2">
-                            <button
-                              onClick={() => {
-                                setPreviewRole('student');
-                                navigate(createPageUrl("Dashboard"));
-                              }}
-                              className="px-2 py-1 text-xs rounded-lg border"
-                              style={{ borderColor: style.border, color: style.text }}
-                            >
-                              Student
-                            </button>
-                            <button
-                              onClick={() => {
-                                setPreviewRole('teacher');
-                                navigate(createPageUrl("TeacherDashboard"));
-                              }}
-                              className="px-2 py-1 text-xs rounded-lg border"
-                              style={{ borderColor: style.border, color: style.text }}
-                            >
-                              Teacher
-                            </button>
-                            <button
-                              onClick={() => {
-                                setPreviewRole('principal');
-                                navigate(createPageUrl("TeacherDashboard"));
-                              }}
-                              className="px-2 py-1 text-xs rounded-lg border"
-                              style={{ borderColor: style.border, color: style.text }}
-                            >
-                              Principal
-                            </button>
+                    <>
+                      <SidebarMenuItem>
+                        <SidebarMenuButton 
+                          className="transition-all duration-200 rounded-xl mb-1"
+                          style={{ color: style.textSecondary }}
+                        >
+                          <div className="px-4 py-2">
+                            <p className="text-xs font-medium mb-2" style={{ color: style.textSecondary }}>Preview as:</p>
                           </div>
-                        </div>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                      <SidebarMenuItem>
+                        <SidebarMenuButton 
+                          onClick={() => {
+                            setPreviewRole('student');
+                            navigate(createPageUrl("Dashboard"));
+                          }}
+                          className="transition-all duration-200 rounded-xl mb-1"
+                          style={{ color: style.textSecondary }}
+                        >
+                          <div className="flex items-center gap-3 px-4 py-2">
+                            <User className="w-4 h-4" />
+                            <span className="text-sm">Student</span>
+                          </div>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                      <SidebarMenuItem>
+                        <SidebarMenuButton 
+                          onClick={() => {
+                            setPreviewRole('teacher');
+                            navigate(createPageUrl("TeacherDashboard"));
+                          }}
+                          className="transition-all duration-200 rounded-xl mb-1"
+                          style={{ color: style.textSecondary }}
+                        >
+                          <div className="flex items-center gap-3 px-4 py-2">
+                            <User className="w-4 h-4" />
+                            <span className="text-sm">Teacher</span>
+                          </div>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                      <SidebarMenuItem>
+                        <SidebarMenuButton 
+                          onClick={() => {
+                            setPreviewRole('principal');
+                            navigate(createPageUrl("TeacherDashboard"));
+                          }}
+                          className="transition-all duration-200 rounded-xl mb-1"
+                          style={{ color: style.textSecondary }}
+                        >
+                          <div className="flex items-center gap-3 px-4 py-2">
+                            <Shield className="w-4 h-4" />
+                            <span className="text-sm">Principal</span>
+                          </div>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    </>
                   )}
                   <SidebarMenuItem>
                     <SidebarMenuButton 
