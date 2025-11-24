@@ -4,6 +4,7 @@ import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus } from "lucide-react";
+import { getTranslation } from "@/utils/translations";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
@@ -45,6 +46,8 @@ export default function Layout({ children, currentPageName }) {
   }, [currentMode]);
 
   const theme = user?.theme || 'dark';
+  const lang = user?.language || 'en';
+  const t = (key) => getTranslation(lang, key);
   const userRole = user?.role_type || 'student';
   const isTeacherMode = currentMode === 'teacher';
 
@@ -54,27 +57,27 @@ export default function Layout({ children, currentPageName }) {
   const isOwner = userRole === 'owner';
 
   const studentNavigation = [
-    { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard },
-    { title: "Hausaufgaben", url: createPageUrl("Homework"), icon: BookOpen },
-    { title: "Stundenplan", url: createPageUrl("StudentSchedule"), icon: CalendarIcon },
-    { title: "Nachrichten", url: createPageUrl("Messages"), icon: MessageSquare },
+    { title: t('dashboard'), url: createPageUrl("Dashboard"), icon: LayoutDashboard },
+    { title: t('homework'), url: createPageUrl("Homework"), icon: BookOpen },
+    { title: t('schedule'), url: createPageUrl("StudentSchedule"), icon: CalendarIcon },
+    { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
   const teacherNavigation = [
-    { title: "Dashboard", url: createPageUrl("TeacherDashboard"), icon: User },
-    { title: "Hausaufgaben", url: createPageUrl("Homework"), icon: BookOpen },
-    { title: "Nachrichten", url: createPageUrl("Messages"), icon: MessageSquare },
+    { title: t('dashboard'), url: createPageUrl("TeacherDashboard"), icon: User },
+    { title: t('homework'), url: createPageUrl("Homework"), icon: BookOpen },
+    { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
   // Add principal/owner specific items
   const principalNavigation = [
     ...teacherNavigation,
-    { title: "Lehrer verwalten", url: createPageUrl("PrincipalManagement"), icon: UserPlus },
+    { title: t('manageTeachers'), url: createPageUrl("PrincipalManagement"), icon: UserPlus },
   ];
 
   const ownerNavigation = [
     ...principalNavigation,
-    { title: "Eigentümer Dashboard", url: createPageUrl("OwnerDashboard"), icon: Crown },
+    { title: t('ownerDashboard'), url: createPageUrl("OwnerDashboard"), icon: Crown },
   ];
 
   // Select appropriate navigation based on role and mode
@@ -170,7 +173,7 @@ export default function Layout({ children, currentPageName }) {
               <div>
                 <h2 className="font-bold text-lg" style={{ color: style.text }}>ELS</h2>
                 <p className="text-xs" style={{ color: style.textSecondary }}>
-                  {isTeacherMode ? (isOwner ? 'Eigentümer Portal' : isPrincipal ? 'Schulleiter Portal' : 'Lehrer Portal') : 'Schüler Portal'}
+                  {isTeacherMode ? (isOwner ? t('ownerPortal') : isPrincipal ? t('principalPortal') : t('teacherPortal')) : t('studentPortal')}
                 </p>
               </div>
             </div>
@@ -221,7 +224,7 @@ export default function Layout({ children, currentPageName }) {
                     >
                       <Link to={createPageUrl("Settings")} className="flex items-center gap-3 px-4 py-3">
                         <Settings className="w-5 h-5" />
-                        <span>Einstellungen</span>
+                        <span>{t('settings')}</span>
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -235,7 +238,7 @@ export default function Layout({ children, currentPageName }) {
                       >
                         <div className="flex items-center gap-3 px-4 py-3">
                           <RefreshCw className="w-5 h-5" />
-                          <span>Wechseln zu {currentMode === 'student' ? 'Lehrer' : 'Schüler'}</span>
+                          <span>{t('switchTo')} {currentMode === 'student' ? t('teacher') : t('student')}</span>
                         </div>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -255,7 +258,7 @@ export default function Layout({ children, currentPageName }) {
                 <div>
                   <h1 className="text-xl font-bold" style={{ color: style.text }}>ELS</h1>
                   <p className="text-xs" style={{ color: style.textSecondary }}>
-                    {isTeacherMode ? (isOwner ? 'Eigentümer Portal' : isPrincipal ? 'Schulleiter Portal' : 'Lehrer Portal') : 'Schüler Portal'}
+                    {isTeacherMode ? (isOwner ? t('ownerPortal') : isPrincipal ? t('principalPortal') : t('teacherPortal')) : t('studentPortal')}
                   </p>
                 </div>
               </div>
