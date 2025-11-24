@@ -67,15 +67,15 @@ export default function Layout({ children, currentPageName }) {
     { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
-  // Add principal/owner specific items
   const principalNavigation = [
-    ...teacherNavigation,
+    { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
     { title: t('manageTeachers'), url: createPageUrl("PrincipalManagement"), icon: UserPlus },
   ];
 
   const ownerNavigation = [
-    ...principalNavigation,
     { title: t('ownerDashboard'), url: createPageUrl("OwnerDashboard"), icon: Crown },
+    { title: t('manageTeachers'), url: createPageUrl("PrincipalManagement"), icon: UserPlus },
+    { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
   // Select appropriate navigation based on role
