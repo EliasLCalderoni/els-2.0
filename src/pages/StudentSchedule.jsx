@@ -14,14 +14,24 @@ export default function StudentSchedule() {
 
   const { data: schedule = [] } = useQuery({
     queryKey: ['schedule'],
-    queryFn: () => base44.entities.Schedule.list(),
+    queryFn: async () => {
+      const allSchedule = await base44.entities.Schedule.list();
+      return allSchedule.filter(s => 
+        !user?.school_id || s.school_id === user.school_id
+      );
+    },
     initialData: [],
     enabled: !!user,
   });
 
   const { data: homework = [] } = useQuery({
     queryKey: ['homework'],
-    queryFn: () => base44.entities.Homework.list('-due_date'),
+    queryFn: async () => {
+      const allHomework = await base44.entities.Homework.list('-due_date');
+      return allHomework.filter(hw => 
+        !user?.school_id || hw.school_id === user.school_id
+      );
+    },
     initialData: [],
     enabled: !!user,
   });

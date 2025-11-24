@@ -67,7 +67,8 @@ export default function MessageThread({ conversation, currentUser, theme = 'dark
       subject: conversation.latestMessage.subject,
       content: newMessage,
       is_read: false,
-      conversation_id: conversation.id
+      conversation_id: conversation.id,
+      school_id: currentUser?.school_id
     });
   };
 

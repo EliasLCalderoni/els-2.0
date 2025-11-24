@@ -25,8 +25,14 @@ export default function NewMessageModal({ open, onClose, currentUser, theme = 'd
 
   const { data: allUsers } = useQuery({
     queryKey: ['allUsers'],
-    queryFn: () => base44.entities.User.list(),
+    queryFn: async () => {
+      const users = await base44.entities.User.list();
+      return users.filter(u => 
+        !currentUser?.school_id || u.school_id === currentUser.school_id
+      );
+    },
     initialData: [],
+    enabled: !!currentUser,
   });
 
   // Filter users based on role
@@ -80,7 +86,8 @@ export default function NewMessageModal({ open, onClose, currentUser, theme = 'd
       subject,
       content,
       is_read: false,
-      conversation_id: conversationId
+      conversation_id: conversationId,
+      school_id: currentUser?.school_id
     });
   };
 
