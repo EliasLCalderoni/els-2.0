@@ -117,7 +117,8 @@ export default function QuizManager({ user, theme = 'dark' }) {
       total_points: totalPoints,
       time_limit: timeLimit,
       due_date: format(dueDate, 'yyyy-MM-dd'),
-      status: 'draft'
+      status: 'draft',
+      school_id: user?.school_id
     };
 
     if (editingQuiz) {

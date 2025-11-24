@@ -26,20 +26,38 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
 
   const { data: allUsers } = useQuery({
     queryKey: ['allUsers'],
-    queryFn: () => base44.entities.User.list(),
+    queryFn: async () => {
+      const users = await base44.entities.User.list();
+      return users.filter(u => 
+        !user?.school_id || u.school_id === user.school_id
+      );
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const { data: homework } = useQuery({
     queryKey: ['homework'],
-    queryFn: () => base44.entities.Homework.list('-due_date'),
+    queryFn: async () => {
+      const allHomework = await base44.entities.Homework.list('-due_date');
+      return allHomework.filter(hw => 
+        !user?.school_id || hw.school_id === user.school_id
+      );
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const { data: progressRecords } = useQuery({
     queryKey: ['studentProgress'],
-    queryFn: () => base44.entities.StudentProgress.list('-created_date'),
+    queryFn: async () => {
+      const allProgress = await base44.entities.StudentProgress.list('-created_date');
+      return allProgress.filter(p => 
+        !user?.school_id || p.school_id === user.school_id
+      );
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const updateProgressMutation = useMutation({
@@ -119,7 +137,8 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
         homework_title: progress.homework_title,
         status: newStatus,
         class_grade: user?.grade,
-        class_section: user?.class_section
+        class_section: user?.class_section,
+        school_id: user?.school_id
       });
     }
   };
@@ -145,7 +164,8 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
         grade: parseFloat(gradeInput),
         feedback: feedbackInput,
         class_grade: user?.grade,
-        class_section: user?.class_section
+        class_section: user?.class_section,
+        school_id: user?.school_id
       });
     }
   };

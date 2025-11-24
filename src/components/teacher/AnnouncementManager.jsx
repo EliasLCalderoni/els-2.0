@@ -90,7 +90,8 @@ export default function AnnouncementManager({ user, theme = 'dark' }) {
       class_section: user.class_section,
       priority,
       broadcast_type: broadcastType,
-      is_pinned: false
+      is_pinned: false,
+      school_id: user?.school_id
     });
   };
 
