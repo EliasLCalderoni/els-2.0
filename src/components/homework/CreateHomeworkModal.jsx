@@ -92,13 +92,15 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
     if (!title || !className || !grade || !classSection || !dueDate) {
       toast.error("Please fill in all required fields");
       return;
     }
+
+    const currentUser = await base44.auth.me();
 
     createMutation.mutate({
       title,
@@ -110,7 +112,8 @@ export default function CreateHomeworkModal({ open, onClose, theme = 'dark' }) {
       priority,
       due_date: format(dueDate, 'yyyy-MM-dd'),
       status: 'pending',
-      file_url: uploadedFile?.url || ""
+      file_url: uploadedFile?.url || "",
+      school_id: currentUser.school_id
     });
   };
 

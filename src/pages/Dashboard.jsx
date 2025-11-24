@@ -25,8 +25,14 @@ export default function Dashboard() {
 
   const { data: homework = [] } = useQuery({
     queryKey: ['homework'],
-    queryFn: () => base44.entities.Homework.list('-due_date'),
+    queryFn: async () => {
+      const allHomework = await base44.entities.Homework.list('-due_date');
+      return allHomework.filter(hw => 
+        !user?.school_id || hw.school_id === user.school_id
+      );
+    },
     initialData: [],
+    enabled: !!user,
   });
 
   const updateMutation = useMutation({
