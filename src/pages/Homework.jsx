@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ChevronDown, ChevronUp, Calendar, CheckCircle2, TrendingUp } from "lucide-react";
 import { format, differenceInDays, subWeeks, subMonths } from "date-fns";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
+import { getTranslation } from "@/components/utils/translations";
 
 export default function Homework() {
   const [activeTab, setActiveTab] = useState("homework");
@@ -52,6 +53,8 @@ export default function Homework() {
   const theme = user?.theme || 'dark';
   const backgroundImage = user?.background_image || '';
   const blurBackground = user?.blur_background || false;
+  const lang = user?.language || 'en';
+  const t = (key) => getTranslation(lang, key);
   
   const themeStyles = {
     dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
@@ -311,10 +314,10 @@ export default function Homework() {
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>
-            Homework & Performance
+            {t('homeworkAndPerformance')}
           </h1>
           <p style={{ color: style.textSecondary }}>
-            Track your assignments and analyze your performance
+            {t('trackYourAssignments')}
           </p>
         </div>
 
@@ -327,7 +330,7 @@ export default function Homework() {
                 backgroundColor: activeTab === 'homework' ? accent : 'transparent'
               }}
             >
-              Homework
+              {t('homework')}
             </TabsTrigger>
             <TabsTrigger 
               value="performance" 
@@ -336,7 +339,7 @@ export default function Homework() {
                 backgroundColor: activeTab === 'performance' ? accent : 'transparent'
               }}
             >
-              Performance
+              {t('performance')}
             </TabsTrigger>
           </TabsList>
 
@@ -349,9 +352,9 @@ export default function Homework() {
                   className="w-full p-6 flex items-center justify-between hover:opacity-80 transition-opacity"
                 >
                   <div className="text-left">
-                    <h2 className="text-xl font-bold mb-1" style={{ color: style.text }}>Assignments</h2>
+                    <h2 className="text-xl font-bold mb-1" style={{ color: style.text }}>{t('assignments')}</h2>
                     <p className="text-sm" style={{ color: style.textSecondary }}>
-                      {pendingAssignments.length} pending
+                      {pendingAssignments.length} {t('pending')}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -400,9 +403,9 @@ export default function Homework() {
                   className="w-full p-6 flex items-center justify-between hover:opacity-80 transition-opacity"
                 >
                   <div className="text-left">
-                    <h2 className="text-xl font-bold mb-1" style={{ color: style.text }}>In Progress</h2>
+                    <h2 className="text-xl font-bold mb-1" style={{ color: style.text }}>{t('inProgress')}</h2>
                     <p className="text-sm" style={{ color: style.textSecondary }}>
-                      {inProgressAssignments.length} active
+                      {inProgressAssignments.length} {t('active')}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -451,9 +454,9 @@ export default function Homework() {
                   className="w-full p-6 flex items-center justify-between hover:opacity-80 transition-opacity"
                 >
                   <div className="text-left">
-                    <h2 className="text-xl font-bold mb-1" style={{ color: style.text }}>Completed</h2>
+                    <h2 className="text-xl font-bold mb-1" style={{ color: style.text }}>{t('completed')}</h2>
                     <p className="text-sm" style={{ color: style.textSecondary }}>
-                      {completedAssignments.length} finished
+                      {completedAssignments.length} {t('finished')}
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
@@ -502,7 +505,7 @@ export default function Homework() {
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium mb-2 block" style={{ color: style.text }}>
-                      Time Frame
+                      {t('timeFrame')}
                     </label>
                     <Select value={timeFrame} onValueChange={setTimeFrame}>
                       <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
@@ -517,7 +520,7 @@ export default function Homework() {
                   </div>
                   <div>
                     <label className="text-sm font-medium mb-2 block" style={{ color: style.text }}>
-                      Scope
+                      {t('scope')}
                     </label>
                     <Select value={performanceScope} onValueChange={setPerformanceScope}>
                       <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
@@ -557,7 +560,7 @@ export default function Homework() {
             <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
               <CardContent className="p-6">
                 <h2 className="text-xl font-bold mb-6" style={{ color: style.text }}>
-                  Completion Analysis
+                  {t('completionAnalysis')}
                 </h2>
                 
                 {performance.total === 0 ? (
