@@ -32,8 +32,6 @@ import {
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [previewRole, setPreviewRole] = useState(null);
-  
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
@@ -43,16 +41,11 @@ export default function Layout({ children, currentPageName }) {
   const lang = user?.language || 'en';
   const t = (key) => getTranslation(lang, key);
   const userRole = user?.role_type || 'student';
-  
-  // Owner preview mode
-  const OWNER_EMAIL = "elias.l.calderoni@gmail.com";
-  const isActualOwner = user?.email === OWNER_EMAIL;
-  const effectiveRole = previewRole || userRole;
 
-  // Users access features based on their role (or preview role)
-  const isPrincipal = effectiveRole === 'principal' || effectiveRole === 'owner';
-  const isOwner = effectiveRole === 'owner';
-  const isTeacher = effectiveRole === 'teacher' || isPrincipal || isOwner;
+  // Users access features based on their role
+  const isPrincipal = userRole === 'principal' || userRole === 'owner';
+  const isOwner = userRole === 'owner';
+  const isTeacher = userRole === 'teacher' || isPrincipal || isOwner;
 
   const studentNavigation = [
     { title: t('dashboard'), url: createPageUrl("Dashboard"), icon: LayoutDashboard },
@@ -67,15 +60,15 @@ export default function Layout({ children, currentPageName }) {
     { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
+  // Add principal/owner specific items
   const principalNavigation = [
-    { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
+    ...teacherNavigation,
     { title: t('manageTeachers'), url: createPageUrl("PrincipalManagement"), icon: UserPlus },
   ];
 
   const ownerNavigation = [
+    ...principalNavigation,
     { title: t('ownerDashboard'), url: createPageUrl("OwnerDashboard"), icon: Crown },
-    { title: t('manageTeachers'), url: createPageUrl("PrincipalManagement"), icon: UserPlus },
-    { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
   // Select appropriate navigation based on role
@@ -192,70 +185,6 @@ export default function Layout({ children, currentPageName }) {
             <SidebarGroup className="pt-3" style={{ borderTop: `1px solid ${style.border}` }}>
               <SidebarGroupContent>
                 <SidebarMenu>
-                  {isActualOwner && previewRole && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton 
-                        onClick={() => {
-                          setPreviewRole(null);
-                          navigate(createPageUrl("OwnerDashboard"));
-                        }}
-                        className="transition-all duration-200 rounded-xl mb-1"
-                        style={{
-                          color: getContrastColor(accent),
-                          backgroundColor: accent
-                        }}
-                      >
-                        <div className="flex items-center gap-3 px-4 py-3">
-                          <Crown className="w-5 h-5" />
-                          <span>Back to Owner</span>
-                        </div>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
-                  {isActualOwner && !previewRole && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton 
-                        className="transition-all duration-200 rounded-xl mb-1"
-                        style={{ color: style.textSecondary }}
-                      >
-                        <div className="px-4 py-2">
-                          <p className="text-xs font-medium mb-2" style={{ color: style.textSecondary }}>Preview as:</p>
-                          <div className="flex flex-wrap gap-2">
-                            <button
-                              onClick={() => {
-                                setPreviewRole('student');
-                                navigate(createPageUrl("Dashboard"));
-                              }}
-                              className="px-2 py-1 text-xs rounded-lg border"
-                              style={{ borderColor: style.border, color: style.text }}
-                            >
-                              Student
-                            </button>
-                            <button
-                              onClick={() => {
-                                setPreviewRole('teacher');
-                                navigate(createPageUrl("TeacherDashboard"));
-                              }}
-                              className="px-2 py-1 text-xs rounded-lg border"
-                              style={{ borderColor: style.border, color: style.text }}
-                            >
-                              Teacher
-                            </button>
-                            <button
-                              onClick={() => {
-                                setPreviewRole('principal');
-                                navigate(createPageUrl("TeacherDashboard"));
-                              }}
-                              className="px-2 py-1 text-xs rounded-lg border"
-                              style={{ borderColor: style.border, color: style.text }}
-                            >
-                              Principal
-                            </button>
-                          </div>
-                        </div>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
                   <SidebarMenuItem>
                     <SidebarMenuButton 
                       asChild 
