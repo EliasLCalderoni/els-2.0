@@ -32,6 +32,7 @@ export default function Settings() {
   const [classSection, setClassSection] = useState("");
   const [showSchoolDropdown, setShowSchoolDropdown] = useState(false);
   const [showEditForm, setShowEditForm] = useState(false);
+  const [selectedSchoolId, setSelectedSchoolId] = useState("");
   const [selectedTheme, setSelectedTheme] = useState("dark");
   const [selectedBackground, setSelectedBackground] = useState("");
   const [blurBackground, setBlurBackground] = useState(false);
@@ -50,11 +51,18 @@ export default function Settings() {
     queryFn: () => base44.auth.me(),
   });
 
+  const { data: schools = [] } = useQuery({
+    queryKey: ['schools'],
+    queryFn: () => base44.entities.School.list(),
+    initialData: [],
+  });
+
   useEffect(() => {
     if (user) {
       setSchoolName(user.school_name || "");
       setGrade(user.grade || "");
       setClassSection(user.class_section || "");
+      setSelectedSchoolId(user.school_id || "");
       setSelectedTheme(user.theme || "dark");
       setSelectedBackground(user.background_image || "");
       setBlurBackground(user.blur_background || false);
@@ -120,13 +128,16 @@ export default function Settings() {
     e.preventDefault();
     
     const lang = user?.language || 'en';
-    if (!schoolName || !grade || !classSection) {
+    if (!selectedSchoolId || !grade || !classSection) {
       toast.error(getTranslation(lang, 'fillAllFields'));
       return;
     }
 
+    const school = schools.find(s => s.id === selectedSchoolId);
+
     updateMutation.mutate({
-      school_name: schoolName,
+      school_id: selectedSchoolId,
+      school_name: school?.name || "",
       grade: grade,
       class_section: classSection,
     });
@@ -200,6 +211,7 @@ export default function Settings() {
 
   const handleCancelEdit = () => {
     setSchoolName(user?.school_name || "");
+    setSelectedSchoolId(user?.school_id || "");
     setGrade(user?.grade || "");
     setClassSection(user?.class_section || "");
     setShowEditForm(false);
@@ -526,43 +538,18 @@ export default function Settings() {
                     <School className="w-5 h-5 text-red-600" />
                     {t('schoolName')}
                   </Label>
-                  <div className="relative">
-                    <div className="relative">
-                      <Input
-                        id="school"
-                        value={schoolName}
-                        onChange={(e) => {
-                          setSchoolName(e.target.value);
-                          setShowSchoolDropdown(true);
-                        }}
-                        onFocus={() => setShowSchoolDropdown(true)}
-                        placeholder="Type or select your school"
-                        className="h-12 text-base border-2 pr-10"
-                        style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}
-                        required
-                      />
-                      <ChevronDown 
-                        className="absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 pointer-events-none"
-                        style={{ color: style.textSecondary }}
-                      />
-                    </div>
-                    
-                    {showSchoolDropdown && filteredSchools.length > 0 && (
-                      <div className="absolute z-50 w-full mt-2 border-2 rounded-xl shadow-xl max-h-64 overflow-y-auto" style={{ backgroundColor: style.card, borderColor: style.border }}>
-                        {filteredSchools.map((school) => (
-                          <button
-                            key={school}
-                            type="button"
-                            onClick={() => handleSchoolSelect(school)}
-                            className="w-full px-4 py-3 text-left hover:opacity-80 transition-colors border-b last:border-b-0"
-                            style={{ borderColor: style.border }}
-                          >
-                            <span style={{ color: style.text }}>{school}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <Select value={selectedSchoolId} onValueChange={setSelectedSchoolId} required>
+                    <SelectTrigger className="h-12 text-base border-2" style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
+                      <SelectValue placeholder="Select your school" />
+                    </SelectTrigger>
+                    <SelectContent style={{ backgroundColor: style.card, borderColor: style.border }}>
+                      {schools.map((school) => (
+                        <SelectItem key={school.id} value={school.id}>
+                          {school.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="space-y-3">
@@ -618,7 +605,7 @@ export default function Settings() {
                   </Button>
                   <Button
                     type="submit"
-                    disabled={!schoolName || !grade || !classSection || updateMutation.isPending}
+                    disabled={!selectedSchoolId || !grade || !classSection || updateMutation.isPending}
                     className="flex-1 h-12 text-base font-semibold bg-red-600 hover:bg-red-700 text-white"
                   >
                     {updateMutation.isPending ? (

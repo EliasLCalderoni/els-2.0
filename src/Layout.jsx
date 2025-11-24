@@ -32,29 +32,20 @@ import {
 export default function Layout({ children, currentPageName }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [currentMode, setCurrentMode] = useState(() => {
-    return localStorage.getItem('userMode') || 'student';
-  });
-
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
   });
 
-  useEffect(() => {
-    localStorage.setItem('userMode', currentMode);
-  }, [currentMode]);
-
   const theme = user?.theme || 'dark';
   const lang = user?.language || 'en';
   const t = (key) => getTranslation(lang, key);
   const userRole = user?.role_type || 'student';
-  const isTeacherMode = currentMode === 'teacher';
 
-  // Determine if user can access teacher/principal features
-  const canAccessTeacherMode = userRole === 'teacher' || userRole === 'principal' || userRole === 'owner';
+  // Users access features based on their role
   const isPrincipal = userRole === 'principal' || userRole === 'owner';
   const isOwner = userRole === 'owner';
+  const isTeacher = userRole === 'teacher' || isPrincipal || isOwner;
 
   const studentNavigation = [
     { title: t('dashboard'), url: createPageUrl("Dashboard"), icon: LayoutDashboard },
@@ -80,33 +71,15 @@ export default function Layout({ children, currentPageName }) {
     { title: t('ownerDashboard'), url: createPageUrl("OwnerDashboard"), icon: Crown },
   ];
 
-  // Select appropriate navigation based on role and mode
+  // Select appropriate navigation based on role
   let navigationItems = studentNavigation;
-  if (isTeacherMode) {
-    if (isOwner) {
-      navigationItems = ownerNavigation;
-    } else if (isPrincipal) {
-      navigationItems = principalNavigation;
-    } else if (canAccessTeacherMode) {
-      navigationItems = teacherNavigation;
-    }
+  if (isOwner) {
+    navigationItems = ownerNavigation;
+  } else if (isPrincipal) {
+    navigationItems = principalNavigation;
+  } else if (isTeacher) {
+    navigationItems = teacherNavigation;
   }
-
-  const handleSwitchMode = () => {
-    if (!canAccessTeacherMode) {
-      return; // Don't allow switching if not authorized
-    }
-
-    const newMode = currentMode === 'student' ? 'teacher' : 'student';
-    setCurrentMode(newMode);
-    
-    // Navigate to the appropriate dashboard
-    if (newMode === 'teacher') {
-      navigate(createPageUrl("TeacherDashboard"));
-    } else {
-      navigate(createPageUrl("Dashboard"));
-    }
-  };
 
   const themeStyles = {
     dark: {
@@ -172,9 +145,11 @@ export default function Layout({ children, currentPageName }) {
               </div>
               <div>
                 <h2 className="font-bold text-lg" style={{ color: style.text }}>ELS</h2>
-                <p className="text-xs" style={{ color: style.textSecondary }}>
-                  {isTeacherMode ? (isOwner ? t('ownerPortal') : isPrincipal ? t('principalPortal') : t('teacherPortal')) : t('studentPortal')}
-                </p>
+                {user?.school_name && (
+                  <p className="text-xs truncate" style={{ color: style.textSecondary }}>
+                    {user.school_name}
+                  </p>
+                )}
               </div>
             </div>
           </SidebarHeader>
@@ -228,22 +203,7 @@ export default function Layout({ children, currentPageName }) {
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
-
-                  {canAccessTeacherMode && (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton 
-                        onClick={handleSwitchMode}
-                        className="transition-all duration-200 rounded-xl"
-                        style={{ color: style.textSecondary }}
-                      >
-                        <div className="flex items-center gap-3 px-4 py-3">
-                          <RefreshCw className="w-5 h-5" />
-                          <span>{t('switchTo')} {currentMode === 'student' ? t('teacher') : t('student')}</span>
-                        </div>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
-                </SidebarMenu>
+                  </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
@@ -257,9 +217,11 @@ export default function Layout({ children, currentPageName }) {
                 <GraduationCap className="w-6 h-6" style={{ color: accent }} />
                 <div>
                   <h1 className="text-xl font-bold" style={{ color: style.text }}>ELS</h1>
-                  <p className="text-xs" style={{ color: style.textSecondary }}>
-                    {isTeacherMode ? (isOwner ? t('ownerPortal') : isPrincipal ? t('principalPortal') : t('teacherPortal')) : t('studentPortal')}
-                  </p>
+                  {user?.school_name && (
+                    <p className="text-xs truncate" style={{ color: style.textSecondary }}>
+                      {user.school_name}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
