@@ -342,7 +342,7 @@ export default function OwnerDashboard() {
                     <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
                       <SelectValue placeholder="User Type" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
                       <SelectItem value="all">All Users</SelectItem>
                       <SelectItem value="student">Students</SelectItem>
                       <SelectItem value="teacher">Teachers</SelectItem>
@@ -353,7 +353,7 @@ export default function OwnerDashboard() {
                     <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
                       <SelectValue placeholder="School" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
                       <SelectItem value="all">All Schools</SelectItem>
                       {schools.map(school => (
                         <SelectItem key={school.id} value={school.id}>{school.name}</SelectItem>
@@ -469,7 +469,7 @@ export default function OwnerDashboard() {
                       >
                         <SelectValue placeholder="Neue Rolle auswählen" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
                         <SelectItem value="student">Schüler</SelectItem>
                         <SelectItem value="teacher">Lehrer</SelectItem>
                         <SelectItem value="principal">Schulleiter</SelectItem>
@@ -489,7 +489,7 @@ export default function OwnerDashboard() {
                         >
                           <SelectValue placeholder="Schule auswählen" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
                           {schools.map(school => (
                             <SelectItem key={school.id} value={school.id}>
                               {school.name}

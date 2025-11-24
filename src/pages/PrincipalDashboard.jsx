@@ -385,7 +385,7 @@ ${currentUser.school_name || 'ELS'} Team
                 <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
                   <SelectValue placeholder="User Type" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
                   <SelectItem value="all">All Users</SelectItem>
                   <SelectItem value="student">Students</SelectItem>
                   <SelectItem value="teacher">Teachers</SelectItem>

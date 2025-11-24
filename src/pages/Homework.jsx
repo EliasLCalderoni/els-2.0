@@ -511,10 +511,10 @@ export default function Homework() {
                       <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="week">Past Week</SelectItem>
-                        <SelectItem value="month">Past Month</SelectItem>
-                        <SelectItem value="year">School Year</SelectItem>
+                      <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
+                        <SelectItem value="week">{t('pastWeek')}</SelectItem>
+                        <SelectItem value="month">{t('pastMonth')}</SelectItem>
+                        <SelectItem value="year">{t('schoolYear')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -526,8 +526,8 @@ export default function Homework() {
                       <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
                         <SelectValue />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="overall">Overall</SelectItem>
+                      <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
+                        <SelectItem value="overall">{t('overall')}</SelectItem>
                         {uniqueClasses.map(className => (
                           <SelectItem key={className} value={className}>{className}</SelectItem>
                         ))}

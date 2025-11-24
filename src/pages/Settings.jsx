@@ -282,7 +282,7 @@ export default function Settings() {
                 >
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
                   <SelectItem value="en">{t('english')}</SelectItem>
                   <SelectItem value="de">{t('german')}</SelectItem>
                 </SelectContent>
