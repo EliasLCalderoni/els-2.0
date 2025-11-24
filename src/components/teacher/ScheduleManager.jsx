@@ -46,7 +46,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
   const { data: schedule } = useQuery({
     queryKey: ['schedule'],
     queryFn: () => base44.entities.Schedule.list(),
-    initialData: [],
+    initialData: []
   });
 
   const createMutation = useMutation({
@@ -55,7 +55,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
       queryClient.invalidateQueries({ queryKey: ['schedule'] });
       toast.success("Class added to schedule!");
       handleClose();
-    },
+    }
   });
 
   const deleteMutation = useMutation({
@@ -63,29 +63,29 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schedule'] });
       toast.success("Class removed from schedule!");
-    },
+    }
   });
 
   const deleteAllMutation = useMutation({
     mutationFn: async () => {
-      const mySchedule = schedule.filter(s => s.teacher_email === user?.email);
-      await Promise.all(mySchedule.map(s => base44.entities.Schedule.delete(s.id)));
+      const mySchedule = schedule.filter((s) => s.teacher_email === user?.email);
+      await Promise.all(mySchedule.map((s) => base44.entities.Schedule.delete(s.id)));
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['schedule'] });
       toast.success("All classes removed from schedule!");
       setShowDeleteAllModal(false);
-    },
+    }
   });
 
-  const mySchedule = schedule.filter(s => s.teacher_email === user?.email);
+  const mySchedule = schedule.filter((s) => s.teacher_email === user?.email);
 
   const scheduleByDay = {
-    Monday: mySchedule.filter(s => s.day_of_week === 'Monday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
-    Tuesday: mySchedule.filter(s => s.day_of_week === 'Tuesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
-    Wednesday: mySchedule.filter(s => s.day_of_week === 'Wednesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
-    Thursday: mySchedule.filter(s => s.day_of_week === 'Thursday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
-    Friday: mySchedule.filter(s => s.day_of_week === 'Friday').sort((a, b) => a.start_time.localeCompare(b.start_time))
+    Monday: mySchedule.filter((s) => s.day_of_week === 'Monday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Tuesday: mySchedule.filter((s) => s.day_of_week === 'Tuesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Wednesday: mySchedule.filter((s) => s.day_of_week === 'Wednesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Thursday: mySchedule.filter((s) => s.day_of_week === 'Thursday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Friday: mySchedule.filter((s) => s.day_of_week === 'Friday').sort((a, b) => a.start_time.localeCompare(b.start_time))
   };
 
   const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -127,7 +127,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
     try {
       // Upload the image first
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
-      
+
       // Use AI to extract schedule from the image
       const scheduleData = await base44.integrations.Core.InvokeLLM({
         prompt: `Analyze this school schedule image and extract all the schedule information. 
@@ -170,7 +170,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
 
       if (scheduleData?.schedule && scheduleData.schedule.length > 0) {
         // Add teacher email to each entry and create them
-        const scheduleEntries = scheduleData.schedule.map(entry => ({
+        const scheduleEntries = scheduleData.schedule.map((entry) => ({
           ...entry,
           teacher_email: user.email,
           room: entry.room || "TBA"
@@ -178,7 +178,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
 
         // Bulk create all schedule entries
         await Promise.all(
-          scheduleEntries.map(entry => base44.entities.Schedule.create(entry))
+          scheduleEntries.map((entry) => base44.entities.Schedule.create(entry))
         );
 
         queryClient.invalidateQueries({ queryKey: ['schedule'] });
@@ -200,29 +200,29 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-2xl font-bold" style={{ color: style.text }}>My Schedule</h2>
         <div className="flex gap-2 flex-wrap">
-          {mySchedule.length > 0 && (
-            <Button
-              onClick={() => setShowDeleteAllModal(true)}
-              variant="outline"
-              className="border-2 border-red-600 text-red-400 hover:bg-red-900/20"
-            >
+          {mySchedule.length > 0 &&
+          <Button
+            onClick={() => setShowDeleteAllModal(true)}
+            variant="outline"
+            className="border-2 border-red-600 text-red-400 hover:bg-red-900/20">
+
               <Trash className="w-5 h-5 mr-2" />
               Delete All
             </Button>
-          )}
+          }
           <Button
             onClick={() => setShowUploadModal(true)}
-            variant="outline"
-            className="border-2"
-            style={{ borderColor: style.border, color: style.text }}
-          >
+            variant="outline" className="bg-slate-600 px-4 py-2 text-sm font-medium rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border-input shadow-sm hover:bg-accent hover:text-accent-foreground h-9 border-2"
+
+            style={{ borderColor: style.border, color: style.text }}>
+
             <Upload className="w-5 h-5 mr-2" />
             Upload Schedule Image
           </Button>
           <Button
             onClick={() => setShowCreateModal(true)}
-            style={{ backgroundColor: accent, color: getContrastColor(accent) }}
-          >
+            style={{ backgroundColor: accent, color: getContrastColor(accent) }}>
+
             <Plus className="w-5 h-5 mr-2" />
             Add Class
           </Button>
@@ -230,25 +230,25 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
       </div>
 
       <div className="grid md:grid-cols-5 gap-4">
-        {daysOfWeek.map((day) => (
-          <Card key={day} className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
+        {daysOfWeek.map((day) =>
+        <Card key={day} className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-base" style={{ color: style.text }}>{day}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              {scheduleByDay[day].length === 0 ? (
-                <p className="text-sm text-center py-4" style={{ color: style.textSecondary }}>No classes</p>
-              ) : (
-                scheduleByDay[day].map((cls) => (
-                  <div key={cls.id} className="p-3 rounded-lg border relative group" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
+              {scheduleByDay[day].length === 0 ?
+            <p className="text-sm text-center py-4" style={{ color: style.textSecondary }}>No classes</p> :
+
+            scheduleByDay[day].map((cls) =>
+            <div key={cls.id} className="p-3 rounded-lg border relative group" style={{ borderColor: style.border, backgroundColor: theme === 'light' ? '#f9fafb' : style.bg }}>
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <p className="font-semibold text-sm" style={{ color: style.text }}>{cls.subject}</p>
                       <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => deleteMutation.mutate(cls.id)}
-                        className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0 hover:bg-red-900"
-                      >
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => deleteMutation.mutate(cls.id)}
+                  className="opacity-0 group-hover:opacity-100 transition-opacity h-6 w-6 p-0 hover:bg-red-900">
+
                         <Trash2 className="w-3 h-3 text-red-400" />
                       </Button>
                     </div>
@@ -265,11 +265,11 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                       </p>
                     </div>
                   </div>
-                ))
-              )}
+            )
+            }
             </CardContent>
           </Card>
-        ))}
+        )}
       </div>
 
       <Dialog open={showDeleteAllModal} onOpenChange={() => setShowDeleteAllModal(false)}>
@@ -302,26 +302,26 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                 onClick={() => setShowDeleteAllModal(false)}
                 disabled={deleteAllMutation.isPending}
                 className="flex-1 h-12"
-                style={{ borderColor: style.border }}
-              >
+                style={{ borderColor: style.border }}>
+
                 Cancel
               </Button>
               <Button
                 onClick={() => deleteAllMutation.mutate()}
                 disabled={deleteAllMutation.isPending}
-                className="flex-1 h-12 bg-red-600 hover:bg-red-700 text-white font-semibold"
-              >
-                {deleteAllMutation.isPending ? (
-                  <>
+                className="flex-1 h-12 bg-red-600 hover:bg-red-700 text-white font-semibold">
+
+                {deleteAllMutation.isPending ?
+                <>
                     <Trash className="w-5 h-5 mr-2 animate-spin" />
                     Deleting...
-                  </>
-                ) : (
-                  <>
+                  </> :
+
+                <>
                     <Trash className="w-5 h-5 mr-2" />
                     Yes, Delete All
                   </>
-                )}
+                }
               </Button>
             </div>
           </div>
@@ -346,8 +346,8 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                 onChange={handleScheduleImageUpload}
                 disabled={uploadingSchedule}
                 className="cursor-pointer"
-                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
-              />
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }} />
+
               <p className="text-sm mt-4" style={{ color: style.textSecondary }}>
                 AI will automatically extract your classes, times, and rooms
               </p>
@@ -379,9 +379,9 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {daysOfWeek.map((day) => (
-                    <SelectItem key={day} value={day}>{day}</SelectItem>
-                  ))}
+                  {daysOfWeek.map((day) =>
+                  <SelectItem key={day} value={day}>{day}</SelectItem>
+                  )}
                 </SelectContent>
               </Select>
             </div>
@@ -394,8 +394,8 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                   value={startTime}
                   onChange={(e) => setStartTime(e.target.value)}
                   className="mt-1"
-                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
-                />
+                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }} />
+
               </div>
               <div>
                 <Label style={{ color: style.text }}>End Time *</Label>
@@ -404,8 +404,8 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                   value={endTime}
                   onChange={(e) => setEndTime(e.target.value)}
                   className="mt-1"
-                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
-                />
+                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }} />
+
               </div>
             </div>
 
@@ -416,8 +416,8 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="e.g., Mathematics"
                 className="mt-1"
-                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
-              />
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }} />
+
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -428,9 +428,9 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
-                    {['5', '6', '7', '8', '9', '10', '11', '12'].map((g) => (
-                      <SelectItem key={g} value={g}>Grade {g}</SelectItem>
-                    ))}
+                    {['5', '6', '7', '8', '9', '10', '11', '12'].map((g) =>
+                    <SelectItem key={g} value={g}>Grade {g}</SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -441,9 +441,9 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                     <SelectValue placeholder="Select" />
                   </SelectTrigger>
                   <SelectContent>
-                    {['A', 'B', 'C', 'D', 'E'].map((s) => (
-                      <SelectItem key={s} value={s}>Class {s}</SelectItem>
-                    ))}
+                    {['A', 'B', 'C', 'D', 'E'].map((s) =>
+                    <SelectItem key={s} value={s}>Class {s}</SelectItem>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
@@ -456,8 +456,8 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                 onChange={(e) => setRoom(e.target.value)}
                 placeholder="e.g., 101"
                 className="mt-1"
-                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
-              />
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }} />
+
             </div>
 
             <div className="flex justify-end gap-3 pt-4">
@@ -465,14 +465,14 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
               <Button
                 onClick={handleCreate}
                 disabled={createMutation.isPending}
-                style={{ backgroundColor: accent, color: getContrastColor(accent) }}
-              >
+                style={{ backgroundColor: accent, color: getContrastColor(accent) }}>
+
                 {createMutation.isPending ? "Adding..." : "Add Class"}
               </Button>
             </div>
           </div>
         </DialogContent>
       </Dialog>
-    </div>
-  );
+    </div>);
+
 }
