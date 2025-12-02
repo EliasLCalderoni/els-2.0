@@ -131,7 +131,7 @@ export default function Dashboard() {
         <WelcomeCard user={user} />
 
         {/* Two Column Layout */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 gap-6 items-start">
           {/* All Assignments Section */}
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-0">
