@@ -1,12 +1,33 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Clock, BookOpen, MapPin, Calendar as CalendarIcon, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Clock, BookOpen, MapPin, Calendar as CalendarIcon, Loader2, Plus, Upload, Trash2, Settings } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
+import { toast } from "sonner";
+import { getTranslation } from "@/components/utils/translations";
 
 export default function StudentSchedule() {
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showManageMode, setShowManageMode] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [newClass, setNewClass] = useState({
+    subject: "",
+    day_of_week: "Monday",
+    start_time: "08:00",
+    end_time: "09:00",
+    room: ""
+  });
+
+  const queryClient = useQueryClient();
+
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
@@ -36,9 +57,29 @@ export default function StudentSchedule() {
     enabled: !!user,
   });
 
+  const createClassMutation = useMutation({
+    mutationFn: (data) => base44.entities.Schedule.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schedule'] });
+      toast.success(t('classAdded'));
+      setShowAddModal(false);
+      setNewClass({ subject: "", day_of_week: "Monday", start_time: "08:00", end_time: "09:00", room: "" });
+    },
+  });
+
+  const deleteClassMutation = useMutation({
+    mutationFn: (id) => base44.entities.Schedule.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['schedule'] });
+      toast.success(t('classDeleted'));
+    },
+  });
+
   const theme = user?.theme || 'dark';
   const backgroundImage = user?.background_image || '';
   const blurBackground = user?.blur_background || false;
+  const lang = user?.language || 'en';
+  const t = (key) => getTranslation(lang, key);
 
   const themeStyles = {
     dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
@@ -56,6 +97,73 @@ export default function StudentSchedule() {
     const b = parseInt(hex.substr(4, 2), 16);
     const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
     return luminance > 0.5 ? '#000000' : '#ffffff';
+  };
+
+  const handleUploadSchedule = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt: `Analyze this school schedule image and extract all classes. For each class, provide: subject name, day of the week (Monday, Tuesday, Wednesday, Thursday, or Friday), start time (HH:MM format), end time (HH:MM format), and room number if visible.`,
+        file_urls: [file_url],
+        response_json_schema: {
+          type: "object",
+          properties: {
+            classes: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  subject: { type: "string" },
+                  day_of_week: { type: "string", enum: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },
+                  start_time: { type: "string" },
+                  end_time: { type: "string" },
+                  room: { type: "string" }
+                }
+              }
+            }
+          }
+        }
+      });
+
+      if (result.classes && result.classes.length > 0) {
+        for (const cls of result.classes) {
+          await base44.entities.Schedule.create({
+            ...cls,
+            teacher_email: user?.email,
+            grade: user?.grade,
+            class_section: user?.class_section,
+            school_id: user?.school_id
+          });
+        }
+        queryClient.invalidateQueries({ queryKey: ['schedule'] });
+        toast.success(t('scheduleUploaded'));
+      }
+      setShowUploadModal(false);
+    } catch (error) {
+      toast.error(t('uploadFailed'));
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleAddClass = () => {
+    if (!newClass.subject || !newClass.start_time || !newClass.end_time) {
+      toast.error(t('fillAllFields'));
+      return;
+    }
+
+    createClassMutation.mutate({
+      ...newClass,
+      teacher_email: user?.email,
+      grade: user?.grade,
+      class_section: user?.class_section,
+      school_id: user?.school_id
+    });
   };
 
   if (userLoading) {
@@ -89,7 +197,7 @@ export default function StudentSchedule() {
       hw.class_name === subject && 
       hw.status !== 'completed' &&
       new Date(hw.due_date) >= now
-    ).slice(0, 2); // Show max 2 upcoming assignments per class
+    ).slice(0, 2);
     
     return upcoming;
   };
@@ -130,23 +238,67 @@ export default function StudentSchedule() {
       )}
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>
-            My Schedule
-          </h1>
-          <p style={{ color: style.textSecondary }}>
-            Grade {user?.grade}{user?.class_section} • Week at a glance
-          </p>
+        <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>
+              {t('mySchedule')}
+            </h1>
+            <p style={{ color: style.textSecondary }}>
+              {t('grade')} {user?.grade}{user?.class_section} • {t('weekAtAGlance')}
+            </p>
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <Button
+              onClick={() => setShowManageMode(!showManageMode)}
+              variant="outline"
+              style={{ borderColor: style.border, color: style.text }}
+            >
+              <Settings className="w-4 h-4 mr-2" />
+              {t('manageSchedule')}
+            </Button>
+            <Button
+              onClick={() => setShowUploadModal(true)}
+              variant="outline"
+              style={{ borderColor: style.border, color: style.text }}
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              {t('uploadSchedule')}
+            </Button>
+            <Button
+              onClick={() => setShowAddModal(true)}
+              style={{ backgroundColor: accent, color: getContrastColor(accent) }}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              {t('addClass')}
+            </Button>
+          </div>
         </div>
 
         {mySchedule.length === 0 ? (
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-12 text-center">
               <CalendarIcon className="w-16 h-16 mx-auto mb-4" style={{ color: style.textSecondary }} />
-              <p className="text-lg mb-2" style={{ color: style.text }}>No schedule available</p>
-              <p style={{ color: style.textSecondary }}>
-                Your teachers haven't set up the class schedule yet
+              <p className="text-lg mb-2" style={{ color: style.text }}>{t('noScheduleAvailable')}</p>
+              <p className="mb-6" style={{ color: style.textSecondary }}>
+                {t('teachersHaventSetUp')}
               </p>
+              <div className="flex justify-center gap-3">
+                <Button
+                  onClick={() => setShowUploadModal(true)}
+                  variant="outline"
+                  style={{ borderColor: style.border, color: style.text }}
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  {t('uploadSchedule')}
+                </Button>
+                <Button
+                  onClick={() => setShowAddModal(true)}
+                  style={{ backgroundColor: accent, color: getContrastColor(accent) }}
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  {t('addClass')}
+                </Button>
+              </div>
             </CardContent>
           </Card>
         ) : (
@@ -158,17 +310,17 @@ export default function StudentSchedule() {
                   key={day} 
                   className="border shadow-xl" 
                   style={{ 
-                    backgroundColor: isToday ? style.card : style.card, 
+                    backgroundColor: style.card, 
                     borderColor: isToday ? accent : style.border,
                     borderWidth: isToday ? '2px' : '1px'
                   }}
                 >
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base flex items-center justify-between" style={{ color: style.text }}>
-                      {day}
+                      {t(day.toLowerCase())}
                       {isToday && (
                         <Badge style={{ backgroundColor: accent, color: getContrastColor(accent) }}>
-                          Today
+                          {t('today')}
                         </Badge>
                       )}
                     </CardTitle>
@@ -176,7 +328,7 @@ export default function StudentSchedule() {
                   <CardContent className="space-y-3">
                     {scheduleByDay[day].length === 0 ? (
                       <p className="text-sm text-center py-4" style={{ color: style.textSecondary }}>
-                        No classes
+                        {t('noClasses')}
                       </p>
                     ) : (
                       scheduleByDay[day].map((cls) => {
@@ -184,12 +336,20 @@ export default function StudentSchedule() {
                         return (
                           <div 
                             key={cls.id} 
-                            className="p-3 rounded-lg border transition-all hover:shadow-md" 
+                            className="p-3 rounded-lg border transition-all hover:shadow-md relative group" 
                             style={{ 
                               borderColor: style.border, 
                               backgroundColor: theme === 'light' ? '#f9fafb' : style.bg 
                             }}
                           >
+                            {showManageMode && (
+                              <button
+                                onClick={() => deleteClassMutation.mutate(cls.id)}
+                                className="absolute -top-2 -right-2 p-1 rounded-full bg-red-500 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            )}
                             <div className="space-y-2">
                               <p className="font-semibold text-sm" style={{ color: style.text }}>
                                 {cls.subject}
@@ -200,17 +360,19 @@ export default function StudentSchedule() {
                                 <span>{cls.start_time} - {cls.end_time}</span>
                               </div>
                               
-                              <div className="flex items-center gap-1 text-xs" style={{ color: style.textSecondary }}>
-                                <MapPin className="w-3 h-3" />
-                                <span>Room {cls.room}</span>
-                              </div>
+                              {cls.room && (
+                                <div className="flex items-center gap-1 text-xs" style={{ color: style.textSecondary }}>
+                                  <MapPin className="w-3 h-3" />
+                                  <span>{t('room')} {cls.room}</span>
+                                </div>
+                              )}
 
                               {assignments.length > 0 && (
                                 <div className="mt-3 pt-2 space-y-1" style={{ borderTop: `1px solid ${style.border}` }}>
                                   <div className="flex items-center gap-1 mb-1">
                                     <BookOpen className="w-3 h-3" style={{ color: accent }} />
                                     <span className="text-xs font-medium" style={{ color: style.text }}>
-                                      Due Soon:
+                                      {t('dueSoon')}:
                                     </span>
                                   </div>
                                   {assignments.map((hw) => {
@@ -249,6 +411,110 @@ export default function StudentSchedule() {
           </div>
         )}
       </div>
+
+      {/* Add Class Modal */}
+      <Dialog open={showAddModal} onOpenChange={setShowAddModal}>
+        <DialogContent style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <DialogHeader>
+            <DialogTitle style={{ color: style.text }}>{t('addClass')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label style={{ color: style.text }}>{t('subject')}</Label>
+              <Input
+                value={newClass.subject}
+                onChange={(e) => setNewClass({ ...newClass, subject: e.target.value })}
+                placeholder={t('subject')}
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label style={{ color: style.text }}>{t('dayOfWeek')}</Label>
+              <Select value={newClass.day_of_week} onValueChange={(v) => setNewClass({ ...newClass, day_of_week: v })}>
+                <SelectTrigger style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent style={{ backgroundColor: style.card, borderColor: style.border, color: style.text }}>
+                  <SelectItem value="Monday">{t('monday')}</SelectItem>
+                  <SelectItem value="Tuesday">{t('tuesday')}</SelectItem>
+                  <SelectItem value="Wednesday">{t('wednesday')}</SelectItem>
+                  <SelectItem value="Thursday">{t('thursday')}</SelectItem>
+                  <SelectItem value="Friday">{t('friday')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label style={{ color: style.text }}>{t('startTime')}</Label>
+                <Input
+                  type="time"
+                  value={newClass.start_time}
+                  onChange={(e) => setNewClass({ ...newClass, start_time: e.target.value })}
+                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label style={{ color: style.text }}>{t('endTime')}</Label>
+                <Input
+                  type="time"
+                  value={newClass.end_time}
+                  onChange={(e) => setNewClass({ ...newClass, end_time: e.target.value })}
+                  style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label style={{ color: style.text }}>{t('room')}</Label>
+              <Input
+                value={newClass.room}
+                onChange={(e) => setNewClass({ ...newClass, room: e.target.value })}
+                placeholder={t('room')}
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowAddModal(false)}>{t('cancel')}</Button>
+            <Button 
+              onClick={handleAddClass}
+              disabled={createClassMutation.isPending}
+              style={{ backgroundColor: accent, color: getContrastColor(accent) }}
+            >
+              {createClassMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+              {t('add')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Upload Schedule Modal */}
+      <Dialog open={showUploadModal} onOpenChange={setShowUploadModal}>
+        <DialogContent style={{ backgroundColor: style.card, borderColor: style.border }}>
+          <DialogHeader>
+            <DialogTitle style={{ color: style.text }}>{t('uploadSchedule')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p style={{ color: style.textSecondary }}>{t('uploadScheduleImage')}</p>
+            <div className="border-2 border-dashed rounded-lg p-8 text-center" style={{ borderColor: style.border }}>
+              <Upload className="w-12 h-12 mx-auto mb-4" style={{ color: style.textSecondary }} />
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={handleUploadSchedule}
+                disabled={uploading}
+                className="max-w-xs mx-auto"
+                style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+              />
+              {uploading && (
+                <div className="mt-4 flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin" style={{ color: accent }} />
+                  <span style={{ color: style.textSecondary }}>{t('analyzing')}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
