@@ -12,6 +12,7 @@ import { Clock, BookOpen, MapPin, Calendar as CalendarIcon, Loader2, Plus, Uploa
 import { format, differenceInDays } from "date-fns";
 import { toast } from "sonner";
 import { getTranslation } from "@/components/utils/translations";
+import { getTheme } from "@/components/utils/theme";
 
 export default function StudentSchedule() {
   const [showAddModal, setShowAddModal] = useState(false);
@@ -81,12 +82,15 @@ export default function StudentSchedule() {
   const lang = user?.language || 'en';
   const t = (key) => getTranslation(lang, key);
 
-  const themeStyles = {
-    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
-    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
-    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  const themeTokens = getTheme(theme);
+  const style = {
+    bg: themeTokens.bgPrimary,
+    card: themeTokens.bgCard,
+    border: themeTokens.borderPrimary,
+    text: themeTokens.textPrimary,
+    textSecondary: themeTokens.textSecondary,
+    cardHover: themeTokens.bgCardHover
   };
-  const style = themeStyles[theme];
   const accent = user?.accent_color || '#ef4444';
 
   const getContrastColor = (hexColor) => {
@@ -213,8 +217,8 @@ export default function StudentSchedule() {
   };
 
   const getUrgencyColor = (urgency) => {
-    if (urgency === 'urgent') return '#dc2626';
-    if (urgency === 'soon') return '#f97316';
+    if (urgency === 'urgent') return themeTokens.dangerText;
+    if (urgency === 'soon') return themeTokens.warningText;
     return style.textSecondary;
   };
 
