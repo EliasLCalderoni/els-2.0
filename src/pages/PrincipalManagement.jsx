@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Shield, Mail, Loader2, UserPlus, Clock, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { getTranslation } from "@/components/utils/translations";
 
 export default function PrincipalManagement() {
   const [teacherEmail, setTeacherEmail] = useState("");
@@ -47,6 +47,8 @@ export default function PrincipalManagement() {
   };
   const style = themeStyles[theme];
   const accent = currentUser?.accent_color || '#ef4444';
+  const lang = currentUser?.language || 'en';
+  const t = (key) => getTranslation(lang, key);
 
   const getContrastColor = (hexColor) => {
     if (!hexColor) return '#ffffff';
@@ -73,9 +75,9 @@ export default function PrincipalManagement() {
         <Card className="border shadow-xl max-w-md w-full" style={{ backgroundColor: style.card, borderColor: style.border }}>
           <CardContent className="p-12 text-center">
             <Shield className="w-16 h-16 mx-auto mb-4 text-red-500" />
-            <h2 className="text-2xl font-bold mb-2" style={{ color: style.text }}>Access Denied</h2>
+            <h2 className="text-2xl font-bold mb-2" style={{ color: style.text }}>{t('accessDenied')}</h2>
             <p style={{ color: style.textSecondary }}>
-              This page is restricted to school principals and owners only.
+              {t('permissionDenied')}
             </p>
           </CardContent>
         </Card>
@@ -87,7 +89,7 @@ export default function PrincipalManagement() {
     e.preventDefault();
     
     if (!teacherEmail || !teacherName) {
-      toast.error("Please fill in all fields");
+      toast.error(t('fillAllFields'));
       return;
     }
 
@@ -136,11 +138,11 @@ ${currentUser.school_name || 'ELS'} Team
         `.trim()
       });
 
-      toast.success(`Invitation sent to ${teacherEmail}`);
+      toast.success(t('invitationSent'));
       setTeacherEmail("");
       setTeacherName("");
     } catch (error) {
-      toast.error("Failed to send invitation");
+      toast.error(t('operationFailed'));
       console.error(error);
     } finally {
       setIsSending(false);
@@ -172,10 +174,10 @@ ${currentUser.school_name || 'ELS'} Team
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <Shield className="w-8 h-8" style={{ color: accent }} />
-            <h1 className="text-3xl font-bold" style={{ color: style.text }}>Teacher Management</h1>
+            <h1 className="text-3xl font-bold" style={{ color: style.text }}>{t('manageTeachers')}</h1>
           </div>
           <p style={{ color: style.textSecondary }}>
-            Invite teachers to join {currentUser.school_name || 'your school'}
+            {t('inviteTeacher')} - {currentUser.school_name || t('schoolName')}
           </p>
         </div>
 
@@ -185,14 +187,14 @@ ${currentUser.school_name || 'ELS'} Team
             <CardHeader>
               <CardTitle className="flex items-center gap-2" style={{ color: style.text }}>
                 <Mail className="w-5 h-5" />
-                Send Teacher Invitation
+                {t('sendInvitation')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSendInvite} className="space-y-6">
                 <div className="space-y-3">
                   <Label htmlFor="teacher-name" style={{ color: style.text }}>
-                    Teacher's Full Name
+                    {t('teacherName')}
                   </Label>
                   <Input
                     id="teacher-name"
@@ -207,7 +209,7 @@ ${currentUser.school_name || 'ELS'} Team
 
                 <div className="space-y-3">
                   <Label htmlFor="teacher-email" style={{ color: style.text }}>
-                    Teacher's Email Address
+                    {t('teacherEmail')}
                   </Label>
                   <Input
                     id="teacher-email"
@@ -222,7 +224,7 @@ ${currentUser.school_name || 'ELS'} Team
 
                 <div className="p-4 rounded-lg bg-blue-50 border border-blue-200">
                   <p className="text-sm text-blue-900">
-                    An invitation email will be sent with a secure link valid for 7 days.
+                    {t('info')}
                   </p>
                 </div>
 
@@ -235,12 +237,12 @@ ${currentUser.school_name || 'ELS'} Team
                   {isSending ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Sending Invitation...
+                      {t('loading')}
                     </>
                   ) : (
                     <>
                       <UserPlus className="w-4 h-4 mr-2" />
-                      Send Invitation
+                      {t('sendInvitation')}
                     </>
                   )}
                 </Button>
@@ -251,16 +253,16 @@ ${currentUser.school_name || 'ELS'} Team
           {/* Invitations List */}
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardHeader>
-              <CardTitle style={{ color: style.text }}>Sent Invitations</CardTitle>
+              <CardTitle style={{ color: style.text }}>{t('pendingInvitations')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3 max-h-[500px] overflow-y-auto">
                 {myInvites.length === 0 ? (
                   <div className="py-12 text-center">
                     <Mail className="w-16 h-16 mx-auto mb-4" style={{ color: style.textSecondary }} />
-                    <p style={{ color: style.text }}>No invitations sent yet</p>
+                    <p style={{ color: style.text }}>{t('emptyState')}</p>
                     <p className="text-sm mt-2" style={{ color: style.textSecondary }}>
-                      Start by inviting your first teacher
+                      {t('inviteTeacher')}
                     </p>
                   </div>
                 ) : (
