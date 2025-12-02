@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus } from "lucide-react";
 import { getTranslation } from "@/components/utils/translations";
+import { getTheme, getContrastText, generateCSSVariables } from "@/components/utils/theme";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
@@ -87,50 +88,38 @@ export default function Layout({ children, currentPageName }) {
     navigationItems = teacherNavigation;
   }
 
-  const themeStyles = {
-    dark: {
-      bg: '#0a0a0a',
-      sidebar: '#1a1a1a',
-      card: '#1a1a1a',
-      border: '#3f3f46',
-      text: '#ffffff',
-      textSecondary: '#a1a1aa'
-    },
-    medium: {
-      bg: '#27272a',
-      sidebar: '#3f3f46',
-      card: '#3f3f46',
-      border: '#71717a',
-      text: '#fafafa',
-      textSecondary: '#d4d4d8'
-    },
-    light: {
-      bg: '#f9fafb',
-      sidebar: '#ffffff',
-      card: '#ffffff',
-      border: '#d1d5db',
-      text: '#111827',
-      textSecondary: '#6b7280'
-    }
+  // Use global theme system
+  const themeTokens = getTheme(theme);
+  const style = {
+    bg: themeTokens.bgPrimary,
+    sidebar: themeTokens.bgCard,
+    card: themeTokens.bgCard,
+    border: themeTokens.borderPrimary,
+    text: themeTokens.textPrimary,
+    textSecondary: themeTokens.textSecondary
   };
-
-  const style = themeStyles[theme];
   const accent = user?.accent_color || '#ef4444';
+  const cssVariables = generateCSSVariables(theme);
 
   return (
     <SidebarProvider>
       <style>{`
         :root {
+          ${cssVariables}
           --theme-bg: ${style.bg};
           --theme-sidebar: ${style.sidebar};
           --theme-card: ${style.card};
           --theme-border: ${style.border};
           --theme-text: ${style.text};
           --theme-text-secondary: ${style.textSecondary};
-          --theme-accent: ${style.accent};
-          --theme-accent-hover: ${style.accentHover};
+          --theme-accent: ${accent};
         }
-        
+
+        /* Global theme overrides */
+        [data-theme="${theme}"] {
+          color: ${style.text};
+        }
+
         /* Override Tailwind border classes with theme colors */
         [data-theme="${theme}"] .border-b {
           border-bottom-color: ${style.border} !important;
@@ -140,6 +129,45 @@ export default function Layout({ children, currentPageName }) {
         }
         [data-theme="${theme}"] .border-r {
           border-right-color: ${style.border} !important;
+        }
+
+        /* Select dropdown styling */
+        [data-theme="${theme}"] [role="listbox"],
+        [data-theme="${theme}"] [data-radix-popper-content-wrapper] > div {
+          background-color: ${style.card} !important;
+          border-color: ${style.border} !important;
+          color: ${style.text} !important;
+        }
+
+        [data-theme="${theme}"] [role="option"] {
+          color: ${style.text} !important;
+        }
+
+        [data-theme="${theme}"] [role="option"]:hover,
+        [data-theme="${theme}"] [role="option"][data-highlighted] {
+          background-color: ${themeTokens.bgCardHover} !important;
+          color: ${style.text} !important;
+        }
+
+        /* Dialog/Modal styling */
+        [data-theme="${theme}"] [role="dialog"] {
+          background-color: ${style.card} !important;
+          border-color: ${style.border} !important;
+          color: ${style.text} !important;
+        }
+
+        /* Input styling */
+        [data-theme="${theme}"] input,
+        [data-theme="${theme}"] textarea,
+        [data-theme="${theme}"] select {
+          background-color: ${themeTokens.bgInput} !important;
+          border-color: ${style.border} !important;
+          color: ${style.text} !important;
+        }
+
+        [data-theme="${theme}"] input::placeholder,
+        [data-theme="${theme}"] textarea::placeholder {
+          color: ${style.textSecondary} !important;
         }
       `}</style>
       <div className="min-h-screen flex w-full" style={{ backgroundColor: style.bg }} data-theme={theme}>
