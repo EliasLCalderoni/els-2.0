@@ -7,18 +7,22 @@ import { Textarea } from "@/components/ui/textarea";
 import { User, Send } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { getTheme } from "@/components/utils/theme";
 
 export default function MessageThread({ conversation, currentUser, theme = 'dark' }) {
   const [newMessage, setNewMessage] = useState("");
   const messagesEndRef = useRef(null);
   const queryClient = useQueryClient();
 
-  const themeStyles = {
-    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
-    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
-    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  const themeTokens = getTheme(theme);
+  const style = {
+    bg: themeTokens.bgPrimary,
+    card: themeTokens.bgCard,
+    border: themeTokens.borderPrimary,
+    text: themeTokens.textPrimary,
+    textSecondary: themeTokens.textSecondary,
+    cardHover: themeTokens.bgCardHover
   };
-  const style = themeStyles[theme];
 
   // Mark unread messages as read when conversation is opened
   useEffect(() => {
@@ -109,18 +113,23 @@ export default function MessageThread({ conversation, currentUser, theme = 'dark
                 className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[70%] rounded-lg p-4 ${
-                    isCurrentUser
-                      ? 'bg-indigo-600'
-                      : theme === 'light'
-                        ? 'bg-gray-200 border border-gray-300'
-                        : 'bg-zinc-800 border border-zinc-700'
-                  }`}
+                  className="max-w-[70%] rounded-lg p-4"
+                  style={{
+                    backgroundColor: isCurrentUser ? themeTokens.info : themeTokens.bgTertiary,
+                    borderColor: isCurrentUser ? 'transparent' : themeTokens.borderSecondary,
+                    borderWidth: isCurrentUser ? 0 : 1
+                  }}
                 >
-                  <p className={`text-sm mb-2 whitespace-pre-wrap ${isCurrentUser ? 'text-white' : ''}`} style={{ color: isCurrentUser ? '#ffffff' : style.text }}>
+                  <p 
+                    className="text-sm mb-2 whitespace-pre-wrap" 
+                    style={{ color: isCurrentUser ? '#ffffff' : style.text }}
+                  >
                     {msg.content}
                   </p>
-                  <p className={`text-xs ${isCurrentUser ? 'text-indigo-100' : ''}`} style={{ color: isCurrentUser ? '#c7d2fe' : style.textSecondary }}>
+                  <p 
+                    className="text-xs" 
+                    style={{ color: isCurrentUser ? '#bfdbfe' : style.textSecondary }}
+                  >
                     {format(new Date(msg.created_date), 'MMM d, h:mm a')}
                   </p>
                 </div>
@@ -144,7 +153,8 @@ export default function MessageThread({ conversation, currentUser, theme = 'dark
           <Button
             onClick={handleSendMessage}
             disabled={sendMessageMutation.isPending || !newMessage.trim()}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white self-end"
+            className="self-end"
+            style={{ backgroundColor: themeTokens.info, color: '#ffffff' }}
           >
             <Send className="w-5 h-5" />
           </Button>

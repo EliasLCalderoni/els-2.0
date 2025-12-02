@@ -4,22 +4,35 @@ import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { Pencil } from "lucide-react";
 import CustomizeModal from "./CustomizeModal";
+import { getTheme } from "@/components/utils/theme";
+import { getTranslation } from "@/components/utils/translations";
 
 export default function WelcomeCard({ user }) {
   const [showCustomize, setShowCustomize] = useState(false);
 
+  const theme = user?.theme || 'dark';
+  const lang = user?.language || 'en';
+  const t = (key) => getTranslation(lang, key);
+  const themeTokens = getTheme(theme);
+
   const greeting = () => {
     const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 18) return "Good afternoon";
-    return "Good evening";
+    if (hour < 12) return t('goodMorning');
+    if (hour < 18) return t('goodAfternoon');
+    return t('goodEvening');
   };
 
   const hasBanner = user?.banner_image;
 
   return (
     <>
-      <Card className="border border-zinc-800 bg-[#1a1a1a] shadow-xl overflow-hidden relative">
+      <Card 
+        className="border shadow-xl overflow-hidden relative"
+        style={{ 
+          backgroundColor: themeTokens.bgCard, 
+          borderColor: themeTokens.borderPrimary 
+        }}
+      >
         {hasBanner && (
           <>
             <div className="absolute inset-0 overflow-hidden">
@@ -38,24 +51,33 @@ export default function WelcomeCard({ user }) {
             variant="ghost"
             size="icon"
             onClick={() => setShowCustomize(true)}
-            className={`absolute top-4 right-4 backdrop-blur-sm ${
-              hasBanner 
-                ? 'bg-black/40 hover:bg-black/60 text-white' 
-                : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-300'
-            }`}
+            className="absolute top-4 right-4 backdrop-blur-sm"
+            style={{
+              backgroundColor: hasBanner ? 'rgba(0,0,0,0.4)' : themeTokens.bgTertiary,
+              color: hasBanner ? '#ffffff' : themeTokens.textSecondary
+            }}
           >
             <Pencil className="w-4 h-4" />
           </Button>
 
           <div className="space-y-2">
-            <p className="text-sm font-medium uppercase tracking-wide text-zinc-400 drop-shadow-lg">
+            <p 
+              className="text-sm font-medium uppercase tracking-wide drop-shadow-lg"
+              style={{ color: hasBanner ? '#a1a1aa' : themeTokens.textSecondary }}
+            >
               {format(new Date(), 'EEEE, MMMM d, yyyy')}
             </p>
-            <h1 className="text-3xl md:text-4xl font-semibold text-white drop-shadow-lg">
-              {greeting()}, {user?.full_name?.split(' ')[0] || 'Student'}
+            <h1 
+              className="text-3xl md:text-4xl font-semibold drop-shadow-lg"
+              style={{ color: hasBanner ? '#ffffff' : themeTokens.textPrimary }}
+            >
+              {greeting()}, {user?.full_name?.split(' ')[0] || t('student')}
             </h1>
-            <p className="text-lg text-zinc-300 drop-shadow-lg">
-              Here's your academic overview for today
+            <p 
+              className="text-lg drop-shadow-lg"
+              style={{ color: hasBanner ? '#d4d4d8' : themeTokens.textSecondary }}
+            >
+              {t('trackYourAssignments')}
             </p>
           </div>
         </div>
