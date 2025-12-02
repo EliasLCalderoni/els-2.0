@@ -10,19 +10,16 @@ import { Switch } from "@/components/ui/switch";
 import { School, Award, Users, ChevronDown, Loader2, Save, AlertTriangle, Upload, X, Palette, RotateCcw, GraduationCap, Languages } from "lucide-react";
 import { toast } from "sonner";
 import { getTranslation } from "@/components/utils/translations";
+import { getTheme, getContrastText } from "@/components/utils/theme";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
   if (!hexColor) return '#ffffff';
-  // Remove # if present
   const hex = hexColor.replace('#', '');
-  // Convert to RGB
   const r = parseInt(hex.substr(0, 2), 16);
   const g = parseInt(hex.substr(2, 2), 16);
   const b = parseInt(hex.substr(4, 2), 16);
-  // Calculate luminance
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  // Return black for light backgrounds, white for dark backgrounds
   return luminance > 0.5 ? '#000000' : '#ffffff';
 };
 
@@ -220,14 +217,17 @@ export default function Settings() {
   const theme = user?.theme || 'dark';
   const lang = user?.language || 'en';
   const t = (key) => getTranslation(lang, key);
-  
-  const themeStyles = {
-    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
-    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
-    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+
+  const themeTokens = getTheme(theme);
+  const style = {
+    bg: themeTokens.bgPrimary,
+    card: themeTokens.bgCard,
+    border: themeTokens.borderPrimary,
+    text: themeTokens.textPrimary,
+    textSecondary: themeTokens.textSecondary,
+    cardHover: themeTokens.bgCardHover,
+    input: themeTokens.bgInput
   };
-  
-  const style = themeStyles[theme];
   const accent = user?.accent_color || '#ef4444';
 
   if (isLoading) {

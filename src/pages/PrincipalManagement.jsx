@@ -10,6 +10,7 @@ import { Shield, Mail, Loader2, UserPlus, Clock, CheckCircle2, XCircle } from "l
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { getTranslation } from "@/components/utils/translations";
+import { getTheme } from "@/components/utils/theme";
 
 export default function PrincipalManagement() {
   const [teacherEmail, setTeacherEmail] = useState("");
@@ -40,12 +41,15 @@ export default function PrincipalManagement() {
   });
 
   const theme = currentUser?.theme || 'dark';
-  const themeStyles = {
-    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
-    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
-    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  const themeTokens = getTheme(theme);
+  const style = {
+    bg: themeTokens.bgPrimary,
+    card: themeTokens.bgCard,
+    border: themeTokens.borderPrimary,
+    text: themeTokens.textPrimary,
+    textSecondary: themeTokens.textSecondary,
+    cardHover: themeTokens.bgCardHover
   };
-  const style = themeStyles[theme];
   const accent = currentUser?.accent_color || '#ef4444';
   const lang = currentUser?.language || 'en';
   const t = (key) => getTranslation(lang, key);

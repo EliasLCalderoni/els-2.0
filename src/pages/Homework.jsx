@@ -10,6 +10,7 @@ import { ChevronDown, ChevronUp, Calendar, CheckCircle2, TrendingUp } from "luci
 import { format, differenceInDays, subWeeks, subMonths } from "date-fns";
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts";
 import { getTranslation } from "@/components/utils/translations";
+import { getTheme, getPriorityStyles, getStatusStyles, getStreakStyles } from "@/components/utils/theme";
 
 export default function Homework() {
   const [activeTab, setActiveTab] = useState("homework");
@@ -56,12 +57,15 @@ export default function Homework() {
   const lang = user?.language || 'en';
   const t = (key) => getTranslation(lang, key);
   
-  const themeStyles = {
-    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
-    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
-    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  const themeTokens = getTheme(theme);
+  const style = {
+    bg: themeTokens.bgPrimary,
+    card: themeTokens.bgCard,
+    border: themeTokens.borderPrimary,
+    text: themeTokens.textPrimary,
+    textSecondary: themeTokens.textSecondary,
+    cardHover: themeTokens.bgCardHover
   };
-  const style = themeStyles[theme];
   const accent = user?.accent_color || '#ef4444';
 
   const getContrastColor = (hexColor) => {
@@ -193,12 +197,7 @@ export default function Homework() {
   };
 
   const getFlameColor = (streak) => {
-    if (streak === 0) return '#64748b';
-    if (streak < 3) return '#f97316';
-    if (streak < 5) return '#ef4444';
-    if (streak < 10) return '#dc2626';
-    if (streak < 20) return '#b91c1c';
-    return '#991b1b';
+    return getStreakStyles(streak, theme).text;
   };
 
   const pendingAssignments = homework.filter(h => h.status === 'pending');
@@ -280,7 +279,12 @@ export default function Homework() {
         {hw.priority === 'high' && (
           <Badge 
             className="text-xs mt-1" 
-            style={{ backgroundColor: '#dc2626', color: '#ffffff' }}
+            style={{ 
+              backgroundColor: getPriorityStyles('high', theme).bg, 
+              color: getPriorityStyles('high', theme).text,
+              borderColor: getPriorityStyles('high', theme).border,
+              borderWidth: '1px'
+            }}
           >
             {t('highPriority')}
           </Badge>
@@ -605,8 +609,8 @@ export default function Homework() {
                     </div>
 
                     <div className="grid grid-cols-3 gap-4 mt-8">
-                      <div className="text-center p-4 rounded-lg" style={{ backgroundColor: theme === 'light' ? '#f0fdf4' : '#064e3b20' }}>
-                        <div className="text-3xl font-bold text-green-500 mb-1">
+                      <div className="text-center p-4 rounded-lg" style={{ backgroundColor: getStatusStyles('completed', theme).bg }}>
+                        <div className="text-3xl font-bold mb-1" style={{ color: getStatusStyles('completed', theme).text }}>
                           {performance.completedOnTimePercent}%
                         </div>
                         <p className="text-sm" style={{ color: style.textSecondary }}>
@@ -617,8 +621,8 @@ export default function Homework() {
                         </p>
                       </div>
 
-                      <div className="text-center p-4 rounded-lg" style={{ backgroundColor: theme === 'light' ? '#fff7ed' : '#7c2d1220' }}>
-                        <div className="text-3xl font-bold text-orange-500 mb-1">
+                      <div className="text-center p-4 rounded-lg" style={{ backgroundColor: themeTokens.warningBg }}>
+                        <div className="text-3xl font-bold mb-1" style={{ color: themeTokens.warningText }}>
                           {performance.completedLatePercent}%
                         </div>
                         <p className="text-sm" style={{ color: style.textSecondary }}>
@@ -629,8 +633,8 @@ export default function Homework() {
                         </p>
                       </div>
 
-                      <div className="text-center p-4 rounded-lg" style={{ backgroundColor: theme === 'light' ? '#fef2f2' : '#7f1d1d20' }}>
-                        <div className="text-3xl font-bold text-red-500 mb-1">
+                      <div className="text-center p-4 rounded-lg" style={{ backgroundColor: themeTokens.dangerBg }}>
+                        <div className="text-3xl font-bold mb-1" style={{ color: themeTokens.dangerText }}>
                           {performance.notCompletedPercent}%
                         </div>
                         <p className="text-sm" style={{ color: style.textSecondary }}>
