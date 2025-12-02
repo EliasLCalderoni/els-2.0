@@ -8,6 +8,7 @@ import { Loader2, MessageSquare, Plus } from "lucide-react";
 import ConversationList from "../components/messaging/ConversationList";
 import MessageThread from "../components/messaging/MessageThread";
 import NewMessageModal from "../components/messaging/NewMessageModal";
+import { getTranslation } from "@/components/utils/translations";
 
 export default function Messages() {
   const [selectedConversation, setSelectedConversation] = useState(null);
@@ -39,6 +40,8 @@ export default function Messages() {
   };
   const style = themeStyles[theme];
   const accent = user?.accent_color || '#ef4444';
+  const lang = user?.language || 'en';
+  const t = (key) => getTranslation(lang, key);
 
   const getContrastColor = (hexColor) => {
     if (!hexColor) return '#ffffff';
@@ -123,9 +126,9 @@ export default function Messages() {
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>Messages</h1>
+            <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>{t('messages')}</h1>
             <p style={{ color: style.textSecondary }}>
-              {totalUnread > 0 ? `${totalUnread} unread message${totalUnread !== 1 ? 's' : ''}` : 'All caught up!'}
+              {totalUnread > 0 ? `${totalUnread} ${t('unreadMessages')}` : t('allCaughtUp')}
             </p>
           </div>
           <Button
@@ -133,7 +136,7 @@ export default function Messages() {
             style={{ backgroundColor: accent, color: getContrastColor(accent) }}
           >
             <Plus className="w-5 h-5 mr-2" />
-            New Message
+            {t('newMessage')}
           </Button>
         </div>
 
@@ -141,9 +144,9 @@ export default function Messages() {
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-12 text-center">
               <MessageSquare className="w-16 h-16 mx-auto mb-4" style={{ color: style.textSecondary }} />
-              <p className="text-lg mb-2" style={{ color: style.text }}>No messages yet</p>
+              <p className="text-lg mb-2" style={{ color: style.text }}>{t('noMessages')}</p>
               <p style={{ color: style.textSecondary }}>
-                Start a conversation by sending a message
+                {t('startConversation')}
               </p>
             </CardContent>
           </Card>
@@ -173,8 +176,8 @@ export default function Messages() {
                   <CardContent className="p-12 text-center flex items-center justify-center h-full">
                     <div>
                       <MessageSquare className="w-16 h-16 mx-auto mb-4" style={{ color: style.textSecondary }} />
-                      <p className="text-lg" style={{ color: style.text }}>Select a conversation</p>
-                      <p style={{ color: style.textSecondary }}>Choose a conversation from the list to view messages</p>
+                      <p className="text-lg" style={{ color: style.text }}>{t('selectConversation')}</p>
+                      <p style={{ color: style.textSecondary }}>{t('chooseConversation')}</p>
                     </div>
                   </CardContent>
                 </Card>

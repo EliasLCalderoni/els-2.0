@@ -213,9 +213,9 @@ export default function Homework() {
   const streak = calculateStreak();
 
   const pieData = [
-    { name: 'Completed On Time', value: performance.completedOnTime, color: '#22c55e' },
-    { name: 'Completed Late', value: performance.completedLate, color: '#f97316' },
-    { name: 'Not Completed', value: performance.notCompleted, color: '#dc2626' }
+    { name: t('completedOnTime'), value: performance.completedOnTime, color: '#22c55e' },
+    { name: t('completedLate'), value: performance.completedLate, color: '#f97316' },
+    { name: t('notCompleted'), value: performance.notCompleted, color: '#dc2626' }
   ].filter(item => item.value > 0);
 
   const uniqueClasses = [...new Set(homework.map(hw => hw.class_name))];
@@ -282,13 +282,13 @@ export default function Homework() {
             className="text-xs mt-1" 
             style={{ backgroundColor: '#dc2626', color: '#ffffff' }}
           >
-            High Priority
+            {t('highPriority')}
           </Badge>
         )}
         {hw.status === 'completed' && (
           <div className="flex items-center gap-1 mt-2 text-xs text-green-500">
             <CheckCircle2 className="w-3 h-3" />
-            Completed
+            {t('completed')}
           </div>
         )}
       </div>
@@ -547,10 +547,10 @@ export default function Homework() {
                     {streak}
                   </div>
                   <p className="text-lg font-semibold" style={{ color: style.text }}>
-                    Assignment Streak
+                    {t('assignmentStreak')}
                   </p>
                   <p className="text-sm mt-1" style={{ color: style.textSecondary }}>
-                    Consecutive assignments completed on time
+                    {t('consecutiveAssignments')}
                   </p>
                 </div>
               </CardContent>
@@ -562,13 +562,13 @@ export default function Homework() {
                 <h2 className="text-xl font-bold mb-6" style={{ color: style.text }}>
                   {t('completionAnalysis')}
                 </h2>
-                
+
                 {performance.total === 0 ? (
                   <div className="py-12 text-center">
                     <TrendingUp className="w-16 h-16 mx-auto mb-4" style={{ color: style.textSecondary }} />
-                    <p className="text-lg" style={{ color: style.text }}>No data available</p>
+                    <p className="text-lg" style={{ color: style.text }}>{t('noDataAvailable')}</p>
                     <p className="text-sm mt-2" style={{ color: style.textSecondary }}>
-                      Complete some assignments to see your performance
+                      {t('completeSomeAssignments')}
                     </p>
                   </div>
                 ) : (
@@ -610,34 +610,34 @@ export default function Homework() {
                           {performance.completedOnTimePercent}%
                         </div>
                         <p className="text-sm" style={{ color: style.textSecondary }}>
-                          On Time
+                          {t('onTime')}
                         </p>
                         <p className="text-xs mt-1" style={{ color: style.textSecondary }}>
-                          {performance.completedOnTime} assignments
+                          {performance.completedOnTime} {t('assignments_lower')}
                         </p>
                       </div>
-                      
+
                       <div className="text-center p-4 rounded-lg" style={{ backgroundColor: theme === 'light' ? '#fff7ed' : '#7c2d1220' }}>
                         <div className="text-3xl font-bold text-orange-500 mb-1">
                           {performance.completedLatePercent}%
                         </div>
                         <p className="text-sm" style={{ color: style.textSecondary }}>
-                          Late
+                          {t('late')}
                         </p>
                         <p className="text-xs mt-1" style={{ color: style.textSecondary }}>
-                          {performance.completedLate} assignments
+                          {performance.completedLate} {t('assignments_lower')}
                         </p>
                       </div>
-                      
+
                       <div className="text-center p-4 rounded-lg" style={{ backgroundColor: theme === 'light' ? '#fef2f2' : '#7f1d1d20' }}>
                         <div className="text-3xl font-bold text-red-500 mb-1">
                           {performance.notCompletedPercent}%
                         </div>
                         <p className="text-sm" style={{ color: style.textSecondary }}>
-                          Not Completed
+                          {t('notCompleted')}
                         </p>
                         <p className="text-xs mt-1" style={{ color: style.textSecondary }}>
-                          {performance.notCompleted} assignments
+                          {performance.notCompleted} {t('assignments_lower')}
                         </p>
                       </div>
                     </div>

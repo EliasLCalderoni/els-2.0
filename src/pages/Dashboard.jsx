@@ -227,7 +227,7 @@ export default function Dashboard() {
                               className="text-xs mt-1" 
                               style={{ backgroundColor: '#dc2626', color: '#ffffff' }}
                             >
-                              High Priority
+                              {t('highPriority')}
                             </Badge>
                           )}
                         </div>
@@ -339,7 +339,7 @@ export default function Dashboard() {
                               className="text-xs mt-1" 
                               style={{ backgroundColor: '#dc2626', color: '#ffffff' }}
                             >
-                              High Priority
+                              {t('highPriority')}
                             </Badge>
                           )}
                         </div>
