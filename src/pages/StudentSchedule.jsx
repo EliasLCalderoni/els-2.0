@@ -35,13 +35,11 @@ export default function StudentSchedule() {
     queryFn: () => base44.auth.me(),
   });
 
-  const { data: schedule = [] } = useQuery({
-    queryKey: ['schedule'],
+  const { data: studentSchedule = [] } = useQuery({
+    queryKey: ['studentSchedule', user?.email],
     queryFn: async () => {
-      const allSchedule = await base44.entities.Schedule.list();
-      return allSchedule.filter(s => 
-        !user?.school_id || s.school_id === user.school_id
-      );
+      const allSchedule = await base44.entities.StudentSchedule.filter({ student_email: user.email });
+      return allSchedule;
     },
     initialData: [],
     enabled: !!user,
@@ -60,9 +58,9 @@ export default function StudentSchedule() {
   });
 
   const createClassMutation = useMutation({
-    mutationFn: (data) => base44.entities.Schedule.create(data),
+    mutationFn: (data) => base44.entities.StudentSchedule.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['schedule'] });
+      queryClient.invalidateQueries({ queryKey: ['studentSchedule', user?.email] });
       toast.success(t('classAdded'));
       setShowAddModal(false);
       setNewClass({ subject: "", day_of_week: "Monday", start_time: "08:00", end_time: "09:00", room: "" });
@@ -70,9 +68,9 @@ export default function StudentSchedule() {
   });
 
   const deleteClassMutation = useMutation({
-    mutationFn: (id) => base44.entities.Schedule.delete(id),
+    mutationFn: (id) => base44.entities.StudentSchedule.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['schedule'] });
+      queryClient.invalidateQueries({ queryKey: ['studentSchedule', user?.email] });
       toast.success(t('classDeleted'));
     },
   });
@@ -137,15 +135,13 @@ export default function StudentSchedule() {
 
       if (result.classes && result.classes.length > 0) {
         for (const cls of result.classes) {
-          await base44.entities.Schedule.create({
+          await base44.entities.StudentSchedule.create({
             ...cls,
-            teacher_email: user?.email,
-            grade: user?.grade,
-            class_section: user?.class_section,
+            student_email: user?.email,
             school_id: user?.school_id
           });
         }
-        queryClient.invalidateQueries({ queryKey: ['schedule'] });
+        queryClient.invalidateQueries({ queryKey: ['studentSchedule', user?.email] });
         toast.success(t('scheduleUploaded'));
       }
       setShowUploadModal(false);
@@ -164,9 +160,7 @@ export default function StudentSchedule() {
 
     createClassMutation.mutate({
       ...newClass,
-      teacher_email: user?.email,
-      grade: user?.grade,
-      class_section: user?.class_section,
+      student_email: user?.email,
       school_id: user?.school_id
     });
   };
@@ -179,10 +173,8 @@ export default function StudentSchedule() {
     );
   }
 
-  // Filter schedule for student's grade and section
-  const mySchedule = schedule.filter(s => 
-    s.grade === user?.grade && s.class_section === user?.class_section
-  );
+  // Use student's own schedule
+  const mySchedule = studentSchedule;
 
   // Group schedule by day
   const scheduleByDay = {
