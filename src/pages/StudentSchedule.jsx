@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Clock, BookOpen, MapPin, Calendar as CalendarIcon, Loader2, Plus, Upload, Trash2, Settings } from "lucide-react";
+import { Clock, BookOpen, MapPin, Calendar as CalendarIcon, Loader2, Plus, Upload, Trash2, Settings, ArrowLeftRight } from "lucide-react";
 import { format, differenceInDays } from "date-fns";
 import { toast } from "sonner";
 import { getTranslation } from "@/components/utils/translations";
@@ -19,6 +19,7 @@ export default function StudentSchedule() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showManageMode, setShowManageMode] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [reverseOrder, setReverseOrder] = useState(false);
   const [newClass, setNewClass] = useState({
     subject: "",
     day_of_week: "Monday",
@@ -189,10 +190,12 @@ export default function StudentSchedule() {
     Tuesday: mySchedule.filter(s => s.day_of_week === 'Tuesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
     Wednesday: mySchedule.filter(s => s.day_of_week === 'Wednesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
     Thursday: mySchedule.filter(s => s.day_of_week === 'Thursday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
-    Friday: mySchedule.filter(s => s.day_of_week === 'Friday').sort((a, b) => a.start_time.localeCompare(b.start_time))
+    Friday: mySchedule.filter(s => s.day_of_week === 'Friday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Saturday: mySchedule.filter(s => s.day_of_week === 'Saturday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Sunday: mySchedule.filter(s => s.day_of_week === 'Sunday').sort((a, b) => a.start_time.localeCompare(b.start_time))
   };
 
-  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   // Get upcoming assignments for a specific subject
   const getUpcomingAssignments = (subject) => {
@@ -253,6 +256,14 @@ export default function StudentSchedule() {
           </div>
           <div className="flex gap-2 flex-wrap">
             <Button
+              onClick={() => setReverseOrder(!reverseOrder)}
+              variant="outline"
+              style={{ borderColor: style.border, color: style.text }}
+            >
+              <ArrowLeftRight className="w-4 h-4 mr-2" />
+              {reverseOrder ? t('monday') + ' → ' + t('sunday') : t('sunday') + ' → ' + t('monday')}
+            </Button>
+            <Button
               onClick={() => setShowManageMode(!showManageMode)}
               variant="outline"
               style={{ borderColor: style.border, color: style.text }}
@@ -306,8 +317,8 @@ export default function StudentSchedule() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid md:grid-cols-5 gap-4">
-            {daysOfWeek.map((day) => {
+          <div className="grid md:grid-cols-7 gap-4">
+            {(reverseOrder ? [...daysOfWeek].reverse() : daysOfWeek).map((day) => {
               const isToday = day === today;
               return (
                 <Card 
@@ -444,6 +455,8 @@ export default function StudentSchedule() {
                   <SelectItem value="Wednesday">{t('wednesday')}</SelectItem>
                   <SelectItem value="Thursday">{t('thursday')}</SelectItem>
                   <SelectItem value="Friday">{t('friday')}</SelectItem>
+                  <SelectItem value="Saturday">{t('saturday')}</SelectItem>
+                  <SelectItem value="Sunday">{t('sunday')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
