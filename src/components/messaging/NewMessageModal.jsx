@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
+import { getTheme } from "@/components/utils/theme";
 
 export default function NewMessageModal({ open, onClose, currentUser, theme = 'dark' }) {
   const [recipientEmail, setRecipientEmail] = useState("");
@@ -16,12 +17,15 @@ export default function NewMessageModal({ open, onClose, currentUser, theme = 'd
   const [content, setContent] = useState("");
   const queryClient = useQueryClient();
 
-  const themeStyles = {
-    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
-    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
-    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  const themeTokens = getTheme(theme);
+  const style = {
+    bg: themeTokens.bgPrimary,
+    card: themeTokens.bgCard,
+    border: themeTokens.borderPrimary,
+    text: themeTokens.textPrimary,
+    textSecondary: themeTokens.textSecondary,
+    cardHover: themeTokens.bgCardHover
   };
-  const style = themeStyles[theme];
 
   const { data: allUsers } = useQuery({
     queryKey: ['allUsers'],
@@ -151,7 +155,7 @@ export default function NewMessageModal({ open, onClose, currentUser, theme = 'd
             <Button
               onClick={handleSend}
               disabled={sendMessageMutation.isPending}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white"
+              style={{ backgroundColor: themeTokens.info, color: '#ffffff' }}
             >
               {sendMessageMutation.isPending ? (
                 <>

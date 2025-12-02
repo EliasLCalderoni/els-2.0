@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { User, TrendingUp, Award, CheckCircle2, XCircle } from "lucide-react";
 import { toast } from "sonner";
+import { getTheme, getStatusStyles } from "@/components/utils/theme";
 
 export default function StudentProgressView({ user, theme = 'dark' }) {
   const [selectedStudent, setSelectedStudent] = useState(null);
@@ -17,12 +18,15 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
   const [feedbackInput, setFeedbackInput] = useState("");
   const queryClient = useQueryClient();
 
-  const themeStyles = {
-    dark: { bg: '#0a0a0a', card: '#1a1a1a', border: '#3f3f46', text: '#ffffff', textSecondary: '#a1a1aa' },
-    medium: { bg: '#27272a', card: '#3f3f46', border: '#52525b', text: '#fafafa', textSecondary: '#d4d4d8' },
-    light: { bg: '#f9fafb', card: '#ffffff', border: '#e5e7eb', text: '#111827', textSecondary: '#6b7280' }
+  const themeTokens = getTheme(theme);
+  const style = {
+    bg: themeTokens.bgPrimary,
+    card: themeTokens.bgCard,
+    border: themeTokens.borderPrimary,
+    text: themeTokens.textPrimary,
+    textSecondary: themeTokens.textSecondary,
+    cardHover: themeTokens.bgCardHover
   };
-  const style = themeStyles[theme];
 
   const { data: allUsers } = useQuery({
     queryKey: ['allUsers'],
@@ -252,9 +256,14 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
                         <Button
                           size="sm"
                           onClick={() => handleStatusToggle(progress, selectedStudent)}
-                          className={progress.status === 'completed' 
-                            ? 'bg-green-700 hover:bg-green-600 text-white' 
-                            : 'bg-zinc-700 hover:bg-zinc-600 text-white'}
+                          style={{
+                            backgroundColor: progress.status === 'completed' 
+                              ? themeTokens.success 
+                              : themeTokens.bgTertiary,
+                            color: progress.status === 'completed' 
+                              ? '#ffffff' 
+                              : style.text
+                          }}
                         >
                           {progress.status === 'completed' ? (
                             <>
@@ -291,7 +300,8 @@ export default function StudentProgressView({ user, theme = 'dark' }) {
                                 size="sm"
                                 onClick={() => handleGradeSubmit(progress, selectedStudent)}
                                 disabled={updateProgressMutation.isPending || createProgressMutation.isPending}
-                                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
+                                className="w-full"
+                                style={{ backgroundColor: themeTokens.info, color: '#ffffff' }}
                               >
                                 Save Grade
                               </Button>
