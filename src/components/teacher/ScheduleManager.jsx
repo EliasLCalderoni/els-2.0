@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Plus, Trash2, Clock, Upload, Image as ImageIcon, Trash } from "lucide-react";
+import { Plus, Trash2, Clock, Upload, Image as ImageIcon, Trash, ArrowLeftRight } from "lucide-react";
 import { toast } from "sonner";
 
 export default function ScheduleManager({ user, theme = 'dark' }) {
@@ -15,6 +15,7 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDeleteAllModal, setShowDeleteAllModal] = useState(false);
   const [uploadingSchedule, setUploadingSchedule] = useState(false);
+  const [reverseOrder, setReverseOrder] = useState(false);
   const [dayOfWeek, setDayOfWeek] = useState("Monday");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -91,10 +92,12 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
     Tuesday: mySchedule.filter((s) => s.day_of_week === 'Tuesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
     Wednesday: mySchedule.filter((s) => s.day_of_week === 'Wednesday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
     Thursday: mySchedule.filter((s) => s.day_of_week === 'Thursday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
-    Friday: mySchedule.filter((s) => s.day_of_week === 'Friday').sort((a, b) => a.start_time.localeCompare(b.start_time))
+    Friday: mySchedule.filter((s) => s.day_of_week === 'Friday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Saturday: mySchedule.filter((s) => s.day_of_week === 'Saturday').sort((a, b) => a.start_time.localeCompare(b.start_time)),
+    Sunday: mySchedule.filter((s) => s.day_of_week === 'Sunday').sort((a, b) => a.start_time.localeCompare(b.start_time))
   };
 
-  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
   const handleCreate = () => {
     if (!dayOfWeek || !startTime || !endTime || !subject || !grade || !classSection) {
@@ -208,6 +211,13 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="text-2xl font-bold" style={{ color: style.text }}>My Schedule</h2>
         <div className="flex gap-2 flex-wrap">
+          <Button
+            onClick={() => setReverseOrder(!reverseOrder)}
+            variant="outline"
+            style={{ borderColor: style.border, color: style.text }}>
+            <ArrowLeftRight className="w-5 h-5 mr-2" />
+            {reverseOrder ? 'Mon → Sun' : 'Sun → Mon'}
+          </Button>
           {mySchedule.length > 0 &&
           <Button
             onClick={() => setShowDeleteAllModal(true)}
@@ -237,8 +247,8 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
         </div>
       </div>
 
-      <div className="grid md:grid-cols-5 gap-4">
-        {daysOfWeek.map((day) =>
+      <div className="grid md:grid-cols-7 gap-4">
+        {(reverseOrder ? [...daysOfWeek].reverse() : daysOfWeek).map((day) =>
         <Card key={day} className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-base" style={{ color: style.text }}>{day}</CardTitle>
