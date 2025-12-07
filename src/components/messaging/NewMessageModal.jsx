@@ -13,6 +13,8 @@ import { getTheme } from "@/components/utils/theme";
 
 export default function NewMessageModal({ open, onClose, currentUser, theme = 'dark' }) {
   const [recipientEmail, setRecipientEmail] = useState("");
+  const [recipientSearch, setRecipientSearch] = useState("");
+  const [showResults, setShowResults] = useState(false);
   const [subject, setSubject] = useState("");
   const [content, setContent] = useState("");
   const queryClient = useQueryClient();
@@ -59,6 +61,14 @@ export default function NewMessageModal({ open, onClose, currentUser, theme = 'd
     }
   });
 
+  // Filter users based on search query
+  const filteredUsers = availableUsers.filter(u => {
+    if (!recipientSearch.trim()) return false;
+    const search = recipientSearch.toLowerCase();
+    return u.full_name?.toLowerCase().includes(search) || 
+           u.email.toLowerCase().includes(search);
+  }).slice(0, 10); // Limit to 10 results
+
   const sendMessageMutation = useMutation({
     mutationFn: (data) => base44.entities.Message.create(data),
     onSuccess: () => {
@@ -97,9 +107,26 @@ export default function NewMessageModal({ open, onClose, currentUser, theme = 'd
 
   const handleClose = () => {
     setRecipientEmail("");
+    setRecipientSearch("");
+    setShowResults(false);
     setSubject("");
     setContent("");
     onClose();
+  };
+
+  const handleSelectRecipient = (user) => {
+    setRecipientEmail(user.email);
+    setRecipientSearch(user.full_name);
+    setShowResults(false);
+  };
+
+  const handleSearchChange = (e) => {
+    const value = e.target.value;
+    setRecipientSearch(value);
+    setShowResults(value.trim().length > 0);
+    if (!value.trim()) {
+      setRecipientEmail("");
+    }
   };
 
   return (
@@ -110,20 +137,50 @@ export default function NewMessageModal({ open, onClose, currentUser, theme = 'd
         </DialogHeader>
 
         <div className="space-y-4">
-          <div>
+          <div className="relative">
             <Label style={{ color: style.text }}>To *</Label>
-            <Select value={recipientEmail} onValueChange={setRecipientEmail}>
-              <SelectTrigger className="mt-1" style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}>
-                <SelectValue placeholder="Select recipient" />
-              </SelectTrigger>
-              <SelectContent>
-                {availableUsers.map((user) => (
-                  <SelectItem key={user.id} value={user.email}>
-                    {user.full_name} ({user.role_type === 'teacher' ? 'Teacher' : 'Student'})
-                  </SelectItem>
+            <Input
+              value={recipientSearch}
+              onChange={handleSearchChange}
+              onFocus={() => recipientSearch.trim() && setShowResults(true)}
+              placeholder="Type name or email to search..."
+              className="mt-1"
+              style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
+            />
+            {showResults && filteredUsers.length > 0 && (
+              <div 
+                className="absolute z-50 w-full mt-1 rounded-lg border shadow-lg max-h-60 overflow-y-auto"
+                style={{ backgroundColor: style.card, borderColor: style.border }}
+              >
+                {filteredUsers.map((user) => (
+                  <button
+                    key={user.id}
+                    onClick={() => handleSelectRecipient(user)}
+                    className="w-full text-left px-4 py-3 hover:bg-opacity-80 transition-colors border-b"
+                    style={{ 
+                      color: style.text,
+                      backgroundColor: 'transparent',
+                      borderColor: style.border
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = style.cardHover}
+                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                  >
+                    <div className="font-medium">{user.full_name}</div>
+                    <div className="text-sm" style={{ color: style.textSecondary }}>
+                      {user.email} • {user.role_type === 'teacher' ? 'Teacher' : 'Student'}
+                    </div>
+                  </button>
                 ))}
-              </SelectContent>
-            </Select>
+              </div>
+            )}
+            {showResults && filteredUsers.length === 0 && recipientSearch.trim() && (
+              <div 
+                className="absolute z-50 w-full mt-1 rounded-lg border shadow-lg px-4 py-3"
+                style={{ backgroundColor: style.card, borderColor: style.border, color: style.textSecondary }}
+              >
+                No users found matching "{recipientSearch}"
+              </div>
+            )}
           </div>
 
           <div>
