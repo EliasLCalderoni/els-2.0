@@ -111,7 +111,19 @@ export default function StudentSchedule() {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Analyze this school schedule image and extract all classes. For each class, provide: subject name, day of the week (Monday, Tuesday, Wednesday, Thursday, or Friday), start time (HH:MM format), end time (HH:MM format), and room number if visible.`,
+        prompt: `Analyze this school schedule image and extract ONLY the classes relevant to a student in Grade ${user?.grade}, Class ${user?.class_section}.
+
+IMPORTANT INSTRUCTIONS:
+- Look for split groups, class sections (like 10A, 10B, etc.), or tracks (Abitur, Realschulabschluss, etc.)
+- ONLY extract classes that match Grade ${user?.grade} AND Class/Section ${user?.class_section}
+- If the schedule shows multiple groups or tracks, filter to only the relevant one
+- Include the day of the week (Monday through Sunday)
+- Extract start time and end time in HH:MM format (24-hour format)
+- Include room number if visible
+- If a subject is split between groups, only include it if it's for Class ${user?.class_section}
+- Be smart about German school systems - understand Abitur, Realschulabschluss, and class sections
+
+Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do not include classes for other grades or sections.`,
         file_urls: [file_url],
         response_json_schema: {
           type: "object",
@@ -122,7 +134,7 @@ export default function StudentSchedule() {
                 type: "object",
                 properties: {
                   subject: { type: "string" },
-                  day_of_week: { type: "string", enum: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] },
+                  day_of_week: { type: "string", enum: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
                   start_time: { type: "string" },
                   end_time: { type: "string" },
                   room: { type: "string" }
