@@ -3,9 +3,10 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus, LogOut } from "lucide-react";
 import { getTranslation } from "@/components/utils/translations";
 import { getTheme, getContrastText, generateCSSVariables } from "@/components/utils/theme";
+import OnboardingModal from "@/components/onboarding/OnboardingModal";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
@@ -38,6 +39,12 @@ export default function Layout({ children, currentPageName }) {
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
+  });
+
+  const { data: schools = [] } = useQuery({
+    queryKey: ['schools'],
+    queryFn: () => base44.entities.School.list(),
+    initialData: [],
   });
 
   const theme = user?.theme || 'dark';
@@ -316,11 +323,25 @@ export default function Layout({ children, currentPageName }) {
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton 
+                      onClick={() => base44.auth.logout()}
+                      className="transition-all duration-200 rounded-xl mb-1"
+                      style={{ color: style.textSecondary }}
+                    >
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <LogOut className="w-5 h-5" />
+                        <span>{t('logout')}</span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                   </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </SidebarContent>
-        </Sidebar>
+                  </SidebarGroupContent>
+                  </SidebarGroup>
+                  </SidebarContent>
+                  </Sidebar>
+
+                  {user && <OnboardingModal user={user} schools={schools} />}
 
         <main className="flex-1 flex flex-col" style={{ backgroundColor: style.bg }}>
           <header className="px-6 py-4 md:hidden sticky top-0 z-10" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
