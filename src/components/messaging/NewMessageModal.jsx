@@ -45,6 +45,11 @@ export default function NewMessageModal({ open, onClose, currentUser, theme = 'd
   const availableUsers = allUsers.filter(u => {
     if (u.email === currentUser?.email) return false; // Exclude self
     
+    // Owner/Principal can message anyone
+    if (currentUser?.role_type === 'owner' || currentUser?.role_type === 'principal') {
+      return true;
+    }
+    
     if (currentUser?.role_type === 'teacher') {
       // Teachers can message students in their class
       return u.role_type === 'student' && 
