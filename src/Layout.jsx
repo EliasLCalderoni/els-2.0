@@ -43,11 +43,11 @@ export default function Layout({ children, currentPageName }) {
   const theme = user?.theme || 'dark';
   const lang = user?.language || 'en';
   const t = (key) => getTranslation(lang, key);
-  const userRole = user?.role_type || 'student';
   
   // Owner preview mode
   const OWNER_EMAIL = "elias.l.calderoni@gmail.com";
   const isActualOwner = user?.email === OWNER_EMAIL;
+  const userRole = isActualOwner && !previewRole ? 'owner' : (user?.role_type || 'student');
   const effectiveRole = previewRole || userRole;
 
   // Users access features based on their role (or preview role)
