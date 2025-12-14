@@ -26,15 +26,18 @@ export default function Dashboard() {
   });
 
   const { data: homework = [] } = useQuery({
-    queryKey: ['homework'],
+    queryKey: ['homework', user?.school_id, user?.grade_id, user?.class_id],
     queryFn: async () => {
-      const allHomework = await base44.entities.Homework.list('-due_date');
-      return allHomework.filter(hw => 
-        !user?.school_id || hw.school_id === user.school_id
-      );
+      if (!user?.school_id || !user?.grade_id || !user?.class_id) return [];
+      const filtered = await base44.entities.Homework.filter({
+        school_id: user.school_id,
+        grade_id: user.grade_id,
+        class_id: user.class_id
+      });
+      return filtered.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
     },
     initialData: [],
-    enabled: !!user,
+    enabled: !!user?.school_id && !!user?.grade_id && !!user?.class_id,
   });
 
   const updateMutation = useMutation({

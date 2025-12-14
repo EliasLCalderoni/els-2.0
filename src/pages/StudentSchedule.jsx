@@ -36,25 +36,34 @@ export default function StudentSchedule() {
   });
 
   const { data: studentSchedule = [] } = useQuery({
-    queryKey: ['studentSchedule', user?.email],
+    queryKey: ['studentSchedule', user?.school_id, user?.grade_id, user?.class_id, user?.email],
     queryFn: async () => {
-      const allSchedule = await base44.entities.StudentSchedule.filter({ student_email: user.email });
-      return allSchedule;
+      if (!user?.school_id || !user?.grade_id || !user?.class_id) return [];
+      const filtered = await base44.entities.StudentSchedule.filter({
+        school_id: user.school_id,
+        grade_id: user.grade_id,
+        class_id: user.class_id,
+        student_email: user.email
+      });
+      return filtered;
     },
     initialData: [],
-    enabled: !!user,
+    enabled: !!user?.school_id && !!user?.grade_id && !!user?.class_id,
   });
 
   const { data: homework = [] } = useQuery({
-    queryKey: ['homework'],
+    queryKey: ['homework', user?.school_id, user?.grade_id, user?.class_id],
     queryFn: async () => {
-      const allHomework = await base44.entities.Homework.list('-due_date');
-      return allHomework.filter(hw => 
-        !user?.school_id || hw.school_id === user.school_id
-      );
+      if (!user?.school_id || !user?.grade_id || !user?.class_id) return [];
+      const filtered = await base44.entities.Homework.filter({
+        school_id: user.school_id,
+        grade_id: user.grade_id,
+        class_id: user.class_id
+      });
+      return filtered.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
     },
     initialData: [],
-    enabled: !!user,
+    enabled: !!user?.school_id && !!user?.grade_id && !!user?.class_id,
   });
 
   const createClassMutation = useMutation({
@@ -150,7 +159,9 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
           await base44.entities.StudentSchedule.create({
             ...cls,
             student_email: user?.email,
-            school_id: user?.school_id
+            school_id: user?.school_id,
+            grade_id: user?.grade_id,
+            class_id: user?.class_id
           });
         }
         queryClient.invalidateQueries({ queryKey: ['studentSchedule', user?.email] });
@@ -173,7 +184,9 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
     createClassMutation.mutate({
       ...newClass,
       student_email: user?.email,
-      school_id: user?.school_id
+      school_id: user?.school_id,
+      grade_id: user?.grade_id,
+      class_id: user?.class_id
     });
   };
 
