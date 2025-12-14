@@ -9,6 +9,7 @@ import PrincipalManagement from './pages/PrincipalManagement';
 import AcceptInvite from './pages/AcceptInvite';
 import PrincipalDashboard from './pages/PrincipalDashboard';
 import Home from './pages/Home';
+import TeacherHomework from './pages/TeacherHomework';
 import __Layout from './Layout.jsx';
 
 
@@ -24,6 +25,7 @@ export const PAGES = {
     "AcceptInvite": AcceptInvite,
     "PrincipalDashboard": PrincipalDashboard,
     "Home": Home,
+    "TeacherHomework": TeacherHomework,
 }
 
 export const pagesConfig = {

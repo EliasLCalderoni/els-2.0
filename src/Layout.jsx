@@ -90,6 +90,7 @@ export default function Layout({ children, currentPageName }) {
 
   const teacherNavigation = [
     { title: t('dashboard'), url: createPageUrl("TeacherDashboard"), icon: User },
+    { title: t('homework'), url: createPageUrl("TeacherHomework"), icon: BookOpen },
     { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 

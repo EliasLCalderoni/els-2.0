@@ -9,7 +9,6 @@ import StudentProgressView from "../components/teacher/StudentProgressView";
 import QuizManager from "../components/teacher/QuizManager";
 import AnnouncementManager from "../components/teacher/AnnouncementManager";
 import ScheduleManager from "../components/teacher/ScheduleManager";
-import HomeworkTracking from "../components/teacher/HomeworkTracking";
 import { getTranslation } from "@/components/utils/translations";
 import { getTheme } from "@/components/utils/theme";
 
@@ -136,16 +135,6 @@ export default function TeacherDashboard() {
             >
               <CalendarIcon className="w-4 h-4 mr-2" />
               {t('overview')}
-            </TabsTrigger>
-            <TabsTrigger 
-              value="homework" 
-              style={{ 
-                color: activeTab === 'homework' ? getContrastColor(accent) : style.textSecondary,
-                backgroundColor: activeTab === 'homework' ? accent : 'transparent'
-              }}
-            >
-              <BookOpen className="w-4 h-4 mr-2" />
-              {t('homework')}
             </TabsTrigger>
             <TabsTrigger 
               value="schedule" 
@@ -282,10 +271,6 @@ export default function TeacherDashboard() {
                 </CardContent>
               </Card>
             </div>
-          </TabsContent>
-
-          <TabsContent value="homework">
-            <HomeworkTracking user={user} theme={theme} />
           </TabsContent>
 
           <TabsContent value="schedule">
