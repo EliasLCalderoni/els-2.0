@@ -240,7 +240,7 @@ export default function Settings() {
 
   return (
     <div 
-      className="min-h-screen p-6 md:p-8 relative overflow-hidden" 
+      className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 relative overflow-hidden" 
       style={{ 
         backgroundColor: style.bg,
         backgroundImage: selectedBackground ? `url(${selectedBackground})` : 'none',
@@ -252,9 +252,9 @@ export default function Settings() {
       {selectedBackground && blurBackground && (
         <div className="absolute inset-0 z-0 backdrop-blur-md" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}></div>
       )}
-      <div className="max-w-2xl mx-auto relative z-10">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>{t('settingsTitle')}</h1>
+      <div className="max-w-2xl mx-auto relative z-10 w-full px-2 sm:px-0">
+        <div className="mb-4 sm:mb-6 md:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: style.text }}>{t('settingsTitle')}</h1>
           <p style={{ color: style.textSecondary }}>{t('settingsDescription')}</p>
         </div>
 
@@ -297,7 +297,7 @@ export default function Settings() {
             <CardTitle className="text-xl" style={{ color: style.text }}>{t('themePreference')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               <button
                 onClick={() => handleThemeChange('light')}
                 className={`p-4 rounded-lg border-2 transition-all ${selectedTheme === 'light' ? 'ring-2 ring-red-500' : ''}`}
@@ -341,7 +341,7 @@ export default function Settings() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-4">
-              <div className="flex gap-4 items-center">
+              <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
                 <div className="space-y-2">
                   <Label htmlFor="accent-color" className="text-base font-medium" style={{ color: style.text }}>
                     {t('chooseYourColor')}
@@ -351,7 +351,7 @@ export default function Settings() {
                     type="color"
                     value={accentColor}
                     onChange={(e) => handleAccentColorChange(e.target.value)}
-                    className="h-16 w-24 cursor-pointer"
+                    className="h-16 w-full sm:w-24 cursor-pointer"
                   />
                 </div>
                 

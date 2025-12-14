@@ -111,7 +111,7 @@ export default function Messages() {
   const totalUnread = conversationList.reduce((sum, conv) => sum + conv.unreadCount, 0);
 
   return (
-    <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+    <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg, maxWidth: '100vw' }}>
       {/* Background Image */}
       {backgroundImage && (
         <>
@@ -127,8 +127,8 @@ export default function Messages() {
         </>
       )}
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="flex items-center justify-between mb-8">
+      <div className="max-w-7xl mx-auto relative z-10 w-full">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 sm:mb-6 md:mb-8">
           <div>
             <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>{t('messages')}</h1>
             <p style={{ color: style.textSecondary }}>
@@ -138,6 +138,7 @@ export default function Messages() {
           <Button
             onClick={() => setShowNewMessage(true)}
             style={{ backgroundColor: accent, color: getContrastColor(accent) }}
+            className="w-full sm:w-auto"
           >
             <Plus className="w-5 h-5 mr-2" />
             {t('newMessage')}
@@ -155,9 +156,9 @@ export default function Messages() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
             {/* Conversations List */}
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 w-full overflow-hidden">
               <ConversationList
                 conversations={conversationList}
                 selectedConversation={selectedConversation}
@@ -168,7 +169,7 @@ export default function Messages() {
             </div>
 
             {/* Message Thread */}
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 w-full overflow-hidden">
               {selectedConversation ? (
                 <MessageThread
                   conversation={selectedConversation}

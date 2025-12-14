@@ -96,7 +96,7 @@ export default function TeacherDashboard() {
   const totalClasses = mySchedule.length;
 
   return (
-    <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+    <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg, maxWidth: '100vw' }}>
       {/* Background Image */}
       {backgroundImage && (
         <>
@@ -112,9 +112,9 @@ export default function TeacherDashboard() {
         </>
       )}
 
-      <div className="max-w-7xl mx-auto space-y-8 relative z-10">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 md:space-y-8 relative z-10 w-full">
         <div>
-          <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: style.text }}>
             {t('teacherDashboard')}
           </h1>
           <p style={{ color: style.textSecondary }}>
@@ -122,8 +122,8 @@ export default function TeacherDashboard() {
           </p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="shadow-xl border" style={{ backgroundColor: style.card, borderColor: style.border }}>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="shadow-xl border w-full sm:w-auto flex-wrap h-auto" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <TabsTrigger 
               value="overview" 
               style={{ 
@@ -176,8 +176,8 @@ export default function TeacherDashboard() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <TabsContent value="overview" className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardContent className="p-6">
                   <div className="space-y-2">
@@ -208,7 +208,7 @@ export default function TeacherDashboard() {
               </Card>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
               <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
                 <CardHeader>
                   <CardTitle style={{ color: style.text }}>{t('thisWeeksSchedule')}</CardTitle>
