@@ -83,8 +83,8 @@ export default function Layout({ children, currentPageName }) {
 
   const studentNavigation = [
     { title: t('dashboard'), url: createPageUrl("Dashboard"), icon: LayoutDashboard },
-    { title: t('homework'), url: createPageUrl("Homework"), icon: BookOpen },
     { title: t('schedule'), url: createPageUrl("StudentSchedule"), icon: CalendarIcon },
+    { title: t('homework'), url: createPageUrl("Homework"), icon: BookOpen },
     { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
