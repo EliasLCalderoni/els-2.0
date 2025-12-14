@@ -21,6 +21,8 @@ export default function Messages() {
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
+    retry: false,
+    staleTime: 0,
   });
 
   const { data: messages, isLoading: messagesLoading } = useQuery({

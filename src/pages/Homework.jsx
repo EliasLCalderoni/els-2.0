@@ -30,6 +30,8 @@ export default function Homework() {
   const { data: user } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
+    retry: false,
+    staleTime: 0,
   });
 
   const { data: homework = [], isLoading } = useQuery({

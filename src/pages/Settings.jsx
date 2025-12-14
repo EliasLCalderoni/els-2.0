@@ -46,6 +46,8 @@ export default function Settings() {
   const { data: user, isLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
+    retry: false,
+    staleTime: 0,
   });
 
   const { data: schools = [] } = useQuery({

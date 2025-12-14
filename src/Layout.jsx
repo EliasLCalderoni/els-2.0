@@ -35,20 +35,46 @@ export default function Layout({ children, currentPageName }) {
   const navigate = useNavigate();
   const [previewRole, setPreviewRole] = useState(null);
   
-  const { data: user } = useQuery({
+  const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
+    retry: false,
+    staleTime: 0,
   });
 
   const theme = user?.theme || 'dark';
   const lang = user?.language || 'en';
   const t = (key) => getTranslation(lang, key);
   
-  // Owner preview mode
+  // Owner preview mode - only use if user is loaded
   const OWNER_EMAIL = "elias.l.calderoni@gmail.com";
   const isActualOwner = user?.email === OWNER_EMAIL;
-  const userRole = isActualOwner && !previewRole ? 'owner' : (user?.role_type || 'student');
+  const userRole = user ? (isActualOwner && !previewRole ? 'owner' : (user.role_type || 'student')) : null;
   const effectiveRole = previewRole || userRole;
+
+  // Show loading until user role is determined
+  if (userLoading || !user || !userRole) {
+    const accent = user?.accent_color || '#ef4444';
+    const themeTokens = getTheme(theme);
+    const style = {
+      bg: themeTokens.bgPrimary,
+      text: themeTokens.textPrimary,
+    };
+    
+    return (
+      <div 
+        className="min-h-screen flex items-center justify-center" 
+        style={{ backgroundColor: style.bg, maxWidth: '100vw', overflow: 'hidden' }}
+      >
+        <div className="text-center">
+          <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg mx-auto mb-4" style={{ backgroundColor: accent }}>
+            <GraduationCap className="w-6 h-6 text-white" />
+          </div>
+          <p style={{ color: style.text }}>Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Users access features based on their role (or preview role)
   const isPrincipal = effectiveRole === 'principal' || effectiveRole === 'owner';

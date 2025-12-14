@@ -23,6 +23,7 @@ export default function Dashboard() {
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
     retry: false,
+    staleTime: 0,
   });
 
   const { data: homework = [] } = useQuery({
