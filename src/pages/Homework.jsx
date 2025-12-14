@@ -303,7 +303,7 @@ export default function Homework() {
   };
 
   return (
-    <div className="min-h-screen p-4 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+    <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg, maxWidth: '100vw' }}>
       {backgroundImage && (
         <>
           <div 
@@ -318,8 +318,8 @@ export default function Homework() {
         </>
       )}
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="mb-8">
+      <div className="max-w-7xl mx-auto relative z-10 w-full">
+        <div className="mb-4 sm:mb-6 md:mb-8">
           <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>
             {t('homeworkAndPerformance')}
           </h1>
@@ -328,8 +328,8 @@ export default function Homework() {
           </p>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="shadow-xl border mb-6" style={{ backgroundColor: style.card, borderColor: style.border }}>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="shadow-xl border mb-4 sm:mb-6 w-full sm:w-auto" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <TabsTrigger 
               value="homework" 
               style={{ 
@@ -368,7 +368,7 @@ export default function Homework() {
                     {expandedPending && (
                       <Select value={pendingSort} onValueChange={setPendingSort}>
                         <SelectTrigger 
-                          className="w-40" 
+                          className="w-32 sm:w-40" 
                           style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -419,7 +419,7 @@ export default function Homework() {
                     {expandedInProgress && (
                       <Select value={inProgressSort} onValueChange={setInProgressSort}>
                         <SelectTrigger 
-                          className="w-40" 
+                          className="w-32 sm:w-40" 
                           style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -470,7 +470,7 @@ export default function Homework() {
                     {expandedCompleted && (
                       <Select value={completedSort} onValueChange={setCompletedSort}>
                         <SelectTrigger 
-                          className="w-40" 
+                          className="w-32 sm:w-40" 
                           style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -580,7 +580,7 @@ export default function Homework() {
                   </div>
                 ) : (
                   <>
-                    <div className="h-80">
+                    <div className="h-64 sm:h-80 w-full overflow-hidden">
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
                           <Pie
@@ -611,7 +611,7 @@ export default function Homework() {
                       </ResponsiveContainer>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 mt-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-6 sm:mt-8">
                       <div className="text-center p-4 rounded-lg" style={{ backgroundColor: getStatusStyles('completed', theme).bg }}>
                         <div className="text-3xl font-bold mb-1" style={{ color: getStatusStyles('completed', theme).text }}>
                           {performance.completedOnTimePercent}%

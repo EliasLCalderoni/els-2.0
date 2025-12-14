@@ -246,7 +246,7 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
 
   return (
-    <div className="min-h-screen p-4 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+    <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg, maxWidth: '100vw' }}>
       {backgroundImage && (
         <>
           <div 
@@ -261,8 +261,8 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
         </>
       )}
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <div className="mb-8 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="max-w-7xl mx-auto relative z-10 w-full">
+        <div className="mb-4 sm:mb-6 md:mb-8 flex flex-col gap-3 sm:gap-4">
           <div>
             <h1 className="text-3xl font-bold mb-2" style={{ color: style.text }}>
               {t('mySchedule')}
@@ -271,7 +271,7 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
               {t('grade')} {user?.grade}{user?.class_section} • {t('weekAtAGlance')}
             </p>
           </div>
-          <div className="flex gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap w-full sm:w-auto">
             <Button
               onClick={() => setReverseOrder(!reverseOrder)}
               variant="outline"
@@ -334,7 +334,7 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
             </CardContent>
           </Card>
         ) : (
-          <div className="grid md:grid-cols-7 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 xl:grid-cols-7 gap-3 sm:gap-4 w-full">
             {(reverseOrder ? [...daysOfWeek].reverse() : daysOfWeek).map((day) => {
               const isToday = day === today;
               return (

@@ -118,7 +118,7 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen p-6 md:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg }}>
+    <div className="min-h-screen p-3 sm:p-4 md:p-6 lg:p-8 relative overflow-hidden" style={{ backgroundColor: style.bg, maxWidth: '100vw' }}>
       {/* Background Image */}
       {backgroundImage && (
         <>
@@ -134,11 +134,11 @@ export default function Dashboard() {
         </>
       )}
 
-      <div className="max-w-7xl mx-auto space-y-6 relative z-10">
+      <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 relative z-10 w-full">
         <WelcomeCard user={user} />
 
         {/* Two Column Layout */}
-        <div className="grid md:grid-cols-2 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start w-full">
           {/* All Assignments Section */}
           <Card className="border shadow-xl" style={{ backgroundColor: style.card, borderColor: style.border }}>
             <CardContent className="p-0">
@@ -159,7 +159,7 @@ export default function Dashboard() {
                   {expandedAssignments && (
                     <Select value={assignmentSort} onValueChange={setAssignmentSort}>
                       <SelectTrigger 
-                        className="w-40" 
+                        className="w-32 sm:w-40" 
                         style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                         onClick={(e) => e.stopPropagation()}
                       >
@@ -276,7 +276,7 @@ export default function Dashboard() {
                   {expandedInProgress && (
                     <Select value={inProgressSort} onValueChange={setInProgressSort}>
                       <SelectTrigger 
-                        className="w-40" 
+                        className="w-32 sm:w-40" 
                         style={{ backgroundColor: style.bg, borderColor: style.border, color: style.text }}
                         onClick={(e) => e.stopPropagation()}
                       >

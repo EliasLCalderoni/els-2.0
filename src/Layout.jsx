@@ -169,8 +169,23 @@ export default function Layout({ children, currentPageName }) {
         [data-theme="${theme}"] textarea::placeholder {
           color: ${style.textSecondary} !important;
         }
+
+      /* Global responsive & overflow prevention */
+      body, html, #root {
+        overflow-x: hidden;
+        max-width: 100vw;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      /* Prevent any element from causing horizontal scroll */
+      [data-theme="${theme}"] * {
+        max-width: 100%;
+      }
       `}</style>
-      <div className="min-h-screen flex w-full" style={{ backgroundColor: style.bg }} data-theme={theme}>
+      <div className="min-h-screen flex w-full overflow-x-hidden" style={{ backgroundColor: style.bg, maxWidth: '100vw' }} data-theme={theme}>
         <Sidebar className="border-r" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
           <SidebarHeader className="p-6" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
             <div className="flex items-center gap-3">
