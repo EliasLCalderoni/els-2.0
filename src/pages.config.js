@@ -10,6 +10,7 @@ import AcceptInvite from './pages/AcceptInvite';
 import PrincipalDashboard from './pages/PrincipalDashboard';
 import Home from './pages/Home';
 import TeacherHomework from './pages/TeacherHomework';
+import StudyPartner from './pages/StudyPartner';
 import __Layout from './Layout.jsx';
 
 
@@ -26,6 +27,7 @@ export const PAGES = {
     "PrincipalDashboard": PrincipalDashboard,
     "Home": Home,
     "TeacherHomework": TeacherHomework,
+    "StudyPartner": StudyPartner,
 }
 
 export const pagesConfig = {

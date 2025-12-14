@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus } from "lucide-react";
+import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus, Brain } from "lucide-react";
 import { getTranslation } from "@/components/utils/translations";
 import { getTheme, getContrastText, generateCSSVariables } from "@/components/utils/theme";
 
@@ -85,6 +85,7 @@ export default function Layout({ children, currentPageName }) {
     { title: t('dashboard'), url: createPageUrl("Dashboard"), icon: LayoutDashboard },
     { title: t('homework'), url: createPageUrl("Homework"), icon: BookOpen },
     { title: t('schedule'), url: createPageUrl("StudentSchedule"), icon: CalendarIcon },
+    { title: 'Study Partner', url: createPageUrl("StudyPartner"), icon: Brain },
     { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
 
