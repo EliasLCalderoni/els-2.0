@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, User, Brain, MessageSquare, Calendar as CalendarIcon, Plus } from "lucide-react";
+import { Loader2, User, Brain, MessageSquare, Calendar as CalendarIcon, Plus, BookOpen } from "lucide-react";
 import StudentProgressView from "../components/teacher/StudentProgressView";
 import QuizManager from "../components/teacher/QuizManager";
 import AnnouncementManager from "../components/teacher/AnnouncementManager";
