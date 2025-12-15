@@ -204,16 +204,8 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
     );
   }
 
-  // HARD GATE: Redirect if onboarding incomplete
-  if (!canQueryData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
-        <div className="text-center">
-          <p style={{ color: style.text }}>{t('fillAllFields')}</p>
-        </div>
-      </div>
-    );
-  }
+  // Show empty state instead of blocking if data is missing
+  // The queries will simply return empty arrays if canQueryData is false
 
   // Use student's own schedule
   const mySchedule = studentSchedule;
