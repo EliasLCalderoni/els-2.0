@@ -35,7 +35,7 @@ export default function Homework() {
   });
 
   // STRICT DATA ISOLATION: Block query if user lacks school/grade/class
-  const canQueryData = user?.school_id && user?.grade_id && user?.class_id;
+  const canQueryData = !!(user?.school_id && user?.grade_id && user?.class_id);
 
   const { data: homework = [], isLoading } = useQuery({
     queryKey: ['homework', user?.school_id, user?.grade_id, user?.class_id],

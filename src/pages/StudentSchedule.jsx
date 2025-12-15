@@ -38,7 +38,7 @@ export default function StudentSchedule() {
   });
 
   // STRICT DATA ISOLATION: Block query if user lacks school/grade/class
-  const canQueryData = user?.email && user?.school_id && user?.grade_id && user?.class_id;
+  const canQueryData = !!(user?.email && user?.school_id && user?.grade_id && user?.class_id);
 
   const { data: studentSchedule = [] } = useQuery({
     queryKey: ['studentSchedule', user?.email, user?.school_id, user?.grade_id, user?.class_id],
