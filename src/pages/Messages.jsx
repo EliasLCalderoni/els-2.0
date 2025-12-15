@@ -25,11 +25,25 @@ export default function Messages() {
     staleTime: 0,
   });
 
-  const { data: messages, isLoading: messagesLoading } = useQuery({
-    queryKey: ['messages'],
-    queryFn: () => base44.entities.Message.list('-created_date'),
+  // STRICT DATA ISOLATION: Block query if user lacks school
+  const canQueryData = user?.school_id;
+
+  const { data: messages = [], isLoading: messagesLoading } = useQuery({
+    queryKey: ['messages', user?.school_id, user?.email],
+    queryFn: async () => {
+      // Backend-scoped query - only messages in same school
+      const sent = await base44.entities.Message.filter({
+        from_email: user.email,
+        school_id: user.school_id
+      });
+      const received = await base44.entities.Message.filter({
+        to_email: user.email,
+        school_id: user.school_id
+      });
+      return [...sent, ...received].sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+    },
     initialData: [],
-    enabled: !!user,
+    enabled: canQueryData,
   });
 
   const theme = user?.theme || 'dark';
@@ -59,7 +73,16 @@ export default function Messages() {
     return luminance > 0.5 ? '#000000' : '#ffffff';
   };
 
-  if (userLoading || messagesLoading) {
+  // HARD GATE: Wait for auth to complete
+  if (userLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
+        <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />
+      </div>
+    );
+  }
+
+  if (messagesLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
         <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />

@@ -37,26 +37,29 @@ export default function StudentSchedule() {
     staleTime: 0,
   });
 
+  // STRICT DATA ISOLATION: Block query if user lacks school/grade/class
+  const canQueryData = user?.email && user?.school_id && user?.grade_id && user?.class_id;
+
   const { data: studentSchedule = [] } = useQuery({
-    queryKey: ['studentSchedule', user?.school_id, user?.grade_id, user?.class_id, user?.email],
+    queryKey: ['studentSchedule', user?.email, user?.school_id, user?.grade_id, user?.class_id],
     queryFn: async () => {
-      if (!user?.school_id || !user?.grade_id || !user?.class_id) return [];
+      // Backend-scoped query - filter by all isolation fields
       const filtered = await base44.entities.StudentSchedule.filter({
+        student_email: user.email,
         school_id: user.school_id,
         grade_id: user.grade_id,
-        class_id: user.class_id,
-        student_email: user.email
+        class_id: user.class_id
       });
       return filtered;
     },
     initialData: [],
-    enabled: !!user?.school_id && !!user?.grade_id && !!user?.class_id,
+    enabled: canQueryData,
   });
 
   const { data: homework = [] } = useQuery({
     queryKey: ['homework', user?.school_id, user?.grade_id, user?.class_id],
     queryFn: async () => {
-      if (!user?.school_id || !user?.grade_id || !user?.class_id) return [];
+      // Backend-scoped query - only returns data for this specific school/grade/class
       const filtered = await base44.entities.Homework.filter({
         school_id: user.school_id,
         grade_id: user.grade_id,
@@ -65,7 +68,7 @@ export default function StudentSchedule() {
       return filtered.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
     },
     initialData: [],
-    enabled: !!user?.school_id && !!user?.grade_id && !!user?.class_id,
+    enabled: canQueryData,
   });
 
   const createClassMutation = useMutation({
@@ -192,10 +195,22 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
     });
   };
 
-  if (userLoading) {
+  // HARD GATE: Wait for auth and onboarding to complete
+  if (userLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
         <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />
+      </div>
+    );
+  }
+
+  // HARD GATE: Redirect if onboarding incomplete
+  if (!canQueryData) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
+        <div className="text-center">
+          <p style={{ color: style.text }}>{t('fillAllFields')}</p>
+        </div>
       </div>
     );
   }
