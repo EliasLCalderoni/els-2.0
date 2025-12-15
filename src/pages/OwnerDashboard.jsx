@@ -104,7 +104,8 @@ export default function OwnerDashboard() {
     return luminance > 0.5 ? '#000000' : '#ffffff';
   };
 
-  if (userLoading) {
+  // HARD GATE: Wait for auth to complete
+  if (userLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
         <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />

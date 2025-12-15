@@ -23,20 +23,36 @@ export default function PrincipalDashboard() {
   const { data: currentUser, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
+    retry: false,
+    staleTime: 0,
   });
 
+  // STRICT DATA ISOLATION: Block query if user lacks school
+  const canQueryData = currentUser?.school_id;
+
   const { data: invites = [] } = useQuery({
-    queryKey: ['teacherInvites'],
-    queryFn: () => base44.entities.TeacherInvite.list('-created_date'),
+    queryKey: ['teacherInvites', currentUser?.school_id],
+    queryFn: async () => {
+      // Backend-scoped query - only invites for this school
+      const filtered = await base44.entities.TeacherInvite.filter({
+        school_id: currentUser.school_id
+      });
+      return filtered.sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
+    },
     initialData: [],
-    enabled: !!currentUser,
+    enabled: canQueryData,
   });
 
   const { data: allUsers = [] } = useQuery({
-    queryKey: ['allUsers'],
-    queryFn: () => base44.entities.User.list(),
+    queryKey: ['allUsers', currentUser?.school_id],
+    queryFn: async () => {
+      // Principals can only see users from their school
+      // Note: User entity has special backend rules - this may need admin access
+      const all = await base44.entities.User.list();
+      return all.filter(u => u.school_id === currentUser.school_id);
+    },
     initialData: [],
-    enabled: !!currentUser,
+    enabled: canQueryData,
   });
 
   const createInviteMutation = useMutation({
@@ -67,7 +83,8 @@ export default function PrincipalDashboard() {
     return luminance > 0.5 ? '#000000' : '#ffffff';
   };
 
-  if (userLoading) {
+  // HARD GATE: Wait for auth to complete
+  if (userLoading || !currentUser) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
         <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />

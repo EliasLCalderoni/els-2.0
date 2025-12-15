@@ -34,10 +34,13 @@ export default function Homework() {
     staleTime: 0,
   });
 
+  // STRICT DATA ISOLATION: Block query if user lacks school/grade/class
+  const canQueryData = user?.school_id && user?.grade_id && user?.class_id;
+
   const { data: homework = [], isLoading } = useQuery({
     queryKey: ['homework', user?.school_id, user?.grade_id, user?.class_id],
     queryFn: async () => {
-      if (!user?.school_id || !user?.grade_id || !user?.class_id) return [];
+      // Backend-scoped query - only returns data for this specific school/grade/class
       const filtered = await base44.entities.Homework.filter({
         school_id: user.school_id,
         grade_id: user.grade_id,
@@ -46,7 +49,7 @@ export default function Homework() {
       return filtered.sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
     },
     initialData: [],
-    enabled: !!user?.school_id && !!user?.grade_id && !!user?.class_id,
+    enabled: canQueryData,
   });
 
   const updateMutation = useMutation({

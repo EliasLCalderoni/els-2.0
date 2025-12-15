@@ -22,28 +22,34 @@ export default function TeacherDashboard() {
     staleTime: 0,
   });
 
+  // STRICT DATA ISOLATION: Block query if user lacks school/grade/class
+  const canQueryData = user?.school_id && user?.grade_id && user?.class_id;
+
   const { data: schedule } = useQuery({
-    queryKey: ['schedule'],
+    queryKey: ['schedule', user?.email, user?.school_id],
     queryFn: async () => {
-      const allSchedule = await base44.entities.Schedule.list();
-      return allSchedule.filter(s => 
-        !user?.school_id || s.school_id === user.school_id
-      );
+      // Backend-scoped query - teacher's own schedule only
+      const filtered = await base44.entities.Schedule.filter({
+        teacher_email: user.email,
+        school_id: user.school_id
+      });
+      return filtered;
     },
     initialData: [],
-    enabled: !!user,
+    enabled: canQueryData,
   });
 
   const { data: announcements } = useQuery({
-    queryKey: ['announcements'],
+    queryKey: ['announcements', user?.school_id],
     queryFn: async () => {
-      const allAnnouncements = await base44.entities.Announcement.list('-created_date');
-      return allAnnouncements.filter(a => 
-        !user?.school_id || a.school_id === user.school_id
-      );
+      // Backend-scoped query - school announcements only
+      const filtered = await base44.entities.Announcement.filter({
+        school_id: user.school_id
+      });
+      return filtered.sort((a, b) => new Date(b.created_date) - new Date(a.created_date));
     },
     initialData: [],
-    enabled: !!user,
+    enabled: canQueryData,
   });
 
   const theme = user?.theme || 'dark';
@@ -74,10 +80,22 @@ export default function TeacherDashboard() {
     return luminance > 0.5 ? '#000000' : '#ffffff';
   };
 
-  if (userLoading) {
+  // HARD GATE: Wait for auth and onboarding to complete
+  if (userLoading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
         <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />
+      </div>
+    );
+  }
+
+  // HARD GATE: Redirect if onboarding incomplete
+  if (!canQueryData) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
+        <div className="text-center">
+          <p style={{ color: style.text }}>{t('fillAllFields')}</p>
+        </div>
       </div>
     );
   }
