@@ -28,7 +28,7 @@ export default function PrincipalDashboard() {
   });
 
   // STRICT DATA ISOLATION: Block query if user lacks school
-  const canQueryData = currentUser?.school_id;
+  const canQueryData = !!currentUser?.school_id;
 
   const { data: invites = [] } = useQuery({
     queryKey: ['teacherInvites', currentUser?.school_id],
