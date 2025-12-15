@@ -105,7 +105,7 @@ export default function OwnerDashboard() {
   };
 
   // HARD GATE: Wait for auth to complete
-  if (userLoading || !user) {
+  if (userLoading || !currentUser) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: style.bg }}>
         <Loader2 className="w-8 h-8 animate-spin" style={{ color: accent }} />
