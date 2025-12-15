@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus, Brain } from "lucide-react";
 import { getTranslation } from "@/components/utils/translations";
 import { getTheme, getContrastText, generateCSSVariables } from "@/components/utils/theme";
+import OnboardingGate from "@/components/onboarding/OnboardingGate";
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
@@ -52,7 +53,7 @@ export default function Layout({ children, currentPageName }) {
   const userRole = user ? (isActualOwner && !previewRole ? 'owner' : (user.role_type || 'student')) : null;
   const effectiveRole = previewRole || userRole;
 
-  // Show loading until user role is determined
+  // HARD GATE: Wait for auth to fully resolve
   if (userLoading || !user || !userRole) {
     const accent = user?.accent_color || '#ef4444';
     const themeTokens = getTheme(theme);
@@ -70,10 +71,18 @@ export default function Layout({ children, currentPageName }) {
           <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg mx-auto mb-4" style={{ backgroundColor: accent }}>
             <GraduationCap className="w-6 h-6 text-white" />
           </div>
-          <p style={{ color: style.text }}>Loading...</p>
+          <p style={{ color: style.text }}>{t('loading')}</p>
         </div>
       </div>
     );
+  }
+
+  // HARD GATE: Enforce onboarding completion for students and teachers
+  const needsOnboarding = (userRole === 'student' || userRole === 'teacher') && 
+    (!user.school_id || !user.grade_id || !user.class_id);
+  
+  if (needsOnboarding) {
+    return <OnboardingGate user={user} />;
   }
 
   // Users access features based on their role (or preview role)
