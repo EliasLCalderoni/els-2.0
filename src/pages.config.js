@@ -11,7 +11,6 @@ import ManageHomework from './pages/ManageHomework';
 import ManageSchedule from './pages/ManageSchedule';
 import ManageTests from './pages/ManageTests';
 import Messages from './pages/Messages';
-import Onboarding from './pages/Onboarding';
 import Operator from './pages/Operator';
 import OwnerDashboard from './pages/OwnerDashboard';
 import PrincipalDashboard from './pages/PrincipalDashboard';
@@ -42,7 +41,6 @@ export const PAGES = {
     "ManageSchedule": ManageSchedule,
     "ManageTests": ManageTests,
     "Messages": Messages,
-    "Onboarding": Onboarding,
     "Operator": Operator,
     "OwnerDashboard": OwnerDashboard,
     "PrincipalDashboard": PrincipalDashboard,
