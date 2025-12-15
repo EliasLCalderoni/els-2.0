@@ -26,7 +26,7 @@ export default function Messages() {
   });
 
   // STRICT DATA ISOLATION: Block query if user lacks school
-  const canQueryData = user?.school_id;
+  const canQueryData = !!user?.school_id;
 
   const { data: messages = [], isLoading: messagesLoading } = useQuery({
     queryKey: ['messages', user?.school_id, user?.email],
