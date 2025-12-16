@@ -170,74 +170,64 @@ export default function Welcome() {
       animate={{ opacity: fadeOut ? 0 : 1 }}
       transition={{ duration: 0.5 }}
     >
- {/* Realistic double-pulse heart backdrop */}
-<div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-  {/* Soft ambient glow behind */}
-  <motion.div
-    className="absolute rounded-full"
-    style={{
-      width: 900,
-      height: 900,
-      background: `radial-gradient(circle, ${accent}22 0%, transparent 60%)`,
-      filter: "blur(90px)",
-      opacity: 0.5,
-    }}
-    animate={{ scale: [1, 1.08, 1], opacity: [0.35, 0.55, 0.35] }}
-    transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-  />
+ {/* Realistic throbbing heart background */}
+<div className="absolute inset-0 flex items-center justify-center pointer-events-none">
 
-  {/* Shadow / depth */}
+  {/* Deep shadow for depth */}
   <motion.div
     className="absolute"
     style={{
       width: 520,
       height: 520,
-      background: accent,
+      backgroundColor: accent,
       clipPath:
         "path('M12 21s-7.3-4.6-10-9.2C-0.2 8.3 1.1 4.9 4.2 3.5 6.2 2.6 8.5 3 10 4.6c1.5-1.6 3.8-2 5.8-1.1 3.1 1.4 4.4 4.8 2.2 8.3C19.3 16.4 12 21 12 21z')",
-      filter: "blur(46px)",
+      filter: "blur(55px)",
       opacity: 0.22,
-      transform: "translateY(28px)",
+      transform: "translateY(30px)",
     }}
-    animate={{ scale: [1, 1.04, 1.02, 1] }}
+    animate={{
+      scale: [1, 1.03, 0.98, 1],
+    }}
     transition={{
-      duration: 1.4,
+      duration: 1.2,
       repeat: Infinity,
+      times: [0, 0.25, 0.4, 1],
       ease: "easeInOut",
-      times: [0, 0.18, 0.32, 1],
     }}
   />
 
-  {/* Heart body (double beat) */}
+  {/* Main heart */}
   <motion.svg
     viewBox="0 0 24 24"
-    width={440}
-    height={440}
+    width={420}
+    height={420}
     style={{
       color: accent,
-      filter: "drop-shadow(0 40px 90px rgba(0,0,0,0.45)) blur(9px)",
+      filter:
+        "drop-shadow(0 35px 90px rgba(0,0,0,0.45)) blur(7px)",
     }}
     animate={{
-      scale: [1, 1.06, 1.03, 1],
-      y: [0, -4, -2, 0],
+      scale: [1, 1.06, 0.97, 1],
+      rotateX: [0, 3, 0],
     }}
     transition={{
-      duration: 1.4,
+      duration: 1.2,
       repeat: Infinity,
+      times: [0, 0.25, 0.4, 1],
       ease: "easeInOut",
-      times: [0, 0.18, 0.32, 1],
     }}
   >
     <defs>
-      <radialGradient id="heartSurface" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
+      <radialGradient id="heartGradient" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.45" />
         <stop offset="55%" stopColor="currentColor" stopOpacity="1" />
-        <stop offset="100%" stopColor="#000000" stopOpacity="0.25" />
+        <stop offset="100%" stopColor="#000000" stopOpacity="0.3" />
       </radialGradient>
     </defs>
 
     <path
-      fill="url(#heartSurface)"
+      fill="url(#heartGradient)"
       d="M12 21s-7.3-4.6-10-9.2C-0.2 8.3 1.1 4.9 4.2 3.5 6.2 2.6 8.5 3 10 4.6c1.5-1.6 3.8-2 5.8-1.1 3.1 1.4 4.4 4.8 2.2 8.3C19.3 16.4 12 21 12 21z"
     />
   </motion.svg>
@@ -250,20 +240,22 @@ export default function Welcome() {
       height: 160,
       background:
         "radial-gradient(circle, rgba(255,255,255,0.45), transparent 70%)",
-      top: "40%",
-      left: "48%",
-      filter: "blur(20px)",
-      opacity: 0.2,
+      top: "38%",
+      left: "52%",
+      filter: "blur(22px)",
+      opacity: 0.25,
     }}
-    animate={{ opacity: [0.15, 0.28, 0.22, 0.15] }}
+    animate={{
+      opacity: [0.15, 0.35, 0.15],
+    }}
     transition={{
-      duration: 1.4,
+      duration: 1.2,
       repeat: Infinity,
       ease: "easeInOut",
-      times: [0, 0.18, 0.32, 1],
     }}
   />
 </div>
+
 
 
       <div className="relative z-10 text-center max-w-md w-full space-y-8">
