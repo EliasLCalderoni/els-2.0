@@ -235,11 +235,17 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
       <div className="min-h-screen flex w-full overflow-x-hidden" style={{ backgroundColor: style.bg, maxWidth: '100vw' }} data-theme={theme}>
         <Sidebar className="border-r" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
           <SidebarHeader className="p-6" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
-            <div className="flex items-center gap-3">
+            <button 
+              onClick={() => {
+                sessionStorage.removeItem('hasSeenWelcome');
+                navigate(createPageUrl("Welcome"));
+              }}
+              className="flex items-center gap-3 w-full hover:opacity-80 transition-opacity"
+            >
               <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg" style={{ backgroundColor: accent, boxShadow: `0 10px 15px -3px ${accent}40` }}>
                 <GraduationCap className="w-6 h-6" style={{ color: getContrastColor(accent) }} />
               </div>
-              <div>
+              <div className="text-left">
                 <h2 className="font-bold text-lg" style={{ color: style.text }}>ELS</h2>
                 {user?.school_name && (
                   <p className="text-xs truncate" style={{ color: style.textSecondary }}>
@@ -247,7 +253,7 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
                   </p>
                 )}
               </div>
-            </div>
+            </button>
           </SidebarHeader>
           
           <SidebarContent className="p-3 flex flex-col h-full" style={{ backgroundColor: style.sidebar }}>
