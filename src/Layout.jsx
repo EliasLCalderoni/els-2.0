@@ -36,6 +36,9 @@ export default function Layout({ children, currentPageName }) {
   const navigate = useNavigate();
   const [previewRole, setPreviewRole] = useState(null);
   
+  // Hide layout completely on Welcome page
+  const isWelcomePage = location.pathname === createPageUrl("Welcome");
+  
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
     queryFn: () => base44.auth.me(),
@@ -77,12 +80,19 @@ export default function Layout({ children, currentPageName }) {
     );
   }
 
-  // HARD GATE: Enforce onboarding completion for students and teachers
-  const needsOnboarding = (userRole === 'student' || userRole === 'teacher') && 
-    (!user.school_id || !user.grade_id || !user.class_id);
+  // Don't apply onboarding gate on Welcome page
+  if (!isWelcomePage) {
+    const needsOnboarding = (userRole === 'student' || userRole === 'teacher') && 
+      (!user.school_id || !user.grade_id || !user.class_id);
+    
+    if (needsOnboarding) {
+      return <OnboardingGate user={user} />;
+    }
+  }
   
-  if (needsOnboarding) {
-    return <OnboardingGate user={user} />;
+  // If on Welcome page, render without layout
+  if (isWelcomePage) {
+    return <>{children}</>;
   }
 
   // Users access features based on their role (or preview role)

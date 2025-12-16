@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -6,10 +6,12 @@ import { GraduationCap, BookOpen, Sparkles, Loader2, ArrowRight } from "lucide-r
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { getTheme } from "@/components/utils/theme";
+import { motion } from "framer-motion";
 
 export default function Welcome() {
   const navigate = useNavigate();
-  const [logoStyle, setLogoStyle] = useState(1); // Can cycle through different logo styles
+  const [logoStyle, setLogoStyle] = useState(1);
+  const [fadeOut, setFadeOut] = useState(false);
 
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
@@ -46,16 +48,22 @@ export default function Welcome() {
     );
   }
 
-  const handleContinue = () => {
-    // Check if user needs onboarding
+  useEffect(() => {
+    // Check if user has already seen welcome
+    const hasSeenWelcome = sessionStorage.getItem('hasSeenWelcome');
+    if (hasSeenWelcome && user) {
+      // Skip welcome and go directly to dashboard
+      navigateToDashboard();
+    }
+  }, [user]);
+
+  const navigateToDashboard = () => {
     const needsOnboarding = (user?.role_type === 'student' || user?.role_type === 'teacher') && 
       (!user?.school_id || !user?.grade_id || !user?.class_id);
     
     if (needsOnboarding) {
-      // Will be caught by Layout's onboarding gate
       navigate(createPageUrl("Dashboard"));
     } else {
-      // Navigate to appropriate dashboard based on role
       const rolePages = {
         owner: "OwnerDashboard",
         principal: "PrincipalManagement",
@@ -64,6 +72,19 @@ export default function Welcome() {
       };
       navigate(createPageUrl(rolePages[user?.role_type] || "Dashboard"));
     }
+  };
+
+  const handleContinue = () => {
+    // Mark as seen
+    sessionStorage.setItem('hasSeenWelcome', 'true');
+    
+    // Trigger fade out animation
+    setFadeOut(true);
+    
+    // Navigate after animation
+    setTimeout(() => {
+      navigateToDashboard();
+    }, 500);
   };
 
   // Logo Style 1: Geometric Book + Graduation Cap
@@ -142,22 +163,80 @@ export default function Welcome() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
-      {/* Background decoration */}
-      <div className="absolute inset-0 overflow-hidden opacity-20">
-        <div 
-          className="absolute top-20 left-20 w-96 h-96 rounded-full blur-3xl"
+    <motion.div 
+      className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden"
+      style={{ backgroundColor: style.bg }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: fadeOut ? 0 : 1 }}
+      transition={{ duration: 0.5 }}
+    >
+      {/* Animated Background decoration */}
+      <div className="absolute inset-0 overflow-hidden">
+        <motion.div 
+          className="absolute top-20 left-20 w-96 h-96 rounded-full blur-3xl opacity-30"
           style={{ backgroundColor: accent }}
+          animate={{ 
+            scale: [1, 1.2, 1],
+            x: [0, 50, 0],
+            y: [0, -30, 0]
+          }}
+          transition={{ 
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
         />
-        <div 
-          className="absolute bottom-20 right-20 w-96 h-96 rounded-full blur-3xl"
+        <motion.div 
+          className="absolute bottom-20 right-20 w-96 h-96 rounded-full blur-3xl opacity-30"
           style={{ backgroundColor: accent }}
+          animate={{ 
+            scale: [1, 1.3, 1],
+            x: [0, -40, 0],
+            y: [0, 40, 0]
+          }}
+          transition={{ 
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+        />
+        <motion.div 
+          className="absolute top-1/2 left-1/2 w-64 h-64 rounded-full blur-3xl opacity-20"
+          style={{ backgroundColor: accent }}
+          animate={{ 
+            scale: [1, 1.5, 1],
+            rotate: [0, 180, 360]
+          }}
+          transition={{ 
+            duration: 15,
+            repeat: Infinity,
+            ease: "linear"
+          }}
         />
       </div>
 
+      {/* Grid pattern overlay */}
+      <div 
+        className="absolute inset-0 opacity-5"
+        style={{
+          backgroundImage: `linear-gradient(${style.text} 1px, transparent 1px), linear-gradient(90deg, ${style.text} 1px, transparent 1px)`,
+          backgroundSize: '50px 50px'
+        }}
+      />
+
       <div className="relative z-10 text-center max-w-md w-full space-y-8">
         {/* Logo */}
-        <div className="flex justify-center mb-8">
+        <motion.div 
+          className="flex justify-center mb-8"
+          initial={{ scale: 0, rotate: -180 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ 
+            type: "spring",
+            stiffness: 260,
+            damping: 20,
+            delay: 0.1
+          }}
+        >
           <button 
             onClick={() => setLogoStyle((prev) => (prev % 3) + 1)}
             className="focus:outline-none"
@@ -165,21 +244,31 @@ export default function Welcome() {
           >
             {renderLogo()}
           </button>
-        </div>
+        </motion.div>
 
         {/* Welcome Text */}
-        <div className="space-y-3">
+        <motion.div 
+          className="space-y-3"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
           <h1 className="text-5xl font-bold tracking-tight" style={{ color: style.text }}>
             Welcome to ELS
           </h1>
           <p className="text-xl" style={{ color: style.textSecondary }}>
             Your Educational Learning System
           </p>
-        </div>
+        </motion.div>
 
         {/* User Info */}
         {user?.full_name && (
-          <div className="py-4">
+          <motion.div 
+            className="py-4"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+          >
             <p className="text-lg" style={{ color: style.text }}>
               Hello, <span className="font-semibold">{user.full_name}</span>
             </p>
@@ -188,29 +277,41 @@ export default function Welcome() {
                 {user.school_name}
               </p>
             )}
-          </div>
+          </motion.div>
         )}
 
         {/* Continue Button */}
-        <Button
-          onClick={handleContinue}
-          size="lg"
-          className="w-full text-lg py-6 rounded-2xl shadow-xl transform hover:scale-105 transition-all duration-300"
-          style={{ 
-            backgroundColor: accent, 
-            color: getContrastColor(accent),
-            boxShadow: `0 10px 30px -5px ${accent}60`
-          }}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.7 }}
         >
-          Continue
-          <ArrowRight className="w-5 h-5 ml-2" />
-        </Button>
+          <Button
+            onClick={handleContinue}
+            size="lg"
+            className="w-full text-lg py-6 rounded-2xl shadow-xl transform hover:scale-105 transition-all duration-300"
+            style={{ 
+              backgroundColor: accent, 
+              color: getContrastColor(accent),
+              boxShadow: `0 10px 30px -5px ${accent}60`
+            }}
+          >
+            Continue
+            <ArrowRight className="w-5 h-5 ml-2" />
+          </Button>
+        </motion.div>
 
         {/* Small hint for logo cycling */}
-        <p className="text-xs mt-4" style={{ color: style.textSecondary, opacity: 0.5 }}>
+        <motion.p 
+          className="text-xs mt-4" 
+          style={{ color: style.textSecondary, opacity: 0.5 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.5 }}
+          transition={{ delay: 1 }}
+        >
           Click the logo to see different styles
-        </p>
+        </motion.p>
       </div>
-    </div>
+    </motion.div>
   );
 }
