@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import WelcomeCard from "../components/dashboard/WelcomeCard";
+import WelcomeScreen from "../components/WelcomeScreen";
 import { format, differenceInDays } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, ChevronDown, ChevronUp, Calendar, BookOpen } from "lucide-react";
@@ -98,15 +99,9 @@ export default function Dashboard() {
     );
   }
 
-  // HARD GATE: Redirect if onboarding incomplete
+  // Show welcome screen if onboarding incomplete
   if (!canQueryData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
-        <div className="text-center">
-          <p style={{ color: style.text }}>{t('fillAllFields')}</p>
-        </div>
-      </div>
-    );
+    return <WelcomeScreen user={user} onContinue={() => window.location.href = createPageUrl("Settings")} />;
   }
 
   const allAssignments = homework.filter(h => h.status !== 'completed');

@@ -77,12 +77,14 @@ export default function Layout({ children, currentPageName }) {
     );
   }
 
-  // HARD GATE: Enforce onboarding completion for students and teachers
-  const needsOnboarding = (userRole === 'student' || userRole === 'teacher') && 
-    (!user.school_id || !user.grade_id || !user.class_id);
-  
-  if (needsOnboarding) {
-    return <OnboardingGate user={user} />;
+  // Check if showing welcome screen (no school/grade/class data)
+  const showingWelcomeScreen = (userRole === 'student' || userRole === 'teacher') && 
+    (!user.school_id || !user.grade_id || !user.class_id) &&
+    (currentPageName === 'Dashboard' || currentPageName === 'Homework' || currentPageName === 'StudentSchedule');
+
+  // If showing welcome screen, render without sidebar
+  if (showingWelcomeScreen) {
+    return children;
   }
 
   // Users access features based on their role (or preview role)
