@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { createPageUrl } from "@/utils";
 import WelcomeCard from "../components/dashboard/WelcomeCard";
 import WelcomeScreen from "../components/WelcomeScreen";
 import { format, differenceInDays } from "date-fns";
