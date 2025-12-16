@@ -18,8 +18,24 @@ export default function Home() {
 
   useEffect(() => {
     if (!isLoading && user) {
-      // Always navigate to Welcome page first
-      navigate(createPageUrl('Welcome'), { replace: true });
+      // Check if already seen welcome this session
+      const hasSeenWelcome = sessionStorage.getItem('hasSeenWelcome');
+      if (hasSeenWelcome) {
+        // Skip to dashboard
+        const roleType = user.role_type || 'student';
+        if (roleType === 'owner') {
+          navigate(createPageUrl('OwnerDashboard'), { replace: true });
+        } else if (roleType === 'principal') {
+          navigate(createPageUrl('PrincipalManagement'), { replace: true });
+        } else if (roleType === 'teacher') {
+          navigate(createPageUrl('TeacherDashboard'), { replace: true });
+        } else {
+          navigate(createPageUrl('Dashboard'), { replace: true });
+        }
+      } else {
+        // Show welcome first
+        navigate(createPageUrl('Welcome'), { replace: true });
+      }
     }
   }, [user, isLoading, navigate]);
 

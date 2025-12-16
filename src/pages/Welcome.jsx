@@ -12,8 +12,6 @@ export default function Welcome() {
   const navigate = useNavigate();
   const [logoStyle, setLogoStyle] = useState(1);
   const [fadeOut, setFadeOut] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [cursorTrail, setCursorTrail] = useState([]);
 
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
@@ -50,38 +48,14 @@ export default function Welcome() {
     );
   }
 
+  // Don't auto-skip - always show welcome on first load
   useEffect(() => {
-    // Check if user has already seen welcome
     const hasSeenWelcome = sessionStorage.getItem('hasSeenWelcome');
-    if (hasSeenWelcome && user) {
-      // Skip welcome and go directly to dashboard
+    // Only skip if seen in this session AND not first page load
+    if (hasSeenWelcome && user && window.location.pathname !== createPageUrl("Welcome")) {
       navigateToDashboard();
     }
   }, [user]);
-
-  // Track mouse movement for interactive elements
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMousePosition({ x: e.clientX, y: e.clientY });
-      
-      // Add to trail
-      setCursorTrail((prev) => {
-        const newTrail = [...prev, { x: e.clientX, y: e.clientY, id: Date.now() }];
-        return newTrail.slice(-15); // Keep last 15 positions
-      });
-    };
-
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  // Clean up old trail items
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCursorTrail((prev) => prev.filter((_, idx) => idx > prev.length - 10));
-    }, 50);
-    return () => clearInterval(interval);
-  }, []);
 
   const navigateToDashboard = () => {
     const needsOnboarding = (user?.role_type === 'student' || user?.role_type === 'teacher') && 
@@ -196,20 +170,21 @@ export default function Welcome() {
       animate={{ opacity: fadeOut ? 0 : 1 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Animated Background decoration with smooth gradients */}
+      {/* Smooth animated background with accent color gradients */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div 
-          className="absolute w-[600px] h-[600px] rounded-full blur-[120px]"
+          className="absolute w-[600px] h-[600px] rounded-full"
           style={{ 
-            background: `radial-gradient(circle, ${accent}40 0%, ${accent}10 50%, transparent 100%)`,
+            background: `radial-gradient(circle, ${accent}50 0%, ${accent}20 40%, transparent 70%)`,
+            filter: 'blur(120px)',
             left: '10%',
             top: '10%'
           }}
           animate={{ 
-            scale: [1, 1.15, 1],
-            x: [0, 30, 0],
-            y: [0, -20, 0],
-            opacity: [0.3, 0.4, 0.3]
+            scale: [1, 1.2, 1],
+            x: [0, 40, 0],
+            y: [0, -25, 0],
+            opacity: [0.4, 0.6, 0.4]
           }}
           transition={{ 
             duration: 8,
@@ -218,17 +193,18 @@ export default function Welcome() {
           }}
         />
         <motion.div 
-          className="absolute w-[700px] h-[700px] rounded-full blur-[120px]"
+          className="absolute w-[700px] h-[700px] rounded-full"
           style={{ 
-            background: `radial-gradient(circle, ${accent}40 0%, ${accent}10 50%, transparent 100%)`,
+            background: `radial-gradient(circle, ${accent}50 0%, ${accent}20 40%, transparent 70%)`,
+            filter: 'blur(120px)',
             right: '10%',
             bottom: '10%'
           }}
           animate={{ 
-            scale: [1, 1.2, 1],
-            x: [0, -30, 0],
-            y: [0, 30, 0],
-            opacity: [0.3, 0.5, 0.3]
+            scale: [1, 1.25, 1],
+            x: [0, -35, 0],
+            y: [0, 35, 0],
+            opacity: [0.4, 0.7, 0.4]
           }}
           transition={{ 
             duration: 10,
@@ -237,64 +213,25 @@ export default function Welcome() {
           }}
         />
         <motion.div 
-          className="absolute w-[500px] h-[500px] rounded-full blur-[100px]"
+          className="absolute w-[500px] h-[500px] rounded-full"
           style={{ 
-            background: `radial-gradient(circle, ${accent}30 0%, ${accent}08 50%, transparent 100%)`,
+            background: `radial-gradient(circle, ${accent}40 0%, ${accent}15 50%, transparent 70%)`,
+            filter: 'blur(100px)',
             left: '50%',
             top: '50%',
             transform: 'translate(-50%, -50%)'
           }}
           animate={{ 
-            scale: [1, 1.3, 1],
-            rotate: [0, 180, 360],
-            opacity: [0.2, 0.35, 0.2]
+            scale: [1, 1.35, 1],
+            opacity: [0.3, 0.5, 0.3]
           }}
           transition={{ 
-            duration: 15,
+            duration: 12,
             repeat: Infinity,
-            ease: "linear"
+            ease: "easeInOut"
           }}
         />
-
-        {/* Interactive cursor orb that follows mouse */}
-        <motion.div
-          className="absolute w-32 h-32 rounded-full blur-2xl pointer-events-none"
-          style={{
-            background: `radial-gradient(circle, ${accent}60 0%, transparent 70%)`,
-            left: mousePosition.x - 64,
-            top: mousePosition.y - 64,
-          }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.4 }}
-          transition={{ type: "spring", damping: 30, stiffness: 200 }}
-        />
-
-        {/* Cursor trail effect */}
-        {cursorTrail.map((pos, idx) => (
-          <motion.div
-            key={pos.id}
-            className="absolute w-2 h-2 rounded-full pointer-events-none"
-            style={{
-              background: accent,
-              left: pos.x,
-              top: pos.y,
-              opacity: (idx + 1) / cursorTrail.length * 0.5
-            }}
-            initial={{ scale: 1, opacity: 0.5 }}
-            animate={{ scale: 0, opacity: 0 }}
-            transition={{ duration: 0.6 }}
-          />
-        ))}
       </div>
-
-      {/* Grid pattern overlay */}
-      <div 
-        className="absolute inset-0 opacity-5"
-        style={{
-          backgroundImage: `linear-gradient(${style.text} 1px, transparent 1px), linear-gradient(90deg, ${style.text} 1px, transparent 1px)`,
-          backgroundSize: '50px 50px'
-        }}
-      />
 
       <div className="relative z-10 text-center max-w-md w-full space-y-8">
         {/* Logo */}
@@ -352,20 +289,38 @@ export default function Welcome() {
           </motion.div>
         )}
 
-        {/* Continue Button */}
+        {/* Continue Button with pulsing effect */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.7 }}
+          className="relative"
         >
+          {/* Pulsing background glow */}
+          <motion.div
+            className="absolute inset-0 rounded-2xl"
+            style={{ 
+              backgroundColor: accent,
+              filter: 'blur(20px)'
+            }}
+            animate={{ 
+              scale: [1, 1.15, 1],
+              opacity: [0.4, 0.7, 0.4]
+            }}
+            transition={{ 
+              duration: 2,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          />
           <Button
             onClick={handleContinue}
             size="lg"
-            className="w-full text-lg py-6 rounded-2xl shadow-xl transform hover:scale-105 transition-all duration-300"
+            className="w-full text-lg py-6 rounded-2xl shadow-xl transform hover:scale-105 transition-all duration-300 relative z-10"
             style={{ 
               backgroundColor: accent, 
               color: getContrastColor(accent),
-              boxShadow: `0 10px 30px -5px ${accent}60`
+              boxShadow: `0 10px 30px -5px ${accent}80`
             }}
           >
             Continue
