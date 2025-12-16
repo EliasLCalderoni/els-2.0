@@ -170,7 +170,7 @@ export default function Welcome() {
       animate={{ opacity: fadeOut ? 0 : 1 }}
       transition={{ duration: 0.5 }}
     >
- {/* Realistic pumping heart backdrop */}
+        {/* Realistic pumping heart backdrop */}
 <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
   {/* soft dark overlay so text stays readable */}
   <div
