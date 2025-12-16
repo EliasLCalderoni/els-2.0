@@ -37,7 +37,7 @@ export default function Layout({ children, currentPageName }) {
   const [previewRole, setPreviewRole] = useState(null);
   
   // Hide layout completely on Welcome page
-  const isWelcomePage = location.pathname === createPageUrl("Welcome");
+const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
   
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
