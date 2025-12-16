@@ -170,68 +170,101 @@ export default function Welcome() {
       animate={{ opacity: fadeOut ? 0 : 1 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Smooth animated background with accent color gradients */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div 
-          className="absolute w-[600px] h-[600px] rounded-full"
-          style={{ 
-            background: `radial-gradient(circle, ${accent}50 0%, ${accent}20 40%, transparent 70%)`,
-            filter: 'blur(120px)',
-            left: '10%',
-            top: '10%'
-          }}
-          animate={{ 
-            scale: [1, 1.2, 1],
-            x: [0, 40, 0],
-            y: [0, -25, 0],
-            opacity: [0.4, 0.6, 0.4]
-          }}
-          transition={{ 
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-        <motion.div 
-          className="absolute w-[700px] h-[700px] rounded-full"
-          style={{ 
-            background: `radial-gradient(circle, ${accent}50 0%, ${accent}20 40%, transparent 70%)`,
-            filter: 'blur(120px)',
-            right: '10%',
-            bottom: '10%'
-          }}
-          animate={{ 
-            scale: [1, 1.25, 1],
-            x: [0, -35, 0],
-            y: [0, 35, 0],
-            opacity: [0.4, 0.7, 0.4]
-          }}
-          transition={{ 
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-        <motion.div 
-          className="absolute w-[500px] h-[500px] rounded-full"
-          style={{ 
-            background: `radial-gradient(circle, ${accent}40 0%, ${accent}15 50%, transparent 70%)`,
-            filter: 'blur(100px)',
-            left: '50%',
-            top: '50%',
-            transform: 'translate(-50%, -50%)'
-          }}
-          animate={{ 
-            scale: [1, 1.35, 1],
-            opacity: [0.3, 0.5, 0.3]
-          }}
-          transition={{ 
-            duration: 12,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-      </div>
+ {/* Realistic double-pulse heart backdrop */}
+<div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+  {/* Soft ambient glow behind */}
+  <motion.div
+    className="absolute rounded-full"
+    style={{
+      width: 900,
+      height: 900,
+      background: `radial-gradient(circle, ${accent}22 0%, transparent 60%)`,
+      filter: "blur(90px)",
+      opacity: 0.5,
+    }}
+    animate={{ scale: [1, 1.08, 1], opacity: [0.35, 0.55, 0.35] }}
+    transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+  />
+
+  {/* Shadow / depth */}
+  <motion.div
+    className="absolute"
+    style={{
+      width: 520,
+      height: 520,
+      background: accent,
+      clipPath:
+        "path('M12 21s-7.3-4.6-10-9.2C-0.2 8.3 1.1 4.9 4.2 3.5 6.2 2.6 8.5 3 10 4.6c1.5-1.6 3.8-2 5.8-1.1 3.1 1.4 4.4 4.8 2.2 8.3C19.3 16.4 12 21 12 21z')",
+      filter: "blur(46px)",
+      opacity: 0.22,
+      transform: "translateY(28px)",
+    }}
+    animate={{ scale: [1, 1.04, 1.02, 1] }}
+    transition={{
+      duration: 1.4,
+      repeat: Infinity,
+      ease: "easeInOut",
+      times: [0, 0.18, 0.32, 1],
+    }}
+  />
+
+  {/* Heart body (double beat) */}
+  <motion.svg
+    viewBox="0 0 24 24"
+    width={440}
+    height={440}
+    style={{
+      color: accent,
+      filter: "drop-shadow(0 40px 90px rgba(0,0,0,0.45)) blur(9px)",
+    }}
+    animate={{
+      scale: [1, 1.06, 1.03, 1],
+      y: [0, -4, -2, 0],
+    }}
+    transition={{
+      duration: 1.4,
+      repeat: Infinity,
+      ease: "easeInOut",
+      times: [0, 0.18, 0.32, 1],
+    }}
+  >
+    <defs>
+      <radialGradient id="heartSurface" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.42" />
+        <stop offset="55%" stopColor="currentColor" stopOpacity="1" />
+        <stop offset="100%" stopColor="#000000" stopOpacity="0.25" />
+      </radialGradient>
+    </defs>
+
+    <path
+      fill="url(#heartSurface)"
+      d="M12 21s-7.3-4.6-10-9.2C-0.2 8.3 1.1 4.9 4.2 3.5 6.2 2.6 8.5 3 10 4.6c1.5-1.6 3.8-2 5.8-1.1 3.1 1.4 4.4 4.8 2.2 8.3C19.3 16.4 12 21 12 21z"
+    />
+  </motion.svg>
+
+  {/* Specular highlight */}
+  <motion.div
+    className="absolute rounded-full"
+    style={{
+      width: 160,
+      height: 160,
+      background:
+        "radial-gradient(circle, rgba(255,255,255,0.45), transparent 70%)",
+      top: "40%",
+      left: "48%",
+      filter: "blur(20px)",
+      opacity: 0.2,
+    }}
+    animate={{ opacity: [0.15, 0.28, 0.22, 0.15] }}
+    transition={{
+      duration: 1.4,
+      repeat: Infinity,
+      ease: "easeInOut",
+      times: [0, 0.18, 0.32, 1],
+    }}
+  />
+</div>
+
 
       <div className="relative z-10 text-center max-w-md w-full space-y-8">
         {/* Logo */}
