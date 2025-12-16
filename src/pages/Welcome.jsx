@@ -170,7 +170,66 @@ export default function Welcome() {
       animate={{ opacity: fadeOut ? 0 : 1 }}
       transition={{ duration: 0.5 }}
     >
- 
+ {/* Realistic pumping heart backdrop */}
+<div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+  {/* soft dark overlay so text stays readable */}
+  <div
+    className="absolute inset-0"
+    style={{
+      background:
+        "radial-gradient(circle at center, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.75) 100%)",
+    }}
+  />
+
+  {/* heart shadow */}
+  <motion.div
+    className="absolute"
+    style={{
+      width: 520,
+      height: 520,
+      backgroundColor: "rgba(0,0,0,0.45)",
+      filter: "blur(60px)",
+      borderRadius: "9999px",
+      transform: "translateY(70px)",
+    }}
+    animate={{
+      scale: [1, 1.04, 0.99, 1.02, 1],
+      opacity: [0.35, 0.45, 0.35, 0.42, 0.35],
+    }}
+    transition={{
+      duration: 1.1,
+      repeat: Infinity,
+      ease: "easeInOut",
+      times: [0, 0.18, 0.35, 0.55, 1],
+    }}
+  />
+
+  {/* actual heart image */}
+  <motion.img
+    src="/heart.png"
+    alt=""
+    className="absolute select-none"
+    style={{
+      width: 520,
+      height: 520,
+      objectFit: "contain",
+      filter: "blur(6px) drop-shadow(0 40px 90px rgba(0,0,0,0.45))",
+      opacity: 0.55,
+    }}
+    animate={{
+      scale: [1, 1.06, 0.98, 1.03, 1],
+      rotate: [0, -0.3, 0.2, 0, 0],
+      y: [0, -6, 2, -3, 0],
+    }}
+    transition={{
+      duration: 1.1,
+      repeat: Infinity,
+      ease: "easeInOut",
+      times: [0, 0.18, 0.35, 0.55, 1],
+    }}
+  />
+</div>
+
 
       <div className="relative z-10 text-center max-w-md w-full space-y-8">
         {/* Logo */}
