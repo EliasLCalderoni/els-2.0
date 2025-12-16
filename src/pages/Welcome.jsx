@@ -417,7 +417,7 @@ export default function Welcome() {
           animate={{ opacity: 0.5 }}
           transition={{ delay: 1 }}
         >
-          Click the logo to see different styles
+          For the love you almost had
         </motion.p>
       </div>
     </motion.div>
