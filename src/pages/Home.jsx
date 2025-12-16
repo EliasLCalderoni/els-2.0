@@ -18,18 +18,8 @@ export default function Home() {
 
   useEffect(() => {
     if (!isLoading && user) {
-      const roleType = user.role_type || 'student';
-      
-      // Route based on actual user role
-      if (roleType === 'owner') {
-        navigate(createPageUrl('OwnerDashboard'), { replace: true });
-      } else if (roleType === 'principal') {
-        navigate(createPageUrl('PrincipalManagement'), { replace: true });
-      } else if (roleType === 'teacher') {
-        navigate(createPageUrl('TeacherDashboard'), { replace: true });
-      } else {
-        navigate(createPageUrl('Dashboard'), { replace: true });
-      }
+      // Always navigate to Welcome page first
+      navigate(createPageUrl('Welcome'), { replace: true });
     }
   }, [user, isLoading, navigate]);
 
