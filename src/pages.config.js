@@ -1,6 +1,7 @@
 import AIAssistant from './pages/AIAssistant';
 import AcceptInvite from './pages/AcceptInvite';
 import Activities from './pages/Activities';
+import Dashboard from './pages/Dashboard';
 import Grades from './pages/Grades';
 import Home from './pages/Home';
 import Homework from './pages/Homework';
@@ -24,7 +25,6 @@ import TeacherHomework from './pages/TeacherHomework';
 import TechSupport from './pages/TechSupport';
 import Tests from './pages/Tests';
 import Welcome from './pages/Welcome';
-import Dashboard from './pages/Dashboard';
 import __Layout from './Layout.jsx';
 
 
@@ -32,6 +32,7 @@ export const PAGES = {
     "AIAssistant": AIAssistant,
     "AcceptInvite": AcceptInvite,
     "Activities": Activities,
+    "Dashboard": Dashboard,
     "Grades": Grades,
     "Home": Home,
     "Homework": Homework,
@@ -55,7 +56,6 @@ export const PAGES = {
     "TechSupport": TechSupport,
     "Tests": Tests,
     "Welcome": Welcome,
-    "Dashboard": Dashboard,
 }
 
 export const pagesConfig = {
