@@ -170,147 +170,134 @@ export default function Welcome() {
       animate={{ opacity: fadeOut ? 0 : 1 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Heart background (SVG) */}
-<div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
-  {/* soft vignette so text stays readable */}
+     {/* Heart + fountain background */}
+<div className="absolute inset-0 overflow-hidden pointer-events-none">
+  {/* Soft vignette to keep text readable */}
   <div
     className="absolute inset-0"
     style={{
       background:
-        "radial-gradient(circle at 50% 40%, rgba(0,0,0,0.15), rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.75) 100%)",
+        "radial-gradient(circle at 50% 40%, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.55) 70%, rgba(0,0,0,0.75) 100%)",
     }}
   />
 
-  {/* blurred glow behind the heart */}
-  <motion.div
-    className="absolute"
-    style={{
-      width: "min(640px, 92vw)",
-      height: "min(640px, 92vw)",
-      background: accent,
-      filter: "blur(80px)",
-      opacity: 0.22,
-      transform: "translateY(28px)",
-      clipPath:
-        "path('M 256 472 C 140 392 60 316 60 214 C 60 142 112 92 176 92 C 214 92 246 112 256 132 C 266 112 298 92 336 92 C 400 92 452 142 452 214 C 452 316 372 392 256 472 Z')",
-    }}
-    animate={{
-      scale: [1, 1.04, 1, 1.055, 1], // "lub-dub" feel
-    }}
-    transition={{
-      duration: 1.15,
-      repeat: Infinity,
-      ease: "easeInOut",
-      times: [0, 0.18, 0.36, 0.58, 1],
-    }}
-  />
-
-  {/* main heart */}
-  <motion.svg
-    viewBox="0 0 512 512"
-    width="min(520px, 86vw)"
-    height="min(520px, 86vw)"
-    style={{
-      filter:
-        "blur(6px) drop-shadow(0 45px 110px rgba(0,0,0,0.45))",
-      opacity: 0.60,
-      transformStyle: "preserve-3d",
-    }}
-    animate={{
-      scale: [1, 1.04, 1, 1.06, 1], // lub-dub
-      rotateX: [0, 6, 0],
-      rotateY: [0, -5, 0],
-    }}
-    transition={{
-      duration: 1.15,
-      repeat: Infinity,
-      ease: "easeInOut",
-      times: [0, 0.18, 0.36, 0.58, 1],
-    }}
-  >
-    <defs>
-      {/* deeper red base */}
-      <linearGradient id="heartBase" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#ff3b3b" />
-        <stop offset="45%" stopColor="#d80f1a" />
-        <stop offset="100%" stopColor="#7a050b" />
-      </linearGradient>
-
-      {/* soft highlight like your photo */}
-      <radialGradient id="heartHighlight" cx="35%" cy="25%" r="60%">
-        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
-        <stop offset="35%" stopColor="#ffffff" stopOpacity="0.10" />
-        <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-      </radialGradient>
-
-      {/* subtle rim shading */}
-      <radialGradient id="heartShade" cx="70%" cy="75%" r="70%">
-        <stop offset="0%" stopColor="#000000" stopOpacity="0" />
-        <stop offset="70%" stopColor="#000000" stopOpacity="0.15" />
-        <stop offset="100%" stopColor="#000000" stopOpacity="0.28" />
-      </radialGradient>
-    </defs>
-
-    {/* HEART SHAPE (same silhouette style as your screenshot) */}
-    <path
-      d="M 256 472
-         C 140 392 60 316 60 214
-         C 60 142 112 92 176 92
-         C 214 92 246 112 256 132
-         C 266 112 298 92 336 92
-         C 400 92 452 142 452 214
-         C 452 316 372 392 256 472 Z"
-      fill="url(#heartBase)"
+  {/* 3D-ish beating heart (blurred a bit, centered) */}
+  <div className="absolute inset-0 flex items-center justify-center">
+    {/* shadow depth */}
+    <motion.div
+      className="absolute"
+      style={{
+        width: 520,
+        height: 520,
+        background: accent,
+        clipPath:
+          "path('M12 21s-7.3-4.6-10-9.2C-0.2 8.3 1.1 4.9 4.2 3.5 6.2 2.6 8.5 3 10 4.6c1.5-1.6 3.8-2 5.8-1.1 3.1 1.4 4.4 4.8 2.2 8.3C19.3 16.4 12 21 12 21z')",
+        filter: "blur(48px)",
+        opacity: 0.18,
+        transform: "translateY(22px)",
+      }}
+      animate={{ scale: [1, 1.05, 1, 1.02, 1] }} // “lub-dub”
+      transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
     />
 
-    {/* highlight blob */}
-    <path
-      d="M 170 165
-         C 165 120 215 98 250 125
-         C 215 135 205 165 214 192
-         C 198 190 182 182 170 165 Z"
-      fill="url(#heartHighlight)"
-    />
+    {/* main heart */}
+    <motion.svg
+      viewBox="0 0 24 24"
+      width={440}
+      height={440}
+      style={{
+        color: accent,
+        filter: "drop-shadow(0 30px 80px rgba(0,0,0,0.35)) blur(8px)",
+        transformStyle: "preserve-3d",
+      }}
+      animate={{
+        scale: [1, 1.06, 1, 1.035, 1], // “lub-dub”
+        rotateX: [0, 4, 0],
+      }}
+      transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+    >
+      <defs>
+        <radialGradient id="heartLight" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
+          <stop offset="60%" stopColor="currentColor" stopOpacity="1" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0.25" />
+        </radialGradient>
+      </defs>
 
-    {/* shading overlay */}
-    <path
-      d="M 256 472
-         C 140 392 60 316 60 214
-         C 60 142 112 92 176 92
-         C 214 92 246 112 256 132
-         C 266 112 298 92 336 92
-         C 400 92 452 142 452 214
-         C 452 316 372 392 256 472 Z"
-      fill="url(#heartShade)"
-    />
-  </motion.svg>
+      <path
+        fill="url(#heartLight)"
+        d="M12 21s-7.3-4.6-10-9.2C-0.2 8.3 1.1 4.9 4.2 3.5 6.2 2.6 8.5 3 10 4.6c1.5-1.6 3.8-2 5.8-1.1 3.1 1.4 4.4 4.8 2.2 8.3C19.3 16.4 12 21 12 21z"
+      />
+    </motion.svg>
 
-  {/* extra specular sweep */}
-  <motion.div
-    className="absolute"
-    style={{
-      width: "min(240px, 40vw)",
-      height: "min(240px, 40vw)",
-      borderRadius: 9999,
-      background:
-        "radial-gradient(circle, rgba(255,255,255,0.35), transparent 70%)",
-      filter: "blur(18px)",
-      opacity: 0.18,
-      transform: "translate(-40px, -55px)",
-    }}
-    animate={{
-      opacity: [0.10, 0.22, 0.10, 0.26, 0.10],
-      x: [-30, -20, -30, -10, -30],
-      y: [-55, -60, -55, -65, -55],
-    }}
-    transition={{
-      duration: 1.15,
-      repeat: Infinity,
-      ease: "easeInOut",
-      times: [0, 0.18, 0.36, 0.58, 1],
-    }}
-  />
+    {/* specular highlight */}
+    <motion.div
+      className="absolute rounded-full"
+      style={{
+        width: 180,
+        height: 180,
+        background:
+          "radial-gradient(circle, rgba(255,255,255,0.45), transparent 70%)",
+        top: "38%",
+        left: "48%",
+        filter: "blur(18px)",
+        opacity: 0.22,
+      }}
+      animate={{ opacity: [0.14, 0.28, 0.16, 0.24, 0.14] }}
+      transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+    />
+  </div>
+
+  {/* Fountain of school “ideas” streaming upward */}
+  {Array.from({ length: 18 }).map((_, i) => {
+    const icons = [BookOpen, GraduationCap, Sparkles];
+    const Icon = icons[i % icons.length];
+
+    // deterministic variation (no Math.random)
+    const x = ((i % 6) - 2.5) * 60;          // spread left/right
+    const drift = (i % 2 === 0 ? 1 : -1) * (30 + i * 2);
+    const size = 18 + (i % 4) * 6;
+    const delay = i * 0.12;
+    const duration = 2.2 + (i % 5) * 0.25;
+    const startY = 80; // start just above heart center
+    const endY = -520; // float up off screen
+
+    return (
+      <motion.div
+        key={i}
+        className="absolute left-1/2 top-1/2"
+        style={{
+          transform: `translate(-50%, -50%) translateX(${x}px) translateY(${startY}px)`,
+          opacity: 0,
+        }}
+        animate={{
+          opacity: [0, 0.75, 0.75, 0],
+          x: [0, drift, drift * 1.15],
+          y: [0, endY],
+          rotate: [0, (i % 2 === 0 ? 18 : -18), (i % 2 === 0 ? 30 : -30)],
+          scale: [0.9, 1.05, 1],
+        }}
+        transition={{
+          delay,
+          duration,
+          repeat: Infinity,
+          ease: "easeOut",
+        }}
+      >
+        <Icon
+          style={{
+            width: size,
+            height: size,
+            color: accent,
+            filter: "blur(0.3px) drop-shadow(0 10px 24px rgba(0,0,0,0.35))",
+            opacity: 0.85,
+          }}
+        />
+      </motion.div>
+    );
+  })}
 </div>
+
 
 
 
