@@ -205,8 +205,7 @@ export default function Welcome() {
 
       {/* Heart background (SVG) - only show if no custom background */}
       {!backgroundUrl && (
-        <>
-<div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
   {/* soft vignette so text stays readable */}
   <div
     className="absolute inset-0"
@@ -345,7 +344,7 @@ export default function Welcome() {
       times: [0, 0.18, 0.36, 0.58, 1],
     }}
   />
-</div>
+        </div>
       )}
 
       <div className="relative z-10 text-center max-w-md w-full space-y-8">
