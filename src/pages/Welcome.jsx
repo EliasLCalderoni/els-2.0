@@ -348,7 +348,6 @@ export default function Welcome() {
 </div>
       )}
 
-
       <div className="relative z-10 text-center max-w-md w-full space-y-8">
         {/* Logo */}
         <motion.div 
