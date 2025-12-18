@@ -417,7 +417,7 @@ export default function Welcome() {
           animate={{ opacity: 0.5 }}
           transition={{ delay: 1 }}
         >
-          Work hard
+          Dream big Work hard
         </motion.p>
       </div>
     </motion.div>
