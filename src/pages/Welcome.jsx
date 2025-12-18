@@ -20,15 +20,6 @@ export default function Welcome() {
     staleTime: 0,
   });
 
-  const { data: appSettings } = useQuery({
-    queryKey: ['appSettings'],
-    queryFn: async () => {
-      const list = await base44.entities.AppSettings.list();
-      return list[0] || null;
-    },
-    staleTime: 60000,
-  });
-
   const theme = user?.theme || 'dark';
   const accent = user?.accent_color || '#ef4444';
   const themeTokens = getTheme(theme);
@@ -171,19 +162,6 @@ export default function Welcome() {
     }
   };
 
-  // Determine which background to use based on screen size
-  const [isMobile, setIsMobile] = React.useState(window.innerWidth < 768);
-
-  React.useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const backgroundUrl = isMobile ? appSettings?.welcome_bg_mobile_url : appSettings?.welcome_bg_desktop_url;
-  const blurEnabled = isMobile ? appSettings?.welcome_bg_mobile_blur_enabled : appSettings?.welcome_bg_desktop_blur_enabled;
-  const blurPx = isMobile ? appSettings?.welcome_bg_mobile_blur_px : appSettings?.welcome_bg_desktop_blur_px;
-
   return (
     <motion.div 
       className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden"
@@ -192,20 +170,8 @@ export default function Welcome() {
       animate={{ opacity: fadeOut ? 0 : 1 }}
       transition={{ duration: 0.5 }}
     >
-      {/* Custom uploaded background if available */}
-      {backgroundUrl && (
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage: `url(${backgroundUrl})`,
-            filter: blurEnabled ? `blur(${blurPx || 0}px)` : 'none'
-          }}
-        />
-      )}
-
-      {/* Heart background (SVG) - only show if no custom background */}
-      {!backgroundUrl && (
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+      {/* Heart background (SVG) */}
+<div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
   {/* soft vignette so text stays readable */}
   <div
     className="absolute inset-0"
@@ -344,8 +310,8 @@ export default function Welcome() {
       times: [0, 0.18, 0.36, 0.58, 1],
     }}
   />
-        </div>
-      )}
+</div>
+
 
       <div className="relative z-10 text-center max-w-md w-full space-y-8">
         {/* Logo */}

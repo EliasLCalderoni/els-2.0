@@ -12,7 +12,6 @@ import { Shield, Users, Loader2, Search, Crown, GraduationCap, UserCheck, Buildi
 import { toast } from "sonner";
 import { getTranslation } from "@/components/utils/translations";
 import { getTheme } from "@/components/utils/theme";
-import WelcomeBgManager from "@/components/owner/WelcomeBgManager";
 
 export default function OwnerDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -278,11 +277,6 @@ export default function OwnerDashboard() {
             )}
           </CardContent>
         </Card>
-
-        {/* Welcome Page Background Manager (Owner Only) */}
-        <div className="mb-8">
-          <WelcomeBgManager theme={theme} style={style} accent={accent} getContrastColor={getContrastColor} />
-        </div>
 
         {/* Stats Cards */}
         <div className="grid md:grid-cols-4 gap-6 mb-8">
