@@ -384,6 +384,18 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton 
+                      onClick={() => base44.auth.logout()}
+                      className="transition-all duration-200 rounded-xl mb-1"
+                      style={{ color: style.textSecondary }}
+                    >
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <RefreshCw className="w-5 h-5" />
+                        <span>{t('logout')}</span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                   </SidebarMenu>
                   </SidebarGroupContent>
                   </SidebarGroup>
