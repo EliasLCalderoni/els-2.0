@@ -48,17 +48,23 @@ export default function Welcome() {
     );
   }
 
-  // Don't auto-skip - always show welcome on first load
+  // Auto-redirect if user has already seen Welcome
   useEffect(() => {
     const hasSeenWelcome = sessionStorage.getItem('hasSeenWelcome');
-    // Only skip if seen in this session AND not first page load
-    if (hasSeenWelcome && user && window.location.pathname !== createPageUrl("Welcome")) {
+    if (hasSeenWelcome && user) {
       navigateToDashboard();
     }
   }, [user]);
 
   const navigateToDashboard = () => {
-    const needsOnboarding = (user?.role_type === 'student' || user?.role_type === 'teacher') && 
+    // SECURITY: Determine role from authenticated user data only
+    const OWNER_EMAIL = "elias.l.calderoni@gmail.com";
+    const isOwner = user?.email === OWNER_EMAIL;
+    
+    // Effective role - owner always wins
+    const effectiveRole = isOwner ? 'owner' : (user?.role_type || 'student');
+    
+    const needsOnboarding = (effectiveRole === 'student' || effectiveRole === 'teacher') && 
       (!user?.school_id || !user?.grade_id || !user?.class_id);
     
     if (needsOnboarding) {
@@ -70,7 +76,7 @@ export default function Welcome() {
         teacher: "TeacherDashboard",
         student: "Dashboard"
       };
-      navigate(createPageUrl(rolePages[user?.role_type] || "Dashboard"));
+      navigate(createPageUrl(rolePages[effectiveRole] || "Dashboard"));
     }
   };
 
