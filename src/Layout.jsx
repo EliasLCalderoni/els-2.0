@@ -53,11 +53,15 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
   // Owner preview mode - only use if user is loaded
   const OWNER_EMAIL = "elias.l.calderoni@gmail.com";
   const isActualOwner = user?.email === OWNER_EMAIL;
-  const userRole = user ? (isActualOwner && !previewRole ? 'owner' : (user.role_type || 'student')) : null;
-  const effectiveRole = previewRole || userRole;
+  
+  // Determine base user role (not affected by preview)
+  const baseUserRole = user ? (isActualOwner ? 'owner' : (user.role_type || 'student')) : null;
+  
+  // Effective role for UI/navigation (can be preview)
+  const effectiveRole = previewRole || baseUserRole;
 
   // HARD GATE: Wait for auth to fully resolve
-  if (userLoading || !user || !userRole) {
+  if (userLoading || !user || !baseUserRole) {
     const accent = user?.accent_color || '#ef4444';
     const themeTokens = getTheme(theme);
     const style = {
@@ -80,9 +84,9 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
     );
   }
 
-  // Don't apply onboarding gate on Welcome page
-  if (!isWelcomePage) {
-    const needsOnboarding = (userRole === 'student' || userRole === 'teacher') && 
+  // Don't apply onboarding gate on Welcome page or when owner is previewing
+  if (!isWelcomePage && !isActualOwner) {
+    const needsOnboarding = (baseUserRole === 'student' || baseUserRole === 'teacher') && 
       (!user.school_id || !user.grade_id || !user.class_id);
     
     if (needsOnboarding) {
