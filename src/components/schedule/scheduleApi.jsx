@@ -32,14 +32,11 @@ export async function listEvents({ rangeStartISO, rangeEndISO, includeSchool, in
 export async function createHomeCustomEvent({ title, startISO, endISO }) {
   const userId = await getCurrentUserId();
   return base44.entities.CalendarEvent.create({
-    userId,
-    calendar: "home",
-    kind: "custom",
+    user_id: userId,
+    kind: "home",
     title,
     start: startISO,
     end: endISO,
-    allDay: false,
-    source: "manual",
   });
 }
 
