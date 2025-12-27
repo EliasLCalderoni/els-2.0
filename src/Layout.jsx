@@ -107,7 +107,7 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
   const studentNavigation = [
     { title: t('dashboard'), url: createPageUrl("Dashboard"), icon: LayoutDashboard },
     { title: t('homework'), url: createPageUrl("Homework"), icon: BookOpen },
-    { title: t('schedule'), url: createPageUrl("StudentSchedule"), icon: CalendarIcon },
+    { title: t('schedule'), url: createPageUrl("Schedule"), icon: CalendarIcon },
     { title: 'Study Partner', url: createPageUrl("StudyPartner"), icon: Brain },
     { title: t('messages'), url: createPageUrl("Messages"), icon: MessageSquare },
   ];
