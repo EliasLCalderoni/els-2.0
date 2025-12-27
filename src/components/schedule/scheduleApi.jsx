@@ -26,12 +26,13 @@ export async function listEvents({ rangeStartISO, rangeEndISO, includeSchool, in
   });
 }
 
-export async function createHomeCustomEvent({ title, startISO, endISO }) {
+export async function createHomeCustomEvent({ title, description, kind, startISO, endISO }) {
   const userId = await getCurrentUserId();
   return base44.entities.CalendarEvent.create({
     user_id: userId,
-    kind: "home",
+    kind: kind || "home",
     title,
+    description: description || "",
     start: startISO,
     end: endISO,
   });

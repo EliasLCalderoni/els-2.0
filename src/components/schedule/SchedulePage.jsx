@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import ScheduleCalendar from "./ScheduleCalendar";
 import { listEvents, createHomeCustomEvent, deleteEvent } from "./scheduleApi";
+import EventModal from "./EventModal";
+import { toast } from "sonner";
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -26,6 +28,8 @@ export default function SchedulePage() {
 
   const [eventsRaw, setEventsRaw] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [pendingEvent, setPendingEvent] = useState(null);
 
   async function reload() {
     if (!rangeStartISO || !rangeEndISO) return;
@@ -50,20 +54,18 @@ export default function SchedulePage() {
 
   const fcEvents = useMemo(() => {
     return (eventsRaw || []).map((e) => {
-      const bg =
-        e.calendar === "school"
-          ? "rgba(0,0,0,0.06)"
-          : e.source === "google"
-          ? "rgba(0,0,0,0.09)"
-          : "rgba(0,0,0,0.12)";
+      // Color coding: school = blue, home = red
+      const bg = e.kind === "school" ? "#3b82f6" : "#ef4444";
 
       return {
         id: e.id,
-        title: e.kind === "lesson" ? (e.lessonName || e.title) : e.title,
+        title: e.title,
         start: e.start,
         end: e.end || undefined,
         allDay: !!e.allDay,
         backgroundColor: bg,
+        borderColor: bg,
+        textColor: "#ffffff",
         extendedProps: e,
       };
     });
@@ -71,24 +73,37 @@ export default function SchedulePage() {
 
   async function handleSelectCreate(startStr, endStr, allDay) {
     if (allDay) return;
-    if (!includeHome) return;
+    setPendingEvent({ startStr, endStr });
+    setModalOpen(true);
+  }
 
-    const title = window.prompt("New event title");
-    if (!title) return;
-
-    await createHomeCustomEvent({ title, startISO: startStr, endISO: endStr });
-    await reload();
+  async function handleModalSubmit({ title, description, kind, startStr, endStr }) {
+    try {
+      await createHomeCustomEvent({ title, description, kind, startISO: startStr, endISO: endStr });
+      await reload();
+      toast.success("Event created successfully!");
+    } catch (error) {
+      toast.error("Failed to create event");
+    }
   }
 
   async function handleEventClick(event) {
     const p = event.extendedProps || {};
-    if (p.calendar === "school") return;
-
+    
     const ok = window.confirm(`Delete "${event.title}"?`);
     if (!ok) return;
 
-    await deleteEvent(event.id);
-    await reload();
+    try {
+      await deleteEvent(event.id);
+      await reload();
+      toast.success("Event deleted");
+    } catch (error) {
+      toast.error("Failed to delete event");
+    }
+  }
+
+  async function handleGoogleImport() {
+    toast.info("Google Calendar import requires backend functions to be enabled. Please enable backend functions in your app settings.");
   }
 
   return (
@@ -97,16 +112,18 @@ export default function SchedulePage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className={`rounded-full border px-3 py-2 text-sm ${includeSchool ? "bg-muted" : ""}`}
+            className={`rounded-full border px-3 py-2 text-sm flex items-center gap-2 ${includeSchool ? "bg-blue-500 text-white" : ""}`}
             onClick={() => setIncludeSchool((v) => !v)}
           >
+            <div className="w-3 h-3 rounded-full bg-blue-500"></div>
             School
           </button>
           <button
             type="button"
-            className={`rounded-full border px-3 py-2 text-sm ${includeHome ? "bg-muted" : ""}`}
+            className={`rounded-full border px-3 py-2 text-sm flex items-center gap-2 ${includeHome ? "bg-red-500 text-white" : ""}`}
             onClick={() => setIncludeHome((v) => !v)}
           >
+            <div className="w-3 h-3 rounded-full bg-red-500"></div>
             Home
           </button>
           {loading ? <span className="text-sm opacity-70">Loading…</span> : null}
@@ -116,16 +133,9 @@ export default function SchedulePage() {
           <button
             type="button"
             className="rounded-full border px-3 py-2 text-sm hover:bg-muted"
-            onClick={() => window.alert("Google connect requires backend OAuth endpoints.")}
+            onClick={handleGoogleImport}
           >
-            Connect Google
-          </button>
-          <button
-            type="button"
-            className="rounded-full border px-3 py-2 text-sm hover:bg-muted"
-            onClick={() => window.alert("Google import requires backend OAuth + import endpoints.")}
-          >
-            Import from Google
+            Import from Google Calendar
           </button>
         </div>
       </div>
@@ -139,6 +149,17 @@ export default function SchedulePage() {
         }}
         onSelectCreate={handleSelectCreate}
         onEventClick={handleEventClick}
+      />
+
+      <EventModal
+        isOpen={modalOpen}
+        onClose={() => {
+          setModalOpen(false);
+          setPendingEvent(null);
+        }}
+        onSubmit={handleModalSubmit}
+        startStr={pendingEvent?.startStr}
+        endStr={pendingEvent?.endStr}
       />
     </div>
   );
