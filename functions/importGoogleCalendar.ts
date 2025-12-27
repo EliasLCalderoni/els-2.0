@@ -64,15 +64,30 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Batch create events
-    if (eventsToCreate.length > 0) {
-      await base44.asServiceRole.entities.CalendarEvent.bulkCreate(eventsToCreate);
+    // Check for existing events to avoid duplicates
+    const existingEvents = await base44.asServiceRole.entities.CalendarEvent.filter({
+      user_id: user.id
+    });
+
+    const uniqueEventsToCreate = eventsToCreate.filter(newEvent => {
+      return !existingEvents.some(existing => 
+        existing.title === newEvent.title &&
+        existing.start === newEvent.start &&
+        existing.end === newEvent.end
+      );
+    });
+
+    const skippedCount = eventsToCreate.length - uniqueEventsToCreate.length;
+
+    // Batch create only unique events
+    if (uniqueEventsToCreate.length > 0) {
+      await base44.asServiceRole.entities.CalendarEvent.bulkCreate(uniqueEventsToCreate);
     }
 
     return Response.json({
       success: true,
-      imported: eventsToCreate.length,
-      message: `Successfully imported ${eventsToCreate.length} events from Google Calendar`,
+      imported: uniqueEventsToCreate.length,
+      message: `Successfully imported ${uniqueEventsToCreate.length} events${skippedCount > 0 ? `, skipped ${skippedCount} duplicates` : ''}`,
     });
 
   } catch (error) {
