@@ -31,6 +31,7 @@ export default function SchedulePage() {
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [pendingEvent, setPendingEvent] = useState(null);
+  const [uploadingSchedule, setUploadingSchedule] = useState(false);
 
   async function reload() {
     if (!rangeStartISO || !rangeEndISO) return;
@@ -120,6 +121,67 @@ export default function SchedulePage() {
     }
   }
 
+  async function handleScheduleUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUploadingSchedule(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      
+      const result = await base44.integrations.Core.ExtractDataFromUploadedFile({
+        file_url,
+        json_schema: {
+          type: "object",
+          properties: {
+            events: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  title: { type: "string" },
+                  description: { type: "string" },
+                  start: { type: "string" },
+                  end: { type: "string" },
+                  day: { type: "string" }
+                }
+              }
+            }
+          }
+        }
+      });
+
+      if (result.status === "error") {
+        toast.error(result.details || "Failed to extract schedule data from file");
+        return;
+      }
+
+      const events = result.output?.events || [];
+      if (events.length === 0) {
+        toast.error("No events found in the uploaded file");
+        return;
+      }
+
+      for (const evt of events) {
+        await createHomeCustomEvent({
+          title: evt.title || "Class",
+          description: evt.description || "",
+          kind: "school",
+          startISO: evt.start,
+          endISO: evt.end
+        });
+      }
+
+      await reload();
+      toast.success(`Successfully imported ${events.length} events from schedule!`);
+    } catch (error) {
+      toast.error(error.message || "Failed to upload and process schedule file");
+    } finally {
+      setUploadingSchedule(false);
+      event.target.value = "";
+    }
+  }
+
   return (
     <div className="mx-auto w-full max-w-6xl p-3 md:p-6">
       <div className="mb-3 flex flex-col gap-2 md:mb-4 md:flex-row md:items-center md:justify-between">
@@ -143,14 +205,25 @@ export default function SchedulePage() {
           {loading ? <span className="text-sm opacity-70">Loading…</span> : null}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             className="rounded-full border px-3 py-2 text-sm hover:bg-muted"
             onClick={handleGoogleImport}
+            disabled={loading}
           >
             Import from Google Calendar
           </button>
+          <label className="rounded-full border px-3 py-2 text-sm hover:bg-muted cursor-pointer">
+            {uploadingSchedule ? "Uploading..." : "Upload School Schedule"}
+            <input
+              type="file"
+              className="hidden"
+              accept="image/*,.pdf"
+              onChange={handleScheduleUpload}
+              disabled={uploadingSchedule}
+            />
+          </label>
         </div>
       </div>
 

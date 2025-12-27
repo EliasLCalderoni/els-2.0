@@ -30,17 +30,23 @@ export default function ScheduleCalendar({ events, initialView, onRangeChange, o
         datesSet={(arg) => onRangeChange?.(arg.startStr, arg.endStr)}
         eventContent={(arg) => {
           const p = arg.event.extendedProps || {};
-          if (p.kind === "lesson") {
-            return (
-              <div className="text-[11px] leading-tight">
-                <div className="truncate font-medium">{p.lessonName || arg.event.title}</div>
-                <div className="truncate opacity-80">{p.teacherName || ""}</div>
-              </div>
-            );
-          }
+          const startTime = arg.event.start ? new Date(arg.event.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : '';
+          
           return (
-            <div className="text-[11px] leading-tight">
-              <div className="truncate font-medium">{arg.event.title}</div>
+            <div className="px-1 py-0.5 h-full flex flex-col" style={{ backgroundColor: arg.backgroundColor }}>
+              <div className="text-[11px] font-semibold truncate text-white">
+                {arg.event.title}
+              </div>
+              {startTime && (
+                <div className="text-[10px] opacity-90 text-white">
+                  {startTime}
+                </div>
+              )}
+              {p.description && (
+                <div className="text-[10px] opacity-80 truncate text-white mt-0.5">
+                  {p.description}
+                </div>
+              )}
             </div>
           );
         }}
