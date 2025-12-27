@@ -103,7 +103,8 @@ export default function SchedulePage() {
   }
 
   async function handleGoogleImport() {
-    toast.info("Google Calendar import requires backend functions to be enabled. Please enable backend functions in your app settings.");
+    const message = "To import from Google Calendar:\n\n1. Enable backend functions in Dashboard → Settings\n2. Once enabled, I can add Google Calendar OAuth integration\n3. Then you'll be able to import all your Google Calendar events\n\nWould you like me to explain how to enable backend functions?";
+    alert(message);
   }
 
   return (
