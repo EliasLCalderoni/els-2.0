@@ -125,19 +125,15 @@ export default function StudentSchedule() {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       
       const result = await base44.integrations.Core.InvokeLLM({
-        prompt: `Analyze this school schedule image and extract ONLY the classes relevant to a student in Grade ${user?.grade}, Class ${user?.class_section}.
+        prompt: `Analyze this school schedule image and extract all classes shown.
 
-IMPORTANT INSTRUCTIONS:
-- Look for split groups, class sections (like 10A, 10B, etc.), or tracks (Abitur, Realschulabschluss, etc.)
-- ONLY extract classes that match Grade ${user?.grade} AND Class/Section ${user?.class_section}
-- If the schedule shows multiple groups or tracks, filter to only the relevant one
-- Include the day of the week (Monday through Sunday)
-- Extract start time and end time in HH:MM format (24-hour format)
-- Include room number if visible
-- If a subject is split between groups, only include it if it's for Class ${user?.class_section}
-- Be smart about German school systems - understand Abitur, Realschulabschluss, and class sections
+Extract the following for each class:
+- Subject name
+- Day of the week (Monday through Sunday)
+- Start time and end time in HH:MM format (24-hour)
+- Room number if visible
 
-Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do not include classes for other grades or sections.`,
+Return ALL classes you can see in the schedule.`,
         file_urls: [file_url],
         response_json_schema: {
           type: "object",
@@ -152,29 +148,37 @@ Return ONLY classes for Grade ${user?.grade}, Section ${user?.class_section}. Do
                   start_time: { type: "string" },
                   end_time: { type: "string" },
                   room: { type: "string" }
-                }
+                },
+                required: ["subject", "day_of_week", "start_time", "end_time"]
               }
             }
-          }
+          },
+          required: ["classes"]
         }
       });
 
-      if (result.classes && result.classes.length > 0) {
-        for (const cls of result.classes) {
-          await base44.entities.StudentSchedule.create({
+      if (result?.classes && result.classes.length > 0) {
+        await base44.entities.StudentSchedule.bulkCreate(
+          result.classes.map(cls => ({
             ...cls,
             student_email: user?.email,
             school_id: user?.school_id,
             grade_id: user?.grade_id,
             class_id: user?.class_id
-          });
-        }
+          }))
+        );
         queryClient.invalidateQueries({ queryKey: ['studentSchedule', user?.email] });
-        toast.success(t('scheduleUploaded'));
+        toast.success(`${result.classes.length} ${t('classAdded')}`);
+        setShowUploadModal(false);
+      } else {
+        toast.error(t('noDataAvailable'));
       }
-      setShowUploadModal(false);
+      
+      e.target.value = '';
     } catch (error) {
-      toast.error(t('uploadFailed'));
+      console.error('Upload error:', error);
+      toast.error(error?.message || t('uploadFailed'));
+      e.target.value = '';
     } finally {
       setUploading(false);
     }
