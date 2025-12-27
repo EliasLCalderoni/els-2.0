@@ -3,6 +3,7 @@ import ScheduleCalendar from "./ScheduleCalendar";
 import { listEvents, createHomeCustomEvent, deleteEvent } from "./scheduleApi";
 import EventModal from "./EventModal";
 import { toast } from "sonner";
+import { base44 } from "@/api/base44Client";
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -103,8 +104,20 @@ export default function SchedulePage() {
   }
 
   async function handleGoogleImport() {
-    const message = "To import from Google Calendar:\n\n1. Enable backend functions in Dashboard → Settings\n2. Once enabled, I can add Google Calendar OAuth integration\n3. Then you'll be able to import all your Google Calendar events\n\nWould you like me to explain how to enable backend functions?";
-    alert(message);
+    setLoading(true);
+    try {
+      const response = await base44.functions.invoke('importGoogleCalendar', {});
+      if (response.data.success) {
+        toast.success(response.data.message);
+        await reload();
+      } else {
+        toast.error(response.data.error || 'Failed to import');
+      }
+    } catch (error) {
+      toast.error(error.message || 'Failed to import from Google Calendar');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
