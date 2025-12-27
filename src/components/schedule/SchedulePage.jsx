@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import ScheduleCalendar from "./ScheduleCalendar";
-import "./styles.css";
 import { listEvents, createHomeCustomEvent, deleteEvent } from "./scheduleApi";
 import GoogleConnectButton from "./google/GoogleConnectButton";
 import { runGoogleImport } from "./google/googleImportApi";
