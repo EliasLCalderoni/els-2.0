@@ -18,7 +18,6 @@ import PrincipalManagement from './pages/PrincipalManagement';
 import Schedule from './pages/Schedule';
 import Settings from './pages/Settings';
 import StudentProgress from './pages/StudentProgress';
-import StudentSchedule from './pages/StudentSchedule';
 import StudyPartner from './pages/StudyPartner';
 import TeacherDashboard from './pages/TeacherDashboard';
 import TeacherHomework from './pages/TeacherHomework';
@@ -49,7 +48,6 @@ export const PAGES = {
     "Schedule": Schedule,
     "Settings": Settings,
     "StudentProgress": StudentProgress,
-    "StudentSchedule": StudentSchedule,
     "StudyPartner": StudyPartner,
     "TeacherDashboard": TeacherDashboard,
     "TeacherHomework": TeacherHomework,
