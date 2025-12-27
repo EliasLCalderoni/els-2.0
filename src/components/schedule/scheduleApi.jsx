@@ -16,17 +16,14 @@ export async function listEvents({ rangeStartISO, rangeEndISO, includeSchool, in
   if (includeSchool) calendars.push("school");
   if (includeHome) calendars.push("home");
 
-  const res = await base44.entities.CalendarEvent.list({
-    filter: {
-      userId,
-      calendar: { $in: calendars },
-      start: { $lt: rangeEndISO },
-      $or: [{ end: null }, { end: { $gt: rangeStartISO } }],
-    },
-    limit: 5000,
+  const allEvents = await base44.entities.CalendarEvent.filter({
+    user_id: userId,
   });
 
-  return res?.items ?? res ?? [];
+  return allEvents.filter(event => {
+    if (!calendars.includes(event.kind)) return false;
+    return true;
+  });
 }
 
 export async function createHomeCustomEvent({ title, startISO, endISO }) {
