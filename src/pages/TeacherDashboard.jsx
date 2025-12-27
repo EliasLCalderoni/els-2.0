@@ -22,8 +22,11 @@ export default function TeacherDashboard() {
     staleTime: 0,
   });
 
-  // STRICT DATA ISOLATION: Block query if user lacks school/grade/class
-  const canQueryData = user?.school_id && user?.grade_id && user?.class_id;
+  const OWNER_EMAIL = "elias.l.calderoni@gmail.com";
+  const isOwner = user?.email === OWNER_EMAIL;
+
+  // STRICT DATA ISOLATION: Block query if user lacks school/grade/class (unless owner)
+  const canQueryData = isOwner || (user?.school_id && user?.grade_id && user?.class_id);
 
   const { data: schedule } = useQuery({
     queryKey: ['schedule', user?.email, user?.school_id],
@@ -89,8 +92,8 @@ export default function TeacherDashboard() {
     );
   }
 
-  // HARD GATE: Redirect if onboarding incomplete
-  if (!canQueryData) {
+  // HARD GATE: Redirect if onboarding incomplete (skip for owner preview)
+  if (!canQueryData && !isOwner) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6" style={{ backgroundColor: style.bg }}>
         <div className="text-center">
