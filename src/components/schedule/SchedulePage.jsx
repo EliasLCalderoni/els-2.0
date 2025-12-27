@@ -162,18 +162,40 @@ export default function SchedulePage() {
         return;
       }
 
+      // Get existing events to check for duplicates
+      const existingEvents = await listEvents({
+        rangeStartISO: rangeStartISO || new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString(),
+        rangeEndISO: rangeEndISO || new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+        includeSchool: true,
+        includeHome: true
+      });
+
+      let imported = 0;
+      let skipped = 0;
+
       for (const evt of events) {
-        await createHomeCustomEvent({
-          title: evt.title || "Class",
-          description: evt.description || "",
-          kind: "school",
-          startISO: evt.start,
-          endISO: evt.end
-        });
+        const isDuplicate = existingEvents.some(existing =>
+          existing.title === (evt.title || "Class") &&
+          existing.start === evt.start &&
+          existing.end === evt.end
+        );
+
+        if (!isDuplicate) {
+          await createHomeCustomEvent({
+            title: evt.title || "Class",
+            description: evt.description || "",
+            kind: "school",
+            startISO: evt.start,
+            endISO: evt.end
+          });
+          imported++;
+        } else {
+          skipped++;
+        }
       }
 
       await reload();
-      toast.success(`Successfully imported ${events.length} events from schedule!`);
+      toast.success(`Successfully imported ${imported} events${skipped > 0 ? `, skipped ${skipped} duplicates` : ''}!`);
     } catch (error) {
       toast.error(error.message || "Failed to upload and process schedule file");
     } finally {
