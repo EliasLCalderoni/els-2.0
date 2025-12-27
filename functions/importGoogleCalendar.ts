@@ -48,6 +48,8 @@ Deno.serve(async (req) => {
       // Skip if no start time
       if (!event.start?.dateTime && !event.start?.date) continue;
 
+      // All-day events only have .date, not .dateTime
+      const isAllDay = !!event.start.date && !event.start.dateTime;
       const startISO = event.start.dateTime || event.start.date;
       const endISO = event.end?.dateTime || event.end?.date || startISO;
 
@@ -58,6 +60,7 @@ Deno.serve(async (req) => {
         start: startISO,
         end: endISO,
         kind: 'home',
+        allDay: isAllDay,
       });
     }
 
