@@ -4,6 +4,7 @@ import "./styles.css";
 import { listEvents, createHomeCustomEvent, deleteEvent } from "./scheduleApi";
 import GoogleConnectButton from "./google/GoogleConnectButton";
 import { runGoogleImport } from "./google/googleImportApi";
+import { Loader2 } from "lucide-react";
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -28,6 +29,7 @@ export default function SchedulePage() {
 
   const [eventsRaw, setEventsRaw] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   const [importing, setImporting] = useState(false);
 
@@ -36,6 +38,7 @@ export default function SchedulePage() {
   async function reload() {
     if (!rangeStartISO || !rangeEndISO) return;
     setLoading(true);
+    setError(null);
     try {
       const items = await listEvents({
         rangeStartISO,
@@ -44,6 +47,9 @@ export default function SchedulePage() {
         includeHome,
       });
       setEventsRaw(items);
+    } catch (e) {
+      console.error("Failed to load events:", e);
+      setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -53,6 +59,15 @@ export default function SchedulePage() {
     reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rangeStartISO, rangeEndISO, includeSchool, includeHome]);
+
+  // Show loading state until calendar initializes
+  if (!rangeStartISO || !rangeEndISO) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
 
   const fcEvents = useMemo(() => {
     return (eventsRaw || []).map((e) => {
@@ -127,7 +142,8 @@ export default function SchedulePage() {
             Home
           </button>
 
-          {loading ? <span className="text-sm opacity-70">Loading…</span> : null}
+          {loading && <span className="text-sm opacity-70">Loading…</span>}
+          {error && <span className="text-sm text-red-500">Error: {error}</span>}
         </div>
 
         <div className="flex items-center gap-2">
