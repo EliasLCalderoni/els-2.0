@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { LayoutDashboard, BookOpen, GraduationCap, RefreshCw, Settings, User, MessageSquare, Calendar as CalendarIcon, Shield, Crown, UserPlus, Brain } from "lucide-react";
 import { getTranslation } from "@/components/utils/translations";
 import { getTheme, getContrastText, generateCSSVariables } from "@/components/utils/theme";
-import OnboardingGate from "@/components/onboarding/OnboardingGate";
+
 
 // Helper function to calculate contrasting text color
 const getContrastColor = (hexColor) => {
@@ -36,8 +36,7 @@ export default function Layout({ children, currentPageName }) {
   const navigate = useNavigate();
   const [previewRole, setPreviewRole] = useState(null);
   
-  // Hide layout completely on Welcome page
-const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
+
   
   const { data: user, isLoading: userLoading } = useQuery({
     queryKey: ['currentUser'],
@@ -84,20 +83,7 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
     );
   }
 
-  // Don't apply onboarding gate on Welcome page or when owner is previewing
-  if (!isWelcomePage && !isActualOwner) {
-    const needsOnboarding = (baseUserRole === 'student' || baseUserRole === 'teacher') && 
-      (!user.school_id || !user.grade_id || !user.class_id);
-    
-    if (needsOnboarding) {
-      return <OnboardingGate user={user} />;
-    }
-  }
-  
-  // If on Welcome page, render without layout
-  if (isWelcomePage) {
-    return <>{children}</>;
-  }
+
 
   // Users access features based on their role (or preview role)
   const isPrincipal = effectiveRole === 'principal' || effectiveRole === 'owner';
@@ -239,13 +225,7 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
       <div className="min-h-screen flex w-full overflow-x-hidden" style={{ backgroundColor: style.bg, maxWidth: '100vw' }} data-theme={theme}>
         <Sidebar className="border-r" style={{ backgroundColor: style.sidebar, borderColor: style.border }}>
           <SidebarHeader className="p-6" style={{ backgroundColor: style.sidebar, borderBottom: `1px solid ${style.border}` }}>
-            <button 
-              onClick={() => {
-                sessionStorage.removeItem('hasSeenWelcome');
-                navigate(createPageUrl("Welcome"));
-              }}
-              className="flex items-center gap-3 w-full hover:opacity-80 transition-opacity"
-            >
+            <div className="flex items-center gap-3 w-full">
               <div className="w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg" style={{ backgroundColor: accent, boxShadow: `0 10px 15px -3px ${accent}40` }}>
                 <GraduationCap className="w-6 h-6" style={{ color: getContrastColor(accent) }} />
               </div>
@@ -257,7 +237,7 @@ const isWelcomePage = location.pathname.toLowerCase().includes("welcome");
                   </p>
                 )}
               </div>
-            </button>
+            </div>
           </SidebarHeader>
           
           <SidebarContent className="p-3 flex flex-col h-full" style={{ backgroundColor: style.sidebar }}>

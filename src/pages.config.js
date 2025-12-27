@@ -23,7 +23,6 @@ import TeacherDashboard from './pages/TeacherDashboard';
 import TeacherHomework from './pages/TeacherHomework';
 import TechSupport from './pages/TechSupport';
 import Tests from './pages/Tests';
-import Welcome from './pages/Welcome';
 import __Layout from './Layout.jsx';
 
 
@@ -53,7 +52,6 @@ export const PAGES = {
     "TeacherHomework": TeacherHomework,
     "TechSupport": TechSupport,
     "Tests": Tests,
-    "Welcome": Welcome,
 }
 
 export const pagesConfig = {
