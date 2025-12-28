@@ -141,19 +141,16 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
       // Use AI to extract schedule from the image
       const scheduleData = await base44.integrations.Core.InvokeLLM({
         prompt: `Analyze this school schedule image and extract all the schedule information. 
-        Return a JSON array of schedule entries. Each entry should have:
-        - day_of_week (one of: Monday, Tuesday, Wednesday, Thursday, Friday)
-        - start_time (format: HH:MM, e.g., "09:00")
-        - end_time (format: HH:MM, e.g., "10:00")
+        Return a JSON array of schedule entries. Each entry MUST have:
+        - day_of_week (EXACTLY one of: "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        - start_time (format: HH:MM in 24-hour, e.g., "09:00")
+        - end_time (format: HH:MM in 24-hour, e.g., "10:00")
         - subject (the name of the subject/class)
-        - grade (grade level, just the number like "5", "6", etc.)
-        - class_section (just the letter like "A", "B", "C", etc.)
-        - room (room number or location)
+        - room (room number or location, use "TBA" if not visible)
         
-        Be thorough and extract ALL schedule entries from the image. 
-        If any field is not visible or unclear, use reasonable defaults (e.g., room: "TBA").
-        Make sure day_of_week is exactly one of the five weekdays listed above.
-        Make sure times are in 24-hour format.`,
+        CRITICAL: day_of_week must be spelled EXACTLY as shown with capital first letter.
+        Extract ALL schedule entries from the image.
+        Times must be in 24-hour format.`,
         file_urls: [file_url],
         response_json_schema: {
           type: "object",
@@ -167,11 +164,9 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
                   start_time: { type: "string" },
                   end_time: { type: "string" },
                   subject: { type: "string" },
-                  grade: { type: "string" },
-                  class_section: { type: "string" },
                   room: { type: "string" }
                 },
-                required: ["day_of_week", "start_time", "end_time", "subject", "grade", "class_section"]
+                required: ["day_of_week", "start_time", "end_time", "subject"]
               }
             }
           }
@@ -179,21 +174,42 @@ export default function ScheduleManager({ user, theme = 'dark' }) {
       });
 
       if (scheduleData?.schedule && scheduleData.schedule.length > 0) {
-        // Add teacher email and school_id to each entry and create them
-        const scheduleEntries = scheduleData.schedule.map((entry) => ({
-          ...entry,
-          teacher_email: user.email,
-          room: entry.room || "TBA",
-          school_id: user?.school_id
-        }));
+        const validDays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+        
+        // Create StudentSchedule entries for all students in the class
+        const scheduleEntries = scheduleData.schedule
+          .filter(entry => validDays.includes(entry.day_of_week))
+          .map((entry) => ({
+            student_email: user.email,
+            school_id: user?.school_id,
+            grade_id: user?.grade_id,
+            class_id: user?.class_id,
+            day_of_week: entry.day_of_week,
+            start_time: entry.start_time,
+            end_time: entry.end_time,
+            subject: entry.subject,
+            room: entry.room || "TBA"
+          }));
 
-        // Bulk create all schedule entries
+        if (scheduleEntries.length === 0) {
+          toast.error("No valid schedule entries found in the image.");
+          return;
+        }
+
+        // Delete existing StudentSchedule entries for this user
+        const existingSchedule = await base44.entities.StudentSchedule.filter({
+          student_email: user.email,
+          school_id: user?.school_id
+        });
+        await Promise.all(existingSchedule.map(e => base44.entities.StudentSchedule.delete(e.id)));
+
+        // Create new StudentSchedule entries
         await Promise.all(
-          scheduleEntries.map((entry) => base44.entities.Schedule.create(entry))
+          scheduleEntries.map((entry) => base44.entities.StudentSchedule.create(entry))
         );
 
         queryClient.invalidateQueries({ queryKey: ['schedule'] });
-        toast.success(`Successfully imported ${scheduleEntries.length} classes from your schedule!`);
+        toast.success("School schedule saved");
         setShowUploadModal(false);
       } else {
         toast.error("Could not extract schedule data from the image. Please try a clearer image.");
