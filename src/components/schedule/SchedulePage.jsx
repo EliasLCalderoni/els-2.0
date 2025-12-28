@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import ScheduleCalendar from "./ScheduleCalendar";
 import { listEvents, createHomeCustomEvent, deleteEvent } from "./scheduleApi";
+import { fetchHolidays } from "./holidaysApi";
 import EventModal from "./EventModal";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -23,11 +24,13 @@ export default function SchedulePage() {
 
   const [includeSchool, setIncludeSchool] = useState(true);
   const [includeHome, setIncludeHome] = useState(true);
+  const [includeHolidays, setIncludeHolidays] = useState(true);
 
   const [rangeStartISO, setRangeStartISO] = useState(null);
   const [rangeEndISO, setRangeEndISO] = useState(null);
 
   const [eventsRaw, setEventsRaw] = useState([]);
+  const [holidayEvents, setHolidayEvents] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [pendingEvent, setPendingEvent] = useState(null);
@@ -51,11 +54,33 @@ export default function SchedulePage() {
 
   useEffect(() => {
     reload();
+    loadHolidays();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rangeStartISO, rangeEndISO, includeSchool, includeHome]);
 
+  async function loadHolidays() {
+    if (!rangeStartISO || !includeHolidays) return;
+    
+    try {
+      const startYear = new Date(rangeStartISO).getFullYear();
+      const endYear = new Date(rangeEndISO).getFullYear();
+      
+      const years = [...new Set([startYear, endYear])];
+      const allHolidays = [];
+      
+      for (const year of years) {
+        const holidays = await fetchHolidays({ countryCode: 'US', year });
+        allHolidays.push(...holidays);
+      }
+      
+      setHolidayEvents(allHolidays);
+    } catch (error) {
+      console.error('Failed to load holidays:', error);
+    }
+  }
+
   const fcEvents = useMemo(() => {
-    return (eventsRaw || []).map((e) => {
+    const userEvents = (eventsRaw || []).map((e) => {
       // Color coding: school = blue, home = red
       const bg = e.kind === "school" ? "#3b82f6" : "#ef4444";
 
@@ -71,7 +96,17 @@ export default function SchedulePage() {
         extendedProps: e,
       };
     });
-  }, [eventsRaw]);
+
+    // Add holiday events if enabled
+    const holidays = includeHolidays ? holidayEvents.map((h) => ({
+      ...h,
+      backgroundColor: "#10b981",
+      borderColor: "#10b981",
+      textColor: "#ffffff",
+    })) : [];
+
+    return [...userEvents, ...holidays];
+  }, [eventsRaw, holidayEvents, includeHolidays]);
 
   async function handleSelectCreate(startStr, endStr, allDay) {
     if (allDay) return;
@@ -91,6 +126,11 @@ export default function SchedulePage() {
 
   async function handleEventClick(event) {
     const p = event.extendedProps || {};
+    
+    // Holidays are read-only
+    if (p.kind === 'holiday' || p.source === 'holiday') {
+      return;
+    }
     
     const ok = window.confirm(`Delete "${event.title}"?`);
     if (!ok) return;
@@ -223,6 +263,14 @@ export default function SchedulePage() {
           >
             <div className="w-3 h-3 rounded-full bg-red-500"></div>
             Home
+          </button>
+          <button
+            type="button"
+            className={`rounded-full border px-3 py-2 text-sm flex items-center gap-2 ${includeHolidays ? "bg-green-500 text-white" : ""}`}
+            onClick={() => setIncludeHolidays((v) => !v)}
+          >
+            <div className="w-3 h-3 rounded-full bg-green-500"></div>
+            Holidays
           </button>
           {loading ? <span className="text-sm opacity-70">Loading…</span> : null}
         </div>

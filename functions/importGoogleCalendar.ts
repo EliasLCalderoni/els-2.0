@@ -44,6 +44,8 @@ Deno.serve(async (req) => {
     const importedCount = 0;
     const eventsToCreate = [];
 
+    // Process each Google event for upsert
+    const eventsToUpsert = [];
     for (const event of googleEvents) {
       // Skip if no start time
       if (!event.start?.dateTime && !event.start?.date) continue;
@@ -53,41 +55,67 @@ Deno.serve(async (req) => {
       const startISO = event.start.dateTime || event.start.date;
       const endISO = event.end?.dateTime || event.end?.date || startISO;
 
-      eventsToCreate.push({
-        user_id: user.id,
-        title: event.summary || '(No title)',
-        description: event.description || '',
-        start: startISO,
-        end: endISO,
-        kind: 'home',
-        allDay: isAllDay,
+      eventsToUpsert.push({
+        externalId: event.id,
+        externalUpdated: event.updated,
+        data: {
+          user_id: user.id,
+          title: event.summary || '(No title)',
+          description: event.description || '',
+          start: startISO,
+          end: endISO,
+          kind: 'home',
+          allDay: isAllDay,
+          source: 'google',
+          externalProvider: 'google',
+          externalId: event.id,
+          externalUpdated: event.updated
+        }
       });
     }
 
-    // Check for existing events to avoid duplicates
-    const existingEvents = await base44.asServiceRole.entities.CalendarEvent.filter({
-      user_id: user.id
+    // Fetch existing Google events for this user
+    const existingGoogleEvents = await base44.asServiceRole.entities.CalendarEvent.filter({
+      user_id: user.id,
+      externalProvider: 'google'
     });
 
-    const uniqueEventsToCreate = eventsToCreate.filter(newEvent => {
-      return !existingEvents.some(existing => 
-        existing.title === newEvent.title &&
-        existing.start === newEvent.start &&
-        existing.end === newEvent.end
-      );
+    // Build lookup map by externalId
+    const existingMap = new Map();
+    existingGoogleEvents.forEach(evt => {
+      if (evt.externalId) {
+        existingMap.set(evt.externalId, evt);
+      }
     });
 
-    const skippedCount = eventsToCreate.length - uniqueEventsToCreate.length;
+    let created = 0;
+    let updated = 0;
+    let skipped = 0;
 
-    // Batch create only unique events
-    if (uniqueEventsToCreate.length > 0) {
-      await base44.asServiceRole.entities.CalendarEvent.bulkCreate(uniqueEventsToCreate);
+    // Upsert logic
+    for (const { externalId, externalUpdated, data } of eventsToUpsert) {
+      const existing = existingMap.get(externalId);
+      
+      if (!existing) {
+        // Create new event
+        await base44.asServiceRole.entities.CalendarEvent.create(data);
+        created++;
+      } else if (existing.externalUpdated !== externalUpdated) {
+        // Update if changed
+        await base44.asServiceRole.entities.CalendarEvent.update(existing.id, data);
+        updated++;
+      } else {
+        // Skip if unchanged
+        skipped++;
+      }
     }
 
     return Response.json({
       success: true,
-      imported: uniqueEventsToCreate.length,
-      message: `Successfully imported ${uniqueEventsToCreate.length} events${skippedCount > 0 ? `, skipped ${skippedCount} duplicates` : ''}`,
+      imported: created,
+      updated,
+      skipped,
+      message: `Imported ${created} new, updated ${updated}, skipped ${skipped} unchanged`,
     });
 
   } catch (error) {

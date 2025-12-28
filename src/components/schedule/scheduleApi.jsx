@@ -36,6 +36,7 @@ export async function createHomeCustomEvent({ title, description, kind, startISO
     start: startISO,
     end: endISO,
     allDay: allDay || false,
+    source: "manual"
   });
 }
 

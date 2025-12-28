@@ -28,10 +28,20 @@ export default function ScheduleCalendar({ events, initialView, onRangeChange, o
         select={(arg) => onSelectCreate?.(arg.startStr, arg.endStr, arg.allDay)}
         eventClick={(info) => onEventClick?.(info.event)}
         datesSet={(arg) => onRangeChange?.(arg.startStr, arg.endStr)}
+        eventClassNames={(arg) => {
+          const p = arg.event.extendedProps || {};
+          const classes = ['els-event'];
+
+          if (p.kind === 'school') classes.push('els-event-school');
+          else if (p.kind === 'home') classes.push('els-event-home');
+          else if (p.kind === 'holiday' || p.source === 'holiday') classes.push('els-event-holiday');
+
+          return classes;
+        }}
         eventContent={(arg) => {
           const p = arg.event.extendedProps || {};
           const startTime = arg.event.start ? new Date(arg.event.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) : '';
-          
+
           return (
             <div className="px-1 py-0.5 h-full flex flex-col" style={{ backgroundColor: arg.backgroundColor }}>
               <div className="text-[11px] font-semibold truncate text-white">
