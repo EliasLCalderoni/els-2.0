@@ -17,7 +17,7 @@ export default function Settings() {
           <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
         </div>
 
-        <Card className="p-6 space-y-6">
+        <Card className="p-6 space-y-6 bg-white/40">
           <div className="space-y-2">
             <Label htmlFor="aiName">AI Assistant Name</Label>
             <Input

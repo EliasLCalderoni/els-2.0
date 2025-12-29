@@ -20,7 +20,7 @@ export default function Homework() {
 
         <div className="space-y-4">
           {assignments.map((assignment, index) => (
-            <Card key={index} className="p-5">
+            <Card key={index} className="p-5 bg-white/40">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <h3 className="font-semibold text-lg">{assignment.title}</h3>
