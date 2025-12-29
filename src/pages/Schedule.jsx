@@ -23,7 +23,7 @@ export default function Schedule() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
-          <Card className="p-6">
+          <Card className="p-6 bg-white/40">
             <Calendar
               mode="single"
               selected={date}
@@ -32,7 +32,7 @@ export default function Schedule() {
             />
           </Card>
 
-          <Card className="p-6">
+          <Card className="p-6 bg-white/40">
             <h2 className="text-xl font-semibold mb-4">
               Today's Schedule
             </h2>
