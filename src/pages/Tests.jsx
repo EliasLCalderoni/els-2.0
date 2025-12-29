@@ -11,7 +11,7 @@ export default function Tests() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F5F7F4] p-6">
+    <div className="min-h-screen bg-[#F4F0DB] p-6">
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
           <ClipboardCheck className="w-8 h-8 text-[#6B7D63]" />
