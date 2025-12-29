@@ -21,7 +21,7 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   return (
-    <div className="flex h-screen bg-[#F4F0DB]">
+    <div className="flex h-screen bg-[#F5F7F4]">
       <div
         className={`${
           sidebarOpen ? "w-64" : "w-0"
