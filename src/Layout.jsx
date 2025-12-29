@@ -21,7 +21,7 @@ export default function Layout({ children, currentPageName }) {
 
 
   return (
-    <div className="flex h-screen bg-[#F5F7F4]">
+    <div className="flex h-screen bg-[#faf6ea]">
       <div className="bg-[#f2ecde] w-64 transition-all duration-300 border-r border-gray-200 overflow-hidden">
 
 
