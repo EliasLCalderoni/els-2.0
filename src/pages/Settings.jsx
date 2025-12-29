@@ -13,7 +13,9 @@ export default function Settings() {
     <div className="min-h-screen bg-[#F5F7F4] p-6">
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
-          <SettingsIcon className="w-8 h-8 text-[#6B7D63]" />
+          <div className="w-8 h-8 text-[#6B7D63]">
+            <SettingsIcon size={32} />
+          </div>
           <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
         </div>
 

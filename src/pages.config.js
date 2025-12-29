@@ -1,10 +1,10 @@
 import Welcome from './pages/Welcome';
 import Home from './pages/Home';
 import Chat from './pages/Chat';
-import Schedule from './pages/Schedule';
 import Homework from './pages/Homework';
-import Tests from './pages/Tests';
+import Schedule from './pages/Schedule';
 import Settings from './pages/Settings';
+import Tests from './pages/Tests';
 import __Layout from './Layout.jsx';
 
 
@@ -12,10 +12,10 @@ export const PAGES = {
     "Welcome": Welcome,
     "Home": Home,
     "Chat": Chat,
-    "Schedule": Schedule,
     "Homework": Homework,
-    "Tests": Tests,
+    "Schedule": Schedule,
     "Settings": Settings,
+    "Tests": Tests,
 }
 
 export const pagesConfig = {
