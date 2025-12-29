@@ -13,29 +13,29 @@ export default function Layout({ children, currentPageName }) {
   }
 
   const navItems = [
-  { name: "Chat", icon: MessageSquare, page: "Chat" },
-  { name: "Schedule", icon: Calendar, page: "Schedule" },
-  { name: "Homework", icon: FileText, page: "Homework" },
-  { name: "Tests", icon: ClipboardCheck, page: "Tests" },
-  { name: "Settings", icon: Settings, page: "Settings" }];
-
+    { name: "Chat", icon: MessageSquare, page: "Chat" },
+    { name: "Schedule", icon: Calendar, page: "Schedule" },
+    { name: "Homework", icon: FileText, page: "Homework" },
+    { name: "Tests", icon: ClipboardCheck, page: "Tests" },
+    { name: "Settings", icon: Settings, page: "Settings" },
+  ];
 
   return (
-    <div className="flex h-screen bg-[#faf6ea]">
-      <div className="bg-[#f2ecde] w-64 transition-all duration-300 border-r border-gray-200 overflow-hidden">
-
-
-
-
+    <div className="flex h-screen bg-[#F5F7F4]">
+      <div
+        className={`${
+          sidebarOpen ? "w-64" : "w-0"
+        } transition-all duration-300 bg-white border-r border-gray-200 overflow-hidden`}
+      >
         <div className="p-6 space-y-6">
           <div className="flex items-center justify-between">
-            <h1 className="text-[#84957e] text-2xl font-bold">ELS</h1>
+            <h1 className="text-2xl font-bold text-[#6B7D63]">ELS</h1>
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setSidebarOpen(false)}
-              className="md:hidden">
-
+              className="md:hidden"
+            >
               <X className="w-5 h-5" />
             </Button>
           </div>
@@ -49,15 +49,15 @@ export default function Layout({ children, currentPageName }) {
                   key={item.page}
                   to={createPageUrl(item.page)}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                  isActive ?
-                  "bg-[#8B9D83] text-white" :
-                  "text-gray-700 hover:bg-gray-100"}`
-                  }>
-
+                    isActive
+                      ? "bg-[#8B9D83] text-white"
+                      : "text-gray-700 hover:bg-gray-100"
+                  }`}
+                >
                   <Icon className="w-5 h-5" />
                   <span className="font-medium">{item.name}</span>
-                </Link>);
-
+                </Link>
+              );
             })}
           </nav>
 
@@ -65,8 +65,8 @@ export default function Layout({ children, currentPageName }) {
             <Button
               variant="ghost"
               onClick={() => base44.auth.logout()}
-              className="w-full justify-start gap-3 text-gray-700 hover:bg-gray-100">
-
+              className="w-full justify-start gap-3 text-gray-700 hover:bg-gray-100"
+            >
               <LogOut className="w-5 h-5" />
               <span>Logout</span>
             </Button>
@@ -75,22 +75,22 @@ export default function Layout({ children, currentPageName }) {
       </div>
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        {!sidebarOpen &&
-        <div className="p-4 bg-white border-b border-gray-200">
+        {!sidebarOpen && (
+          <div className="p-4 bg-white border-b border-gray-200">
             <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setSidebarOpen(true)}>
-
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen(true)}
+            >
               <Menu className="w-5 h-5" />
             </Button>
           </div>
-        }
+        )}
         
         <div className="flex-1 overflow-auto">
           {children}
         </div>
       </div>
-    </div>);
-
+    </div>
+  );
 }

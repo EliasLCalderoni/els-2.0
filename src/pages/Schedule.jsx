@@ -15,12 +15,10 @@ export default function Schedule() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#faf6ea] p-6">
+    <div className="min-h-screen bg-[#F5F7F4] p-6">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 text-[#6B7D63]">
-            <BookOpen size={32} />
-          </div>
+          <BookOpen className="w-8 h-8 text-[#6B7D63]" />
           <h1 className="text-3xl font-bold text-gray-900">Schedule</h1>
         </div>
 
@@ -42,7 +40,7 @@ export default function Schedule() {
               {events.map((event, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 p-3 bg-white rounded-lg"
+                  className="flex items-center gap-3 p-3 bg-[#F5F7F4] rounded-lg"
                 >
                   <Clock className="w-4 h-4 text-gray-500" />
                   <span className="text-sm font-medium text-gray-600 w-16">

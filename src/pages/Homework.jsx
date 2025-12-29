@@ -5,22 +5,22 @@ import { FileText } from "lucide-react";
 
 export default function Homework() {
   const assignments = [
-  { subject: "Math", title: "Chapter 5 Exercises", due: "Tomorrow", status: "pending" },
-  { subject: "Science", title: "Lab Report", due: "Friday", status: "pending" },
-  { subject: "History", title: "Essay on WWII", due: "Next Week", status: "in-progress" }];
-
+    { subject: "Math", title: "Chapter 5 Exercises", due: "Tomorrow", status: "pending" },
+    { subject: "Science", title: "Lab Report", due: "Friday", status: "pending" },
+    { subject: "History", title: "Essay on WWII", due: "Next Week", status: "in-progress" },
+  ];
 
   return (
-    <div className="bg-[#faf6ea] p-6 min-h-screen">
+    <div className="min-h-screen bg-[#F5F7F4] p-6">
       <div className="max-w-4xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
-          <FileText className="text-[#84957e] lucide lucide-file-text w-8 h-8" />
+          <FileText className="w-8 h-8 text-[#6B7D63]" />
           <h1 className="text-3xl font-bold text-gray-900">Homework</h1>
         </div>
 
         <div className="space-y-4">
-          {assignments.map((assignment, index) =>
-          <Card key={index} className="p-5">
+          {assignments.map((assignment, index) => (
+            <Card key={index} className="p-5">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <h3 className="font-semibold text-lg">{assignment.title}</h3>
@@ -34,9 +34,9 @@ export default function Homework() {
                 </div>
               </div>
             </Card>
-          )}
+          ))}
         </div>
       </div>
-    </div>);
-
+    </div>
+  );
 }
