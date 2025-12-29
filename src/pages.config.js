@@ -1,11 +1,11 @@
-import Welcome from './pages/Welcome';
+import Home from './pages/Home';
 
 
 export const PAGES = {
-    "Welcome": Welcome,
+    "Home": Home,
 }
 
 export const pagesConfig = {
-    mainPage: "Welcome",
+    mainPage: "Home",
     Pages: PAGES,
 };
