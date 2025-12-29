@@ -21,11 +21,11 @@ export default function Layout({ children, currentPageName }) {
   ];
 
   return (
-    <div className="flex h-screen bg-[#F5F7F4]">
+    <div className="flex h-screen bg-[#faf6ea]">
       <div
         className={`${
           sidebarOpen ? "w-64" : "w-0"
-        } transition-all duration-300 bg-white border-r border-gray-200 overflow-hidden`}
+        } transition-all duration-300 bg-[#faf6ea] border-r border-gray-200 overflow-hidden`}
       >
         <div className="p-6 space-y-6">
           <div className="flex items-center justify-between">
@@ -76,7 +76,7 @@ export default function Layout({ children, currentPageName }) {
 
       <div className="flex-1 flex flex-col overflow-hidden">
         {!sidebarOpen && (
-          <div className="p-4 bg-white border-b border-gray-200">
+          <div className="p-4 bg-[#faf6ea] border-b border-gray-200">
             <Button
               variant="ghost"
               size="icon"

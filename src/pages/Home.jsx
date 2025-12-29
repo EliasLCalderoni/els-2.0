@@ -19,7 +19,7 @@ export default function Home() {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center">
+    <div className="min-h-screen bg-[#faf6ea] flex items-center justify-center">
       <h1 className="text-4xl font-bold">ELS</h1>
     </div>
   );
